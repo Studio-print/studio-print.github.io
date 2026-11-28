@@ -1562,7 +1562,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
         <h4>Entrega</h4>
         <div class="chips" id="pdEntregas"></div>
         <div class="g2">
-          <div><label class="f" for="pdFrete">Valor da entrega (R$)</label><input class="in" id="pdFrete" inputmode="decimal" placeholder="0"></div>
+          <div><label class="f" for="pdFrete">Valor da entrega (R$)</label><input class="in" id="pdFrete" inputmode="decimal" placeholder="A cotar"></div>
           <div id="pdRastreioBox"><label class="f" for="pdRastreio">Código de rastreio</label><input class="in" id="pdRastreio"></div>
         </div>
       </section>
@@ -1572,10 +1572,14 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
           <div><label class="f" for="pdForma">Forma</label><select class="in" id="pdForma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option></select></div>
           <div><label class="f" for="pdPago">Já pago (R$)</label><input class="in" id="pdPago" inputmode="decimal" placeholder="0"></div>
         </div>
-        <div class="chips" id="pdPagos"><button type="button" class="chip" data-pg="0">Nada pago</button><button type="button" class="chip" data-pg="50">Pagou o sinal (50%)</button><button type="button" class="chip" data-pg="100">Pagou tudo</button></div>
+        <div class="chips" id="pdPagos"><button type="button" class="chip" data-pg="0">Nada pago</button><button type="button" class="chip" data-pg="sinal" id="pdSinal">Registrar sinal</button><button type="button" class="chip" data-pg="100">Pagou tudo</button></div>
       </section>
       <section class="sec" data-passo="5" hidden>
         <h4>Confira o pedido</h4>
+        <div class="g2">
+          <div id="pdFreteRevisaoBox"><label class="f" for="pdFreteRevisao">Valor da entrega (R$)</label><input class="in" id="pdFreteRevisao" inputmode="decimal" placeholder="A cotar"></div>
+          <div><label class="f" for="pdDesconto">Desconto nos produtos (%)</label><input class="in" id="pdDesconto" inputmode="decimal" placeholder="0"></div>
+        </div>
         <div class="resumo" id="pdResumo"></div>
         <h4 style="margin-top:6px">Andamento</h4>
         <div class="g2">
@@ -1714,7 +1718,7 @@ function precoDe(v){
 /* campos de número aceitam só números (e vírgula no preço) */
 document.addEventListener("input", e => {
   const el = e.target; if(!(el instanceof HTMLInputElement)) return;
-  const dec = el.matches("#ePreco, #pdFrete, #pdPago, [data-f='preco']"), int = el.matches("#ePzMin, #ePzMax, #eEst, [data-f='qtd']");
+  const dec = el.matches("#ePreco, #pdFrete, #pdFreteRevisao, #pdDesconto, #pdPago, [data-f='preco']"), int = el.matches("#ePzMin, #ePzMax, #eEst, [data-f='qtd']");
   if(!dec && !int) return;
   const limpo = int ? el.value.replace(/\D/g, "").slice(0, 4) : el.value.replace(/[^\d,.]/g, "").replace(/([,.].*?)[,.]/g, "$1").slice(0, 10);
   if(limpo !== el.value){ const p = el.selectionStart - (el.value.length - limpo.length); el.value = limpo; try{ el.setSelectionRange(p, p); }catch(_){} }
@@ -2463,12 +2467,37 @@ const dataCurta = iso => iso ? iso.slice(8,10) + "/" + iso.slice(5,7) : "";
 const num = v => { const n = precoDe(v); return isNaN(n) ? 0 : n; };
 const valorBR = v => v ? String(v).replace(".", ",") : "";
 const lembrar = (k, v) => { try{ v === undefined ? null : localStorage.setItem(k, v); return localStorage.getItem(k); }catch(e){ return null; } };
+function percentual(v){
+  return Math.min(100, Math.max(0, Number(v) || 0));
+}
+function porcentagemDe(valor, pct){
+  return Math.round(Math.round(valor * 100) * pct / 100) / 100;
+}
+function percentualDoSinal(p){
+  return percentual(p.sinalPercentual ?? (site.pagamento || {}).sinal ?? 50);
+}
 function totais(p){
-  const itens = (p.itens||[]).reduce((s,i) => s + (Number(i.qtd)||0) * (Number(i.preco)||0), 0);
+  const subtotal = cent((p.itens||[]).reduce((s,i) => s + (Number(i.qtd)||0) * (Number(i.preco)||0), 0));
+  const desconto = porcentagemDe(subtotal, percentual(p.descontoPercentual));
+  const itens = cent(subtotal - desconto);
   const frete = Number(p.entrega && p.entrega.valor) || 0;
   const total = Math.round((itens + frete) * 100) / 100;
   const pago = Number(p.pagamento && p.pagamento.pago) || 0;
-  return {itens, frete, total, pago, saldo: Math.round((total - pago) * 100) / 100};
+  const sinal = porcentagemDe(total, percentualDoSinal(p));
+  return {subtotal, desconto, itens, frete, total, pago, sinal, saldo: cent(total - pago)};
+}
+function valoresLiquidos(itens, desconto){
+  const brutos = itens.map(i => cent((Number(i.qtd) || 0) * (Number(i.preco) || 0)));
+  const subtotal = cent(brutos.reduce((s, v) => s + v, 0));
+  if(!desconto || !subtotal) return brutos;
+  let acumulado = 0, aplicado = 0;
+  return brutos.map(v => {
+    acumulado += v;
+    const parte = cent(desconto * acumulado / subtotal);
+    const liquido = cent(v - (parte - aplicado));
+    aplicado = parte;
+    return liquido;
+  });
 }
 const atrasado = p => p.prazo && p.prazo < hojeISO() && !SEM_ATRASO.includes(p.status);
 const textoMont = p => !p.montagem ? "não se aplica" : p.montagem.extra ? `para montar ou montado (+${brl(p.montagem.extra)})` : "só para montar";
@@ -2680,6 +2709,7 @@ function pedidoDeEntrada(d){
   });
   [...new Set(ped.itens.map(i => i.produto))].forEach(id => ajustarKit(ped, id));
   if(tipo === "abc"){ ped.entrega.local = (d.entrega && d.entrega.cidade) || ""; ped.entrega.valor = Math.max(0, Number(d.entrega && d.entrega.valor) || 0); }
+  ped.entrega.pendente = tipo === "correios" || (tipo === "abc" && Number(d.entrega?.valor) < 0);
   const f = FORMAS_PG.find(x => x.toLowerCase() === String(d.pagamento || "").toLowerCase()); if(f) ped.pagamento.forma = f;
   if(d.atendente) ped.responsavel = d.atendente;
   const somaSite = Number(d.totalProdutos) || (d.itens || []).reduce((s,i) => s + (Number(i.qtd)||0) * (Number(i.preco)||0), 0);
@@ -2803,7 +2833,7 @@ function renderCaixa(){
         {k:"fone", t:"WhatsApp", cls:"m-esc l-esc", txt:l => fmtFone(l.ped.cliente.whatsapp), html:l => `<span class="nw">${esc(fmtFone(l.ped.cliente.whatsapp))}</span>`},
         {k:"rec", t:"Recebimento", cls:"m-esc l-esc", txt:l => rec(l.ped)},
         {k:"itens", t:"Itens", cls:"m-esc", txt:l => l.ped.itens.map(linhaItem).join(", "), html:l => { const t = l.ped.itens.map(linhaItem).join(", "); return `<span class="el it" title="${esc(t)}">${esc(t)}</span>`; }},
-        {k:"tot", t:"Total", num:true, txt:l => brl(l.somaHoje + (l.ped.entrega.valor || 0)), ord:l => l.somaHoje + (l.ped.entrega.valor || 0)},
+        {k:"tot", t:"Total", num:true, txt:l => l.ped.entrega.pendente ? `${brl(l.somaHoje)} + frete` : brl(l.somaHoje + (l.ped.entrega.valor || 0)), ord:l => l.somaHoje + (l.ped.entrega.valor || 0)},
         {k:"sit", t:"Situação", txt:l => l.ja ? "Já confirmado" : l.avisos.length ? "Conferir" : "Novo",
           html:l => l.ja ? `<span class="pill neutro">Já é o pedido ${esc(l.ja.id)}</span>` : l.avisos.length ? `<span class="pill warn">Conferir</span>` : `<span class="pill info">Novo</span>`}
       ]}, renderCaixa);
@@ -2891,6 +2921,7 @@ function detalheCrm(p){
   const cob = c.whatsapp && cobrancaDe(p), ult = ultimaCob(p);
   const ultMud = hist[0] && hist[0].quando ? new Date(hist[0].quando).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}).replace(",", " às") : "";
   const faixa = cancel ? alerta("bad", "<p><b>Pedido cancelado.</b> Para reabrir, toque numa etapa abaixo.</p>")
+    : e.pendente && p.status === "novo" ? alerta("warn", "<p><b>Frete a cotar.</b> Informe a entrega para fechar o orçamento.</p>")
     : late ? alerta("bad", `<p><b>Atrasado:</b> o prazo era ${dataBR(p.prazo)}. Situação: ${esc(ST_LABEL[p.status])}.</p>`)
     : p.status === "novo" ? alerta("warn", `<p><b>Aguardando o sinal.</b> O pedido entra na fila quando o cliente pagar${cob ? ` (${COB_NOME[cob.tipo]}: ${brl(cob.valor)})` : ""}.</p>`)
     : p.status === "fila" || p.status === "imprimindo" ? alerta("info", `<p><b>${esc(ST_LABEL[p.status])}</b>${p.prazo ? ` · pronto até ${dataBR(p.prazo)}` : ""}${t.saldo > 0 ? ` · falta receber ${brl(t.saldo)}` : ""}</p>`)
@@ -2915,7 +2946,7 @@ function detalheCrm(p){
     <section class="painel" id="ds-itens"><div class="painel-h"><h2>Itens (${(p.itens || []).length})</h2><div class="acts"><button class="btn sm" type="button" data-ped="${esc(p.id)}">Editar itens</button></div></div>
       <div class="it-rol"><table class="it-tb"><thead><tr><th>Produto</th><th class="num">Qtd.</th><th class="num">Preço</th><th class="num">Total</th></tr></thead><tbody>
         ${(p.itens || []).map(i => `<tr><td>${esc(i.nome)}${det(i) ? `<small>${esc(det(i))}</small>` : ""}</td><td class="num">${esc(i.qtd)}</td><td class="num">${brl(Number(i.preco) || 0)}</td><td class="num">${brl((Number(i.qtd) || 0) * (Number(i.preco) || 0))}</td></tr>`).join("") || `<tr><td colspan="4" class="hint">Sem itens</td></tr>`}
-      </tbody><tfoot><tr><td colspan="3">Produtos</td><td class="num">${brl(t.itens)}</td></tr>${t.frete ? `<tr><td colspan="3">Entrega</td><td class="num">${brl(t.frete)}</td></tr>` : ""}<tr class="forte"><td colspan="3">Total</td><td class="num">${brl(t.total)}</td></tr></tfoot></table></div></section>
+      </tbody><tfoot><tr><td colspan="3">Produtos</td><td class="num">${brl(t.subtotal)}</td></tr>${t.desconto ? `<tr><td colspan="3">Desconto</td><td class="num">−${brl(t.desconto)}</td></tr>` : ""}${t.frete ? `<tr><td colspan="3">Entrega</td><td class="num">${brl(t.frete)}</td></tr>` : ""}<tr class="forte"><td colspan="3">${e.pendente ? "Subtotal sem frete" : "Total"}</td><td class="num">${brl(t.total)}</td></tr></tfoot></table></div></section>
     <section class="painel" id="ds-pag"><div class="painel-h"><h2>Pagamento</h2>${cob ? `<div class="acts"><button class="btn sm" type="button" data-pcob="${esc(p.id)}">${esc(COB_TXT[cob.tipo])}</button></div>` : ""}</div>
       <div class="campos">${campo("Forma", esc((p.pagamento && p.pagamento.forma) || "-"), "")}${campo("Total", brl(t.total), "", "forte")}${campo("Pago", brl(t.pago), "")}${campo(t.saldo > 0 ? "Falta receber" : "Situação", t.saldo > 0 ? brl(t.saldo) : t.total > 0 ? "Quitado" : "-", "", t.saldo > 0 ? "bad" : "")}
       ${ult ? campo("Último link de pagamento", `${esc(COB_NOME[ult.tipo])} de ${brl(ult.valor)} em ${dataCurta(ult.quando.slice(0,10))}`, "s6") : ""}</div></section>
@@ -3305,6 +3336,8 @@ $("#pedFiltros").addEventListener("click", e => { const b = e.target.closest("[d
 $("#pedLista").addEventListener("change", async e => {
   const s = e.target.closest("[data-pst]"); if(!s) return;
   const p = JSON.parse(JSON.stringify(pedidos.find(x => x.id === s.dataset.pst)));
+  const erro = validarAvanco(p, s.value);
+  if(erro){ s.value = p.status; aviso(erro, true); return; }
   if(!(await confirmar(`Mudar o pedido ${p.id}?`, `${(p.cliente && p.cliente.nome) || "Sem nome"}: ${ST_LABEL[p.status]} → ${ST_LABEL[s.value]}`, "Mudar situação"))){ s.value = p.status; return; }
   mudarStatus(p, s.value);
   if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
@@ -3317,6 +3350,8 @@ $("#pedLista").addEventListener("click", async e => {
   if(pe){
     const p = JSON.parse(JSON.stringify(pedidos.find(x => x.id === pe.dataset.pstep))), st = pe.dataset.st;
     if(!p || st === p.status) return;
+    const erro = validarAvanco(p, st);
+    if(erro){ abrirPedido(p.id); mostrarPasso(p.entrega.pendente ? 5 : 4); $("#pdErr").textContent = erro; return; }
     if(!(await confirmar(`Mudar o pedido ${p.id}?`, `${(p.cliente && p.cliente.nome) || "Sem nome"}: ${ST_LABEL[p.status]} → ${ST_LABEL[st]}`, "Mudar situação"))) return;
     mudarStatus(p, st);
     if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
@@ -3331,10 +3366,21 @@ $("#pedLista").addEventListener("click", async e => {
 function foneWa(t){ const d = String(t||"").replace(/\D/g,""); return d ? (d.length <= 11 ? "55" + d : d) : ""; }
 function msgCliente(p){
   const t = totais(p), nome = (p.cliente && p.cliente.nome || "").split(" ")[0] || "tudo bem";
-  const itens = resumoItens(p), prazo = p.prazo ? dataBR(p.prazo) : "a combinar";
-  const pct = Number((site.pagamento || {}).sinal ?? 50), sinal = brl(cent(t.total * pct / 100));
+  const itens = (p.itens || []).map(i => "• " + linhaItem(i)).join("\n"), prazo = p.prazo ? dataBR(p.prazo) : "a combinar";
+  const pct = percentualDoSinal(p);
+  const aberto = Math.max(0, cent(t.sinal - t.pago));
+  const orcamento = [
+    `Olá, ${nome}! Segue o orçamento do pedido ${p.id} da StudioPrint.`, itens,
+    `Produtos: ${brl(t.subtotal)}`,
+    t.desconto ? `Desconto (${percentual(p.descontoPercentual).toLocaleString("pt-BR")}%) −${brl(t.desconto)}` : "",
+    p.entrega?.tipo === "retirada" ? "Retirada sem custo." : `Entrega: ${brl(t.frete)}`,
+    `Total: ${brl(t.total)}`,
+    aberto ? `Sinal${t.pago ? " que falta receber" : ""}: ${brl(aberto)}${t.pago ? "" : ` (${pct}%)`}` : "",
+    aberto && t.saldo > aberto ? `Saldo após o sinal: ${brl(cent(t.saldo - aberto))}` : "",
+    `Produção em até ${diasProducao(p.itens)} dias úteis${pct ? " após o pagamento do sinal" : ""}.`
+  ].filter(Boolean).join("\n");
   const M = {
-    novo: `Olá, ${nome}! Aqui é da StudioPrint. Anotamos o seu pedido ${p.id}: ${itens}. Total: ${brl(t.total)}. ${pct > 0 && pct < 100 ? `Para começar a produção, o sinal é de ${sinal} (${pct}%).` : pct >= 100 ? "O pagamento é feito antes de começar a produção." : ""} Previsão: ${prazo}.`,
+    novo: p.entrega?.pendente ? `Olá, ${nome}! Recebemos a solicitação ${p.id} na StudioPrint. Estamos conferindo o frete para passar o valor final.` : orcamento,
     fila: `Olá, ${nome}! Recebemos o sinal do pedido ${p.id}. Ele já está na fila de produção, com previsão para ${prazo}.`,
     imprimindo: `Olá, ${nome}! O seu pedido ${p.id} já está em produção. Previsão: ${prazo}.`,
     pronto: `Olá, ${nome}! O seu pedido ${p.id} está pronto.${t.saldo > 0 ? " Falta pagar " + brl(t.saldo) + "." : ""} Vamos combinar a entrega?`,
@@ -3454,19 +3500,18 @@ const COB_TXT = {sinal:"Cobrar sinal", total:"Cobrar o total", restante:"Cobrar 
 const COB_NOME = {sinal:"sinal", total:"total", restante:"restante"};
 const ultimaCob = p => (p.cobrancas || []).slice(-1)[0] || null;
 function cobrancaDe(p){
-  if(!p || p.status === "cancelado") return null;
+  if(!p || p.status === "cancelado" || p.entrega?.pendente) return null;
   const t = totais(p); if(!(t.saldo > 0)) return null;
-  const pct = Number((site.pagamento || {}).sinal ?? 50);
-  if(t.pago <= 0 && p.status === "novo"){
-    if(pct >= 100) return {tipo:"total", valor:t.total, pct};
-    if(pct > 0) return {tipo:"sinal", valor:cent(t.total * pct / 100), pct};
+  const pct = percentualDoSinal(p);
+  if(p.status === "novo" && t.pago < t.sinal){
+    return {tipo:pct >= 100 ? "total" : "sinal", valor:cent(t.sinal - t.pago), pct};
   }
   return {tipo:"restante", valor:t.saldo, pct};
 }
 function textoCobranca(p, cb, link){
   const nome = ((p.cliente && p.cliente.nome) || "").split(" ")[0] || "tudo bem", t = totais(p);
   const pagar = `Pague por este link, com Pix ou cartão:\n${link}`;
-  if(cb.tipo === "sinal") return `Olá, ${nome}! Aqui é da StudioPrint. Seu pedido ${p.id} está anotado: ${resumoItens(p)}. Total: ${brl(t.total)}.\nPara começar a produção, o sinal é de ${brl(cb.valor)} (${cb.pct}%). ${pagar}\nAssim que o pagamento cair, avisamos por aqui.`;
+  if(cb.tipo === "sinal") return `Olá, ${nome}! Aqui é da StudioPrint. Seu pedido ${p.id} está anotado: ${resumoItens(p)}. Total: ${brl(t.total)}.\n${t.pago ? "Falta completar o sinal com" : "Para começar a produção, o sinal é de"} ${brl(cb.valor)}${t.pago ? "" : ` (${cb.pct}%)`}. ${pagar}\nAssim que o pagamento cair, avisamos por aqui.`;
   if(cb.tipo === "total") return `Olá, ${nome}! Aqui é da StudioPrint. Seu pedido ${p.id} está anotado: ${resumoItens(p)}.\nPara começar a produção, o valor é de ${brl(cb.valor)}. ${pagar}\nAssim que o pagamento cair, avisamos por aqui.`;
   return `Olá, ${nome}! ${p.status === "pronto" ? `Seu pedido ${p.id} está pronto!` : `Sobre o seu pedido ${p.id}:`} Falta pagar ${brl(cb.valor)}. ${pagar}\nObrigado pela compra!`;
 }
@@ -3476,7 +3521,8 @@ async function copiarTexto(t){
 }
 async function cobrar(id){
   const p = pedidos.find(x => x.id === id); if(!p) return;
-  const cb = cobrancaDe(p); if(!cb){ aviso("Esse pedido já está pago.", true); return; }
+  if(p.entrega?.pendente){ aviso("Informe o valor do frete antes de cobrar.", true); return; }
+  const cb = cobrancaDe(p); if(!cb){ aviso("Não há valor a cobrar neste pedido.", true); return; }
   if(!(p.cliente && p.cliente.whatsapp)){ aviso("Cadastre o WhatsApp do cliente no pedido para mandar a cobrança.", true); return; }
   const ant = (p.cobrancas || []).filter(x => x.tipo === cb.tipo && Math.abs(x.valor - cb.valor) < 0.01).slice(-1)[0];
   const valorTxt = cb.valor.toFixed(2).replace(".", ",");
@@ -3508,9 +3554,9 @@ async function cobrar(id){
 }
 
 /* ---------- editor de pedido (preenchimento rápido) ---------- */
-function proximoPedido(){
+function proximoPedido(lista = pedidos){
   const ano = hojeISO().slice(0,4);
-  const ns = pedidos.map(p => p.id).filter(id => id.startsWith(ano + "-")).map(id => parseInt(id.slice(5), 10)).filter(n => !isNaN(n));
+  const ns = lista.map(p => p.id).filter(id => id.startsWith(ano + "-")).map(id => parseInt(id.slice(5), 10)).filter(n => !isNaN(n));
   return ano + "-" + String((ns.length ? Math.max(...ns) : 0) + 1).padStart(3, "0");
 }
 function clientesAnteriores(){
@@ -3521,7 +3567,7 @@ function clientesAnteriores(){
 function novoPedidoBase(){
   return {id: proximoPedido(), criado: hojeISO(), status:"novo", responsavel: lembrar("sp_resp") || "",
     cliente:{nome:"", whatsapp:"", cidade:"", endereco:""}, itens:[], entrega:{tipo:"retirada", valor:0, rastreio:""},
-    pagamento:{forma:"Pix", pago:0}, prazo: somarUteis(hojeISO(), 3), prazoAuto:true, obs:"", historico:[]};
+    pagamento:{forma:"Pix", pago:0}, sinalPercentual:percentualDoSinal({}), prazo: somarUteis(hojeISO(), 3), prazoAuto:true, obs:"", historico:[]};
 }
 
 /* ---------- catálogo em planilha (Excel) ---------- */
@@ -3822,8 +3868,9 @@ async function gerarRelatorio(){
     const itens = [], semCusto = new Set();
     entregues.forEach(p => {
       const d = dataEntrega(p), forma = (p.pagamento && p.pagamento.forma) || "";
-      (p.itens || []).forEach(i => {
-        const qtd = Number(i.qtd) || 0, valor = qtd * (Number(i.preco) || 0);
+      const linhas = p.itens || [], liquidos = valoresLiquidos(linhas, totais(p).desconto);
+      linhas.forEach((i, k) => {
+        const qtd = Number(i.qtd) || 0, valor = liquidos[k];
         const cu = i.custo != null ? {total:i.custo, material:i.custoMaterial ?? i.custo} : custoItem(i);
         if(!cu) semCusto.add(i.produto === "__outro" ? i.nome : i.produto);
         const tx = cartao(forma) ? cent(valor * taxa) : 0, pt = partesDoItem(i);
@@ -3839,7 +3886,7 @@ async function gerarRelatorio(){
     itens.forEach((x, k) => {
       const r = k + 2;
       wv.addRow([diaExcel(x.d), x.mes, x.ped, x.cli, x.cid, x.cod, x.nome, x.cor, x.grav, x.qtd, x.unit,
-        {formula:`J${r}*K${r}`, result:x.valor}, x.cUnit, x.cUnit != null ? {formula:`J${r}*M${r}`, result:x.qtd * x.cUnit} : null, x.tx,
+        x.valor === cent(x.qtd * x.unit) ? {formula:`ROUND(J${r}*K${r},2)`, result:x.valor} : x.valor, x.cUnit, x.cUnit != null ? {formula:`J${r}*M${r}`, result:x.qtd * x.cUnit} : null, x.tx,
         x.cUnit != null ? {formula:`L${r}-N${r}-O${r}`, result:x.valor - x.qtd * x.cUnit - x.tx} : null,
         x.mUnit != null ? cent(x.valor - x.qtd * x.mUnit - x.tx) : null, x.forma,
         ...PARTES.map(([k]) => x.pt ? cent(x.qtd * (x.pt[k] || 0)) : null)]);
@@ -4077,13 +4124,14 @@ function abrirPedido(id, repetirDe, deMensagem, deEntrada){
     if(m.codigo) edPed.codigo = m.codigo;
     edPed.itens = m.itens.map(({achado, ...i}) => i);
     const rec = (m.receber||"").toLowerCase();
-    if(rec.includes("correio")) edPed.entrega.tipo = "correios";
+    if(rec.includes("correio")) edPed.entrega = {...edPed.entrega, tipo:"correios", valor:m.frete ?? 0, pendente:m.frete == null};
     else if(rec.includes("abc") || rec.includes("entrega")){
       edPed.entrega.tipo = "abc";
       const onde = ((m.receber||"") + " " + (m.cep||"")).toLowerCase();
       const f = (site.fretes||[]).filter(f => f.nome).sort((a,b) => b.nome.length - a.nome.length).find(f => onde.includes(f.nome.toLowerCase()) || onde.includes(f.nome.toLowerCase().split(":")[0].trim()));
       if(f){ edPed.entrega.local = f.nome; edPed.entrega.valor = Number(f.valor)||0; }
-      if(m.frete !== null && m.frete !== undefined) edPed.entrega.valor = m.frete;
+      if(m.frete != null) edPed.entrega.valor = m.frete;
+      edPed.entrega.pendente = !f && m.frete == null;
     }
     edPed.obs = ["Pedido colado do WhatsApp.", ...m.sobras].join("\n");
     if(m.forma){ const f = FORMAS_PG.find(x => x.toLowerCase() === m.forma.toLowerCase()); if(f) edPed.pagamento.forma = f; }
@@ -4106,7 +4154,9 @@ function abrirPedido(id, repetirDe, deMensagem, deEntrada){
   const set = (sel, v) => $(sel).value = v ?? "";
   set("#pdNome", edPed.cliente.nome); set("#pdFone", edPed.cliente.whatsapp); set("#pdCidade", edPed.cliente.cidade); set("#pdEnd", edPed.cliente.endereco);
   set("#pdData", edPed.criado); set("#pdPrazo", edPed.prazo);
-  set("#pdFrete", valorBR(edPed.entrega.valor)); set("#pdRastreio", edPed.entrega.rastreio); set("#pdForma", edPed.pagamento.forma);
+  preencherFrete(edPed.entrega.pendente ? "" : valorBR(edPed.entrega.valor) || "0");
+  set("#pdDesconto", valorBR(edPed.descontoPercentual));
+  set("#pdRastreio", edPed.entrega.rastreio); set("#pdForma", edPed.pagamento.forma);
   set("#pdPago", valorBR(edPed.pagamento.pago)); set("#pdObs", edPed.obs); $("#pdBuscaProd").value = "";
   $("#pdErr").textContent = ""; $("#pdClienteAviso").textContent = "";
   desenharCatalogo(); desenharItens(); desenharEntrega(); atualizarTotais();
@@ -4146,7 +4196,8 @@ function mostrarPasso(n){
     b.disabled = ehNovo && i > maxVisto + 1;
     if(i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
   });
-  $("#pdWa").hidden = ehNovo && n < 5;
+  $("#pdWa").hidden = (ehNovo || edPed.status === "novo") && n < 5;
+  $("#pdWa").textContent = edPed.status === "novo" ? "Salvar e abrir orçamento" : "WhatsApp";
   document.querySelector("#dPed .pdbar").hidden = n === 1;
   $("#pdVoltar").hidden = n === 1;
   $("#pdProx").hidden = n === 5;
@@ -4172,10 +4223,11 @@ function partesDoItem(i){
   }
   return cu ? (cu.partes || {outros: cu.total}) : null;
 }
-function divisao(itens, forma){
+function divisao(itens, forma, desconto){
   const d = {vendas:0, taxa:0, partes:{}, semCusto:[]}, cartao = /cart/i.test(forma || ""), tx = Number(custos.taxaCartao) || 0;
-  itens.forEach(i => {
-    const q = Number(i.qtd) || 0, v = q * (Number(i.preco) || 0); d.vendas += v; if(cartao) d.taxa += v * tx;
+  const liquidos = valoresLiquidos(itens, desconto);
+  itens.forEach((i, k) => {
+    const q = Number(i.qtd) || 0, v = liquidos[k]; d.vendas += v; if(cartao) d.taxa += v * tx;
     const pt = partesDoItem(i);
     if(!pt){ if(v > 0) d.semCusto.push(i.nome || "item"); return; }
     Object.entries(pt).forEach(([k, x]) => d.partes[k] = (d.partes[k] || 0) + q * x);
@@ -4183,9 +4235,9 @@ function divisao(itens, forma){
   d.taxa = cent(d.taxa); d.custo = cent(Object.values(d.partes).reduce((s, x) => s + x, 0)); d.lucro = cent(d.vendas - d.custo - d.taxa);
   return d;
 }
-function blocoDinheiro(itens, forma, frete){
+function blocoDinheiro(itens, forma, frete, desconto){
   if(!Object.keys(custos.itens || {}).length) return `<p class="hint" style="margin:0">Importe a planilha de precificação em Ajustes > Custos dos produtos para ver a divisão.</p>`;
-  const d = divisao(itens, forma);
+  const d = divisao(itens, forma, desconto);
   if(!d.vendas) return `<p class="hint" style="margin:0">Adicione itens com preço para ver a divisão.</p>`;
   const linhas = PARTES.filter(([k]) => d.partes[k]).map(([k, t]) => [t, d.partes[k], k]);
   if(d.taxa) linhas.push(["Taxa do cartão", d.taxa, "taxa"]);
@@ -4202,7 +4254,7 @@ function desenharResumo(){
   if(!fone) avisos.push("Sem WhatsApp: não vai dar para mandar as mensagens prontas.");
   const doEst = ehNovo ? reservaDoPedido({itens: edPed.itens}) : [];
   if(it.some(i => !(Number(i.preco) > 0))) avisos.push("Tem item com preço R$ 0.");
-  if(["abc","correios","app"].includes(ent.tipo) && !(num($("#pdFrete").value) > 0)) avisos.push("A entrega está sem valor.");
+  if(fretePendente()) avisos.push("Informe o valor da entrega para fechar o orçamento. Use 0 se a entrega for gratuita.");
   if(ent.tipo === "abc" && !$("#pdEnd").value.trim()) avisos.push("Entrega própria sem endereço.");
   const bloco = (n, titulo, html) => `<div class="rb"><div class="rt"><b>${titulo}</b><button type="button" class="link" data-ir="${n}">Alterar</button></div>${html}</div>`;
   $("#pdResumo").innerHTML =
@@ -4210,12 +4262,20 @@ function desenharResumo(){
     bloco(1, "Cliente", `<p>${esc(nome)}${fone ? " | " + esc(fone) : ""}${cid ? " | " + esc(cid) : ""}</p>`) +
     bloco(2, "Itens", `<ul>${it.map(i => `<li>${esc(linhaItem(i))} <span>${brl((Number(i.qtd)||0) * (Number(i.preco)||0))}</span></li>`).join("")}</ul>` +
       (doEst.length ? `<p class="hint" style="margin:6px 0 0">Sai da pronta entrega ao salvar: ${doEst.map(r => `${r.qtd}x ${esc(r.id)}`).join(", ")}.</p>` : "")) +
-    bloco(3, "Entrega", `<p>${ENTREGA[ent.tipo] || "A combinar"}${ent.local ? " | " + esc(ent.local) : ""} | ${brl(t.frete)}</p>`) +
-    bloco(4, "Pagamento", `<p>${esc($("#pdForma").value)} | pago ${brl(t.pago)} | ${t.saldo > 0 ? "falta " + brl(t.saldo) : "quitado"}</p>` +
+    bloco(3, "Entrega", `<p>${ENTREGA[ent.tipo] || "A combinar"}${ent.local ? " | " + esc(ent.local) : ""} | ${fretePendente() ? "frete a cotar" : brl(t.frete)}</p>`) +
+    bloco(4, "Pagamento", `<p>${esc($("#pdForma").value)} | pago ${brl(t.pago)} | ${fretePendente() ? "aguardando o frete" : t.saldo > 0 ? "falta " + brl(t.saldo) : "quitado"}</p>` +
+      (edPed.status === "novo" && !fretePendente() && t.sinal > t.pago ? `<button class="btn" type="button" data-pgsinal>Registrar sinal recebido (${brl(cent(t.sinal - t.pago))})</button>` : "") +
       (() => { const salvo = !ehNovo && pedidos.find(x => x.id === edPed.id); const cb = salvo && cobrancaDe(salvo); return cb && salvo.cliente && salvo.cliente.whatsapp ? `<div style="margin-top:8px"><button class="btn cob" type="button" data-rcob="${esc(salvo.id)}">${COB_TXT[cb.tipo]} (${brl(cb.valor)})</button></div>` : ""; })()) +
-    `<div class="rb"><div class="rt"><b>Para onde vai o dinheiro</b></div>${blocoDinheiro(it, $("#pdForma").value, t.frete)}</div>`;
+    `<div class="rb"><div class="rt"><b>Para onde vai o dinheiro</b></div>${blocoDinheiro(it, $("#pdForma").value, t.frete, t.desconto)}</div>`;
 }
-$("#pdResumo").addEventListener("click", e => { const b = e.target.closest("[data-ir]"); if(b) return mostrarPasso(+b.dataset.ir);
+$("#pdResumo").addEventListener("click", async e => { const b = e.target.closest("[data-ir]"); if(b) return mostrarPasso(+b.dataset.ir);
+  if(e.target.closest("[data-pgsinal]")){
+    const t = totaisForm();
+    if(!await confirmar("Registrar o sinal recebido?", `Confirme que você recebeu ${brl(cent(t.sinal - t.pago))} do cliente. O pedido com os valores revisados será salvo e entrará na fila de produção.`, "Registrar sinal")) return;
+    $("#pdPago").value = valorBR(t.sinal);
+    $("#pdStatus").value = "fila";
+    return salvarPedido(true);
+  }
   const c = e.target.closest("[data-rcob]"); if(c) cobrar(c.dataset.rcob); });
 /* cliente que já comprou */
 function preencherCliente(c, porQue){
@@ -4265,7 +4325,7 @@ function desenharItens(){
         ${prod ? `<b>${esc(it.nome)}</b>` : `<input class="in" data-ik="${k}" data-f="nome" value="${esc(it.nome)}" placeholder="Descrição do item avulso" aria-label="Descrição do item">`}
         <button class="btn icon" type="button" data-irm="${k}" aria-label="Remover item"><svg><use href="#i-x"/></svg></button>
       </div>
-      ${prod && prod.montagem ? `<div class="cores mont" role="group" aria-label="Montagem"><button type="button" class="cor${it.montado !== true ? " sel" : ""}" data-ik="${k}" data-mont="0">Para montar</button>${prod.montagem.extra ? `<button type="button" class="cor${it.montado === true ? " sel" : ""}" data-ik="${k}" data-mont="1">Montado (+${brl(prod.montagem.extra)})</button>` : ""}</div>` : ""}
+      ${prod && prod.montagem ? `<div class="cores mont" role="group" aria-label="Montagem"><button type="button" class="cor${it.montado !== true ? " sel" : ""}" data-ik="${k}" data-mont="0">Para montar</button><button type="button" class="cor${it.montado === true ? " sel" : ""}" data-ik="${k}" data-mont="1">Montado${prod.montagem.extra ? ` (+${brl(prod.montagem.extra)})` : ""}</button></div>` : ""}
       ${cores.length ? `<div class="cores">${cores.map(c => `<button type="button" class="cor${it.cor === c.nome ? " sel" : ""}" data-ik="${k}" data-cor="${esc(c.nome)}"><span class="sw" style="background:${esc(c.hex)}"></span>${esc(c.nome)}</button>`).join("")}</div>` : ""}
       <div class="ig">
         <div><label class="f">Cor</label><input class="in" data-ik="${k}" data-f="cor" value="${esc(it.cor)}" placeholder="${cores.length ? "Toque numa cor acima" : "Ex.: Vermelho"}"></div>
@@ -4300,11 +4360,21 @@ function desenharEntrega(){
   const chip = (tipo, nome, valor, rot) => `<button type="button" class="chip${atual.tipo === tipo && (tipo !== "abc" || (atual.local||"") === nome) ? " sel" : ""}" data-et="${tipo}" data-en="${esc(nome)}" data-ev="${valor ?? ""}">${rot}</button>`;
   $("#pdEntregas").innerHTML = chip("retirada","",0,"Retirada") + fretes.map(f => chip("abc", f.nome, f.valor, `${esc(f.nome)} <span>${brl(f.valor)}</span>`)).join("") + chip("correios","",null,"Correios") + chip("app","",null,"App de entrega");
   $("#pdRastreioBox").hidden = atual.tipo !== "correios";
+  $("#pdFreteRevisaoBox").hidden = atual.tipo === "retirada";
+}
+function preencherFrete(valor){
+  $("#pdFrete").value = valor;
+  $("#pdFreteRevisao").value = valor;
+}
+function fretePendente(){
+  return edPed.entrega.tipo !== "retirada" && !$("#pdFrete").value.trim();
 }
 $("#pdEntregas").addEventListener("click", e => {
   const b = e.target.closest("[data-et]"); if(!b) return;
+  const mudou = edPed.entrega.tipo !== b.dataset.et || (edPed.entrega.local || "") !== b.dataset.en;
   edPed.entrega.tipo = b.dataset.et; edPed.entrega.local = b.dataset.en || "";
-  if(b.dataset.ev !== ""){ edPed.entrega.valor = Number(b.dataset.ev); $("#pdFrete").value = valorBR(edPed.entrega.valor); }
+  if(b.dataset.ev !== "") preencherFrete(valorBR(Number(b.dataset.ev)) || "0");
+  else if(mudou) preencherFrete("");
   if(b.dataset.et === "abc" && !$("#pdCidade").value.trim()) $("#pdCidade").value = b.dataset.en;
   desenharEntrega(); atualizarTotais();
   if(b.dataset.ev === "") $("#pdFrete").focus();
@@ -4313,7 +4383,8 @@ $("#pdEntregas").addEventListener("click", e => {
 $("#pdPagos").addEventListener("click", e => {
   const b = e.target.closest("[data-pg]"); if(!b) return;
   const t = totaisForm();
-  $("#pdPago").value = valorBR(b.dataset.pg === "0" ? 0 : b.dataset.pg === "50" ? Math.ceil(t.total/2) : t.total);
+  if(fretePendente() && b.dataset.pg !== "0") return;
+  $("#pdPago").value = valorBR(b.dataset.pg === "0" ? 0 : b.dataset.pg === "sinal" ? Math.max(t.sinal, t.pago) : t.total);
   atualizarTotais();
 });
 function basePrazo(){ return (edPed && edPed.status !== "novo" && edPed.pagoEm) || hojeISO(); }
@@ -4333,13 +4404,25 @@ $("#pdPrazos").addEventListener("click", e => {
   else { $("#pdPrazo").value = somarUteis(basePrazo(), +b.dataset.dias); edPed.prazoAuto = false; }
 });
 $("#pdPrazo").addEventListener("input", () => { if(edPed) edPed.prazoAuto = false; });
-["#pdFrete","#pdPago"].forEach(s => $(s).addEventListener("input", atualizarTotais));
-function totaisForm(){ const tmp = JSON.parse(JSON.stringify(edPed)); tmp.entrega = {valor:num($("#pdFrete").value)}; tmp.pagamento = {pago:num($("#pdPago").value)}; return totais(tmp); }
+["#pdFrete","#pdFreteRevisao"].forEach(s => $(s).addEventListener("input", e => {
+  preencherFrete(e.target.value);
+  atualizarTotais();
+}));
+["#pdPago","#pdDesconto"].forEach(s => $(s).addEventListener("input", atualizarTotais));
+function descontoForm(){ return percentual(num($("#pdDesconto").value)); }
+function totaisForm(){
+  const frete = edPed.entrega.tipo === "retirada" ? 0 : num($("#pdFrete").value);
+  return totais({...edPed, descontoPercentual:descontoForm(), entrega:{valor:frete}, pagamento:{pago:num($("#pdPago").value)}});
+}
 function atualizarTotais(){
   if(!edPed) return;
   sugerirPrazo(false);
-  const t = totaisForm();
-  $("#pdTotais").innerHTML = `<div><i>Itens</i>${brl(t.itens)}</div><div><i>Entrega</i>${brl(t.frete)}</div><div class="tot"><i>Total</i>${brl(t.total)}</div><div><i>Pago</i>${brl(t.pago)}</div><div class="${t.saldo > 0 ? "falta" : ""}"><i>${t.saldo > 0 ? "Falta" : t.saldo < 0 ? "Crédito" : "Situação"}</i>${t.saldo > 0 ? brl(t.saldo) : t.saldo < 0 ? brl(-t.saldo) : t.total > 0 ? "Quitado" : "-"}</div>`;
+  const t = totaisForm(), pendente = fretePendente();
+  $("#pdSinal").disabled = pendente || !(t.sinal > 0);
+  $("#pdSinal").textContent = `Registrar sinal (${percentualDoSinal(edPed)}%)`;
+  $('#pdPagos [data-pg="100"]').disabled = pendente;
+  $("#pdTotais").innerHTML = `<div><i>Produtos</i>${brl(t.subtotal)}</div>${t.desconto ? `<div><i>Desconto</i>−${brl(t.desconto)}</div>` : ""}<div><i>Entrega</i>${pendente ? "A cotar" : brl(t.frete)}</div><div class="tot"><i>${pendente ? "Subtotal" : "Total"}</i>${brl(t.total)}</div><div><i>Pago</i>${brl(t.pago)}</div>${pendente ? "" : `<div class="${t.saldo > 0 ? "falta" : ""}"><i>${t.saldo > 0 ? "Falta" : t.saldo < 0 ? "Crédito" : "Situação"}</i>${t.saldo > 0 ? brl(t.saldo) : t.saldo < 0 ? brl(-t.saldo) : t.total > 0 ? "Quitado" : "-"}</div>`}`;
+  if(passo === 5) desenharResumo();
 }
 /* estoque de pronta entrega: grava direto no catálogo, sem mexer em outras edições */
 const estoqueAposSalvar = [];
@@ -4377,36 +4460,47 @@ async function ajustarEstoque(mov, motivo){
   }
   aviso("O pedido foi salvo, mas o estoque não foi atualizado. Ajuste no produto.", true); return false;
 }
-/* ao sair de "Aguardando sinal" o prazo passa a contar do pagamento */
-function mudarStatus(p, st){
-  if(p.status === "novo" && st !== "novo" && st !== "cancelado" && !p.pagoEm){
+function validarAvanco(p, st){
+  if(!["novo","cancelado"].includes(p.status) || ["novo","cancelado"].includes(st)) return "";
+  if(p.entrega?.pendente) return "Informe o valor do frete antes de iniciar a produção.";
+  const t = totais(p);
+  return t.pago < t.sinal ? `Registre o sinal de ${brl(t.sinal)} recebido antes de iniciar a produção.` : "";
+}
+function mudarStatus(p, st, movimentos = estoqueAposSalvar){
+  const erro = validarAvanco(p, st);
+  if(erro) return erro;
+  if(["novo","cancelado"].includes(p.status) && !["novo","cancelado"].includes(st) && !p.pagoEm){
     p.pagoEm = hojeISO();
     if(p.prazoAuto) p.prazo = somarUteis(p.pagoEm, diasProducao(p.itens));
   }
   if(st === "cancelado" && p.estoqueReservado && p.estoqueReservado.length && !p.estoqueDevolvido){
     p.estoqueDevolvido = true;
-    estoqueAposSalvar.push({mov: p.estoqueReservado.map(r => ({id:r.id, qtd:r.qtd})), motivo:`pedido ${p.id} cancelado, volta para o estoque`});
+    movimentos.push({mov: p.estoqueReservado.map(r => ({id:r.id, qtd:r.qtd})), motivo:`pedido ${p.id} cancelado, volta para o estoque`});
   }
   p.historico = [...(p.historico||[]), {quando:new Date().toISOString(), status:st}];
   p.status = st;
+  return "";
 }
 function lerFormPedido(){
   const cAnt = edPed.cliente || {}, endTxt = $("#pdEnd").value.trim();
   edPed.cliente = {...cAnt, nome:$("#pdNome").value.trim(), whatsapp:$("#pdFone").value.replace(/\D/g,""), cidade:$("#pdCidade").value.trim(), endereco:endTxt};
   if(edPed.cliente.end && endTxt !== textoEndereco(edPed.cliente.end)) delete edPed.cliente.end;
   edPed.criado = $("#pdData").value || hojeISO(); edPed.prazo = $("#pdPrazo").value;
-  edPed.entrega = {tipo:edPed.entrega.tipo, local:edPed.entrega.local || "", valor:num($("#pdFrete").value), rastreio:$("#pdRastreio").value.trim()};
+  edPed.entrega = {tipo:edPed.entrega.tipo, local:edPed.entrega.local || "", valor:edPed.entrega.tipo === "retirada" ? 0 : num($("#pdFrete").value), rastreio:$("#pdRastreio").value.trim(), pendente:fretePendente()};
+  edPed.descontoPercentual = descontoForm();
   edPed.pagamento = {forma:$("#pdForma").value, pago:num($("#pdPago").value)};
   edPed.obs = $("#pdObs").value.trim(); edPed.responsavel = $("#pdResp").value;
-  const st = $("#pdStatus").value;
-  if(st !== edPed.status) mudarStatus(edPed, st);
 }
 function diferencasPedido(a, b){
   const d = [], ta = totais(a), tb = totais(b);
   if(a.status !== b.status) d.push(`Situação: ${ST_LABEL[a.status]} → ${ST_LABEL[b.status]}`);
   if((a.prazo||"") !== (b.prazo||"")) d.push(`Pronto até: ${dataBR(a.prazo) || "(vazio)"} → ${dataBR(b.prazo) || "(vazio)"}`);
   if(resumoItens(a) !== resumoItens(b)) d.push("Itens alterados");
+  if(percentual(a.descontoPercentual) !== percentual(b.descontoPercentual)) d.push(`Desconto: ${percentual(a.descontoPercentual)}% → ${percentual(b.descontoPercentual)}%`);
+  if(ta.frete !== tb.frete || Boolean(a.entrega?.pendente) !== Boolean(b.entrega?.pendente)) d.push(`Frete: ${a.entrega?.pendente ? "a cotar" : brl(ta.frete)} → ${b.entrega?.pendente ? "a cotar" : brl(tb.frete)}`);
   if(ta.total !== tb.total) d.push(`Total: ${brl(ta.total)} → ${brl(tb.total)}`);
+  if(ta.pago !== tb.pago) d.push(`Recebido: ${brl(ta.pago)} → ${brl(tb.pago)}`);
+  if(a.pagamento?.forma !== b.pagamento?.forma) d.push(`Pagamento: ${b.pagamento.forma}`);
   if(ta.pago !== tb.pago) d.push(`Pago: ${brl(ta.pago)} → ${brl(tb.pago)}`);
   if(JSON.stringify(a.cliente) !== JSON.stringify(b.cliente)) d.push("Dados do cliente alterados");
   if((a.entrega||{}).tipo !== (b.entrega||{}).tipo || (a.entrega||{}).rastreio !== (b.entrega||{}).rastreio) d.push("Entrega alterada");
@@ -4415,33 +4509,58 @@ function diferencasPedido(a, b){
   if((a.criado||"") !== (b.criado||"")) d.push(`Data do pedido: ${dataBR(a.criado)} → ${dataBR(b.criado)}`);
   return d;
 }
-async function salvarPedido(){
+let salvandoPedido = false;
+async function salvarPedido(jaConfirmado = false){
+  if(salvandoPedido) return null;
+  salvandoPedido = true;
+  const b = $("#pdSalvar"), wa = $("#pdWa");
+  b.disabled = wa.disabled = true;
+  try{ return await gravarPedidoDoFormulario(jaConfirmado); }
+  finally{ b.disabled = wa.disabled = false; salvandoPedido = false; }
+}
+async function gravarPedidoDoFormulario(jaConfirmado){
   lerFormPedido();
-  edPed.itens = edPed.itens.filter(i => (i.nome||"").trim());
-  const erro = !edPed.cliente.nome ? "Preencha o nome do cliente." : !edPed.itens.length ? "Adicione pelo menos um item."
-    : edPed.itens.some(i => !(i.qtd > 0)) ? "A quantidade de cada item precisa ser 1 ou mais." : "";
-  if(erro){ desenharItens(); mostrarPasso(!edPed.cliente.nome ? 1 : 2); $("#pdErr").textContent = erro; return; }
-  const novo = !pedidos.some(p => p.id === edPed.id);
+  const pedido = JSON.parse(JSON.stringify(edPed));
+  const ent = entradaAberta;
+  pedido.itens = pedido.itens.filter(i => (i.nome||"").trim());
+  const erro = !pedido.cliente.nome ? "Preencha o nome do cliente." : !pedido.itens.length ? "Adicione pelo menos um item."
+    : pedido.itens.some(i => !(i.qtd > 0)) ? "A quantidade de cada item precisa ser 1 ou mais." : "";
+  if(erro){ desenharItens(); mostrarPasso(!pedido.cliente.nome ? 1 : 2); $("#pdErr").textContent = erro; return null; }
+  if(num($("#pdDesconto").value) > 100){ mostrarPasso(5); $("#pdErr").textContent = "Informe um desconto de até 100%."; return null; }
+  const t = totais(pedido);
+  const movimentos = [];
+  let status = $("#pdStatus").value;
+  if(status === "novo" && pedido.status === "novo" && !pedido.entrega.pendente && t.sinal > 0 && t.pago >= t.sinal) status = "fila";
+  if(status !== pedido.status){
+    const bloqueio = mudarStatus(pedido, status, movimentos);
+    if(bloqueio){ mostrarPasso(pedido.entrega.pendente ? 5 : 4); $("#pdErr").textContent = bloqueio; return null; }
+  }
+  const anterior = ehNovo ? null : pedidos.find(p => p.id === pedido.id);
+  const novo = !anterior;
   if(!novo){
-    const difs = diferencasPedido(pedidos.find(p => p.id === edPed.id), edPed);
-    if(!difs.length){ $("#dPed").close(); aviso("Nada foi alterado."); return; }
-    if(!(await confirmar(`Salvar as alterações no pedido ${edPed.id}?`, difs.join("\n"), "Salvar alterações"))) return;
+    const difs = diferencasPedido(anterior, pedido);
+    if(!difs.length){ $("#dPed").close(); return anterior; }
+    if(!jaConfirmado && !(await confirmar(`Salvar as alterações no pedido ${pedido.id}?`, difs.join("\n"), "Salvar alterações"))) return null;
   }
-  if(novo && !edPed.historico.length) edPed.historico = [{quando:new Date().toISOString(), status:edPed.status}];
-  if(novo) edPed.itens.forEach(i => { const cu = custoItem(i); if(cu){ i.custo = cu.total; i.custoMaterial = cu.material; if(cu.partes) i.custoPartes = cu.partes; } });
-  if(novo && edPed.status !== "cancelado"){
-    const res = reservaDoPedido(edPed);
-    if(res.length){ edPed.estoqueReservado = res; estoqueAposSalvar.push({mov: res.map(r => ({id:r.id, qtd:-r.qtd})), motivo:`pedido ${edPed.id}`}); }
+  if(!pedido.historico?.length) pedido.historico = [{quando:new Date().toISOString(), status:pedido.status}];
+  if(novo) pedido.itens.forEach(i => { const cu = custoItem(i); if(cu){ i.custo = cu.total; i.custoMaterial = cu.material; if(cu.partes) i.custoPartes = cu.partes; } });
+  if(novo && pedido.status !== "cancelado"){
+    const res = reservaDoPedido(pedido);
+    if(res.length){ pedido.estoqueReservado = res; movimentos.push({mov: res.map(r => ({id:r.id, qtd:-r.qtd})), motivo:`pedido ${pedido.id}`}); }
   }
-  if(edPed.responsavel) lembrar("sp_resp", edPed.responsavel);
-  const b = $("#pdSalvar"); b.disabled = true;
-  const ok = await gravarPedidos(upsert(JSON.parse(JSON.stringify(edPed))), `${novo ? "Novo pedido" : "Atualiza pedido"} ${edPed.id}`);
-  b.disabled = false;
+  if(pedido.responsavel) lembrar("sp_resp", pedido.responsavel);
+  estoqueAposSalvar.push(...movimentos);
+  const ok = await gravarPedidos(lista => {
+    if(ent && lista.some(p => p.codigo === pedido.codigo)) throw new Error("Este pedido do site já foi confirmado. Atualize a lista para abri-lo.");
+    if(novo && lista.some(p => p.id === pedido.id)) pedido.id = proximoPedido(lista);
+    return upsert(pedido)(lista);
+  }, `${novo ? "Novo pedido" : "Atualiza pedido"} ${pedido.id}`);
   if(ok){
-    const ent = novo ? entradaAberta : null, id = edPed.id;
+    const id = pedido.id;
     $("#dPed").close(); aviso(novo ? `Pedido ${id} salvo.` : `Pedido ${id} atualizado.`);
-    if(ent && await apagarEntrada(ent, "Confirma pedido do site")) aviso(`Pedido ${ent.dado.codigo} do site confirmado como ${id}.`);
+    if(novo && ent && await apagarEntrada(ent, "Confirma pedido do site")) aviso(`Pedido ${ent.dado.codigo} do site confirmado como ${id}.`);
   }
+  return ok ? pedido : null;
 }
 $("#fPed").addEventListener("submit", e => { e.preventDefault(); if(ehNovo && passo < 5) irPasso(passo + 1); else salvarPedido(); });
 $("#fPed").addEventListener("keydown", e => {
@@ -4457,7 +4576,19 @@ $("#pdExcluir").addEventListener("click", async () => {
   if(await gravarPedidos(lista => lista.filter(p => p.id !== id), `Exclui pedido ${id}`)){ $("#dPed").close(); aviso(`Pedido ${id} excluído.`); }
 });
 $("#pdRepetir").addEventListener("click", () => { const id = edPed.id; $("#dPed").close(); abrirPedido(null, id); });
-$("#pdWa").addEventListener("click", () => { lerFormPedido(); if(!edPed.cliente.whatsapp){ $("#pdErr").textContent = "Preencha o WhatsApp do cliente."; return; } window.open(msgCliente(edPed), "_blank", "noopener"); });
+$("#pdWa").addEventListener("click", async () => {
+  lerFormPedido();
+  if(!edPed.cliente.whatsapp){ $("#pdErr").textContent = "Preencha o WhatsApp do cliente."; return; }
+  if(edPed.status !== "novo"){ window.open(msgCliente(edPed), "_blank", "noopener"); return; }
+  if(edPed.entrega.pendente){ $("#pdErr").textContent = "Informe o valor do frete para enviar o orçamento."; $("#pdFreteRevisao").focus(); return; }
+  const janela = window.open("about:blank", "_blank");
+  if(janela) janela.opener = null;
+  const salvo = await salvarPedido();
+  if(!salvo){ janela?.close(); return; }
+  const url = msgCliente(salvo);
+  if(janela && !janela.closed) janela.location.replace(url);
+  else window.location.assign(url);
+});
 document.querySelectorAll("[data-pdclose]").forEach(b => b.addEventListener("click", () => $("#dPed").close()));
 $("#pedNovo").addEventListener("click", () => abrirPedido(null));
 
