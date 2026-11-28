@@ -188,5 +188,8 @@
       "valor": 30
     }
   ],
-  "pedidosApi": "https://pedidos.studioprint.workers.dev"
+  "pedidosApi": "https://pedidos.studioprint.workers.dev",
+  "visitas": {
+    "token": "c4f8c29e784848c8b7e243293b8ea9a3"
+  }
 }
