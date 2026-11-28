@@ -1222,13 +1222,17 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
     </div></div>
     <div id="filResumo"></div>
     <div id="filLista"></div>
+    <div class="card" id="sCoresCatalogo">
+      <h3>Disponibilidade das cores no catálogo</h3>
+      <p class="hint">Cadastre a cor em Mais ações. O saldo do rolo fica na tabela acima. A opção Disponível controla se a cor aparece no catálogo depois de publicar.</p>
+      <div id="sFil" style="display:grid;gap:8px"></div>
+    </div>
   </section>
 
   <section id="tSite" data-pg hidden>
     <div class="pg-head"><div><h1>Site e avisos</h1><p class="sub">O que aparece no catálogo. Nada vai para o site antes de você tocar em Publicar no site.</p></div></div>
     <div class="subtabs" role="tablist" aria-label="Partes do site">
-      <button type="button" role="tab" aria-selected="true" data-sub="cores">Cores de filamento</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="avisos">Avisos</button>
+      <button type="button" role="tab" aria-selected="true" data-sub="avisos">Avisos</button>
       <button type="button" role="tab" aria-selected="false" data-sub="faixa">Faixa de destaque</button>
       <button type="button" role="tab" aria-selected="false" data-sub="fretes">Fretes</button>
       <button type="button" role="tab" aria-selected="false" data-sub="pagamento">Pagamento</button>
@@ -1249,13 +1253,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
       <div><label class="f" for="sFaixaTxt">Texto</label><input class="in" id="sFaixaTxt" data-bind="faixa.texto"></div>
       <div><label class="f" for="sFaixaCat">Ao tocar, abre a categoria</label><select class="in" id="sFaixaCat"></select></div>
     </div>
-    <div class="card" data-painel="cores">
-      <h3>Cores de filamento</h3>
-      <p class="hint">Desmarque "Disponível" quando um filamento acabar: a cor some do catálogo em todos os produtos até você marcar de novo. Mudar o nome ou o tom aqui muda em todos os produtos.</p>
-      <div id="sFil" style="display:grid;gap:8px"></div>
-      <div><button class="btn" type="button" id="sFilAdd">Adicionar cor</button></div>
-    </div>
-    <div class="card" data-painel="avisos" hidden>
+    <div class="card" data-painel="avisos">
       <h3>Avisos nos produtos</h3>
       <p class="hint">Aparecem em "Antes de comprar", na página de cada produto. Escolha em quais produtos cada aviso aparece.</p>
       <div id="sAv" style="display:grid;gap:10px"></div>
@@ -1299,6 +1297,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
         <h3>Relatório de vendas</h3>
         <p>Planilha do Excel com os pedidos <b>Entregues</b>: vendas por mês, lucro, produtos mais vendidos e o limite anual do MEI.</p>
         <div class="aj-acts" style="align-items:center"><label class="f" for="relAno" style="margin:0">Ano</label><select class="in" id="relAno" style="width:auto"></select><button class="btn primary" type="button" id="bRelatorio">Baixar relatório de vendas</button></div>
+        <div><label class="f" for="relInicioMei">Início da atividade como MEI</label><input class="in" type="date" id="relInicioMei" style="width:auto"><p class="hint">Opcional. Informe a data para calcular o teto proporcional no ano de abertura. A data fica neste aparelho.</p></div>
       </div>
       <div class="card aj">
         <h3>Cópias de segurança</h3>
@@ -1356,7 +1355,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
       </div>
       <div class="card aj">
         <h3>Pedidos automáticos do site</h3>
-        <p>Quando o cliente envia o pedido pelo WhatsApp, uma cópia entra sozinha em <b>Pedidos › Novos pedidos do site</b> para você conferir e confirmar. Os dados ficam no repositório privado, nunca no site.</p>
+        <p>Quando o cliente registra o pedido no catálogo, ele aparece em <b>Pedidos do site</b> para conferência. O cliente também pode continuar a conversa pelo WhatsApp.</p>
         <p class="hint" style="margin:0">O passo a passo para criar o recebedor no Cloudflare está no arquivo <b>Como ligar os pedidos automáticos</b>.</p>
         <label class="f" for="sPedApi">Endereço do recebedor (Cloudflare Worker)</label>
         <input class="in" id="sPedApi" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://studioprint-pedidos.SEU-NOME.workers.dev">
@@ -1562,7 +1561,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
         <h4>Entrega</h4>
         <div class="chips" id="pdEntregas"></div>
         <div class="g2">
-          <div><label class="f" for="pdFrete">Valor da entrega (R$)</label><input class="in" id="pdFrete" inputmode="decimal" placeholder="A cotar"></div>
+          <div id="pdFreteBox"><label class="f" for="pdFrete">Valor da entrega (R$)</label><input class="in" id="pdFrete" inputmode="decimal" placeholder="A cotar"></div>
           <div id="pdRastreioBox"><label class="f" for="pdRastreio">Código de rastreio</label><input class="in" id="pdRastreio"></div>
         </div>
       </section>
@@ -1577,7 +1576,6 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
       <section class="sec" data-passo="5" hidden>
         <h4>Confira o pedido</h4>
         <div class="g2">
-          <div id="pdFreteRevisaoBox"><label class="f" for="pdFreteRevisao">Valor da entrega (R$)</label><input class="in" id="pdFreteRevisao" inputmode="decimal" placeholder="A cotar"></div>
           <div><label class="f" for="pdDesconto">Desconto nos produtos (%)</label><input class="in" id="pdDesconto" inputmode="decimal" placeholder="0"></div>
         </div>
         <div class="resumo" id="pdResumo"></div>
@@ -1688,6 +1686,7 @@ function confirmar(titulo, texto, sim = "Confirmar"){
   });
 }
 async function api(path, opts = {}){
+  if(opts.method && opts.method !== "GET" && revisaoSessao !== undefined) await verificarSessao();
   const r = await fetch(CFG.api + path, {...opts, cache:"no-store", headers:{
     "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
     ...(opts.body ? {"Content-Type":"application/json"} : {})}});
@@ -1709,18 +1708,19 @@ function b64Texto(s){ const bytes = new TextEncoder().encode(s); let bin = ""; b
 function textoDeB64(b){ const bin = atob(b.replace(/\n/g,"")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
 function blobB64(blob){ return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); }); }
 function precoDe(v){
-  let s = String(v).trim().replace(/[R$\s]/g,"");
-  if(s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
-  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");   /* 1.200 = mil e duzentos */
-  const n = Number(s); return isFinite(n) && n >= 0 && s !== "" ? Math.round(n*100)/100 : NaN;
+  if(typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v*100)/100 : NaN;
+  const s = String(v ?? "").trim().replace(/^R\$\s*/i, "");
+  let n;
+  if(/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(s)) n = Number(s.replace(/\./g, "").replace(",", "."));
+  else if(/^\d+(?:[,.]\d{1,2})?$/.test(s)) n = Number(s.replace(",", "."));
+  return Number.isFinite(n) ? Math.round(n*100)/100 : NaN;
 }
 
 /* campos de número aceitam só números (e vírgula no preço) */
 document.addEventListener("input", e => {
   const el = e.target; if(!(el instanceof HTMLInputElement)) return;
-  const dec = el.matches("#ePreco, #pdFrete, #pdFreteRevisao, #pdDesconto, #pdPago, [data-f='preco']"), int = el.matches("#ePzMin, #ePzMax, #eEst, [data-f='qtd']");
-  if(!dec && !int) return;
-  const limpo = int ? el.value.replace(/\D/g, "").slice(0, 4) : el.value.replace(/[^\d,.]/g, "").replace(/([,.].*?)[,.]/g, "$1").slice(0, 10);
+  if(!el.matches("#ePzMin, #ePzMax, #eEst, [data-f='qtd']")) return;
+  const limpo = el.value.replace(/\D/g, "").slice(0, 4);
   if(limpo !== el.value){ const p = el.selectionStart - (el.value.length - limpo.length); el.value = limpo; try{ el.setSelectionRange(p, p); }catch(_){} }
 }, true);
 
@@ -1785,9 +1785,11 @@ $("#fNovaSenha").addEventListener("submit", async e => {
   if(erro){ $("#sErr").textContent = erro; return; }
   const b = $("#sSalvar"); b.disabled = true; b.innerHTML = '<span class="busy"><span class="spin"></span>Salvando…</span>';
   try{
-    const conteudo = JSON.stringify(await trancar(token, n), null, 2) + "\n";
+    const novoAcesso = await trancar(token, n);
+    const conteudo = JSON.stringify(novoAcesso, null, 2) + "\n";
     const atual = await arquivoNoRepo("acesso.json");
     await api(`${REPO}/contents/acesso.json`, {method:"PUT", body:JSON.stringify({message: atual ? "Troca a senha do painel" : "Cria a senha do painel", content:b64Texto(conteudo), branch:CFG.branch, ...(atual ? {sha:atual.sha} : {})})});
+    atualizarRevisaoSessao(novoAcesso.iv);
     $("#dSenha").close();
     aviso("Senha salva. Em 1 a 2 minutos ela já funciona em qualquer aparelho.");
   }catch(err){ $("#sErr").textContent = erroAmigavel(err); }
@@ -1798,14 +1800,54 @@ $("#sRemover").addEventListener("click", async () => {
   try{
     const atual = await arquivoNoRepo("acesso.json");
     if(atual) await api(`${REPO}/contents/acesso.json`, {method:"DELETE", body:JSON.stringify({message:"Remove a senha do painel", sha:atual.sha, branch:CFG.branch})});
+    atualizarRevisaoSessao("sem-senha");
     $("#dSenha").close(); aviso("Senha removida.");
   }catch(err){ $("#sErr").textContent = erroAmigavel(err); }
 });
 
 /* ---------- entrada ---------- */
 function guardado(){ try{ return localStorage.getItem("sp_token") || sessionStorage.getItem("sp_token") || ""; }catch(e){ return ""; } }
-function guardar(t, lembrar){ try{ (lembrar ? localStorage : sessionStorage).setItem("sp_token", t); }catch(e){} }
-function esquecer(){ try{ localStorage.removeItem("sp_token"); sessionStorage.removeItem("sp_token"); }catch(e){} }
+let revisaoSessao;
+let validandoSessao;
+function guardar(t, lembrar){
+  try{
+    const destino = lembrar ? localStorage : sessionStorage;
+    [localStorage,sessionStorage].forEach(s => { if(s !== destino){ s.removeItem("sp_token"); s.removeItem("sp_token_revisao"); } });
+    destino.setItem("sp_token", t);
+  }catch(e){}
+}
+function esquecer(){
+  try{ [localStorage,sessionStorage].forEach(s => { s.removeItem("sp_token"); s.removeItem("sp_token_revisao"); }); }catch(e){}
+  revisaoSessao = undefined;
+}
+function revisaoGuardada(){
+  try{ return (localStorage.getItem("sp_token") ? localStorage : sessionStorage).getItem("sp_token_revisao"); }catch(e){ return null; }
+}
+function atualizarRevisaoSessao(v){
+  revisaoSessao = v;
+  try{ const s = localStorage.getItem("sp_token") ? localStorage : sessionStorage; if(s.getItem("sp_token")) s.setItem("sp_token_revisao", v); }catch(e){}
+}
+async function revisaoDaSenha(){
+  const c = await arquivoNoRepo("acesso.json");
+  return c ? JSON.parse(textoDeB64(c.content)).iv : "sem-senha";
+}
+async function verificarSessao(){
+  if(validandoSessao) return validandoSessao;
+  validandoSessao = (async () => {
+    if(!token || revisaoSessao === undefined) return;
+    if(await revisaoDaSenha() === revisaoSessao) return;
+    esquecer(); token = "";
+    document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    $("#vApp").hidden = true; $("#topNav").hidden = true; $("#vLogin").hidden = false;
+    acessoPublico = await lerAcessoPublico();
+    mostrarEntrada(acessoPublico ? "senha" : "token");
+    const msg = "A senha do painel mudou. Entre novamente.";
+    $(acessoPublico ? "#senhaErr" : "#loginErr").textContent = msg;
+    throw new Error(msg);
+  })();
+  try{ await validandoSessao; }finally{ validandoSessao = null; }
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) verificarSessao().catch(() => {}); });
 
 async function entrar(t, lembrar, silencioso, origem){
   token = t.trim(); $("#loginErr").textContent = ""; $("#senhaErr").textContent = "";
@@ -1813,8 +1855,13 @@ async function entrar(t, lembrar, silencioso, origem){
   try{
     const repo = await api(REPO);
     if(repo.permissions && repo.permissions.push === false) throw Object.assign(new Error("sem escrita"), {status:403});
+    const revisao = await revisaoDaSenha();
+    if((silencioso && revisaoGuardada() && revisaoGuardada() !== revisao) || (origem === "senha" && acessoPublico?.iv !== revisao)){
+      throw new Error("A senha do painel mudou. Aguarde a atualização e entre novamente.");
+    }
     await carregar();
     if(lembrar !== null) guardar(token, lembrar);
+    atualizarRevisaoSessao(revisao);
     $("#vLogin").hidden = true; $("#vApp").hidden = false; $("#topNav").hidden = false; irPara(pagSalva());
     carregarPedidos();
   }catch(e){
@@ -2302,7 +2349,7 @@ function renderSite(){
         <button class="btn danger" type="button" data-avrm="${k}">Remover aviso</button></div></div>`).join("");
   $("#sFr").innerHTML = (site.fretes||[]).map((f,k) => `<div class="fr">
       <input class="in" value="${esc(f.nome)}" data-frn="${k}" placeholder="Destino" aria-label="Destino">
-      <input class="in" value="${valorBR(f.valor)}" data-frv="${k}" inputmode="decimal" placeholder="R$" aria-label="Valor da entrega">
+      <input class="in" value="${f.valor == null ? "" : valorBR(f.valor) || "0"}" data-frv="${k}" inputmode="decimal" placeholder="R$" aria-label="Valor da entrega">
       <button class="btn icon" type="button" data-frrm="${k}" aria-label="Remover destino"><svg><use href="#i-x"/></svg></button></div>`).join("");
   $("#sCt").innerHTML = (site.contatos||[]).map((c,k) => `<div class="ct">
       <input class="in" value="${esc(c.nome)}" data-cnome="${k}" placeholder="Nome" aria-label="Nome do contato">
@@ -2313,24 +2360,28 @@ function renderSite(){
 function trocarCorNosProdutos(antigo, novo){
   produtos.forEach(p => (p.cores||[]).forEach(c => { if(c.nome.toLowerCase() === antigo.toLowerCase()){ c.nome = novo.nome; c.hex = novo.hex; } }));
 }
-$("#tSite").addEventListener("input", e => {
+for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("input", e => {
   const t = e.target, d = t.dataset;
   if(d.fhex !== undefined){ const f = site.filamentos[+d.fhex]; const ant = f.nome; f.hex = t.value.toUpperCase(); trocarCorNosProdutos(ant, f); }
   else if(d.avtxt !== undefined) site.avisos[+d.avtxt].texto = t.value;
   else if(d.frn !== undefined) site.fretes[+d.frn].nome = t.value;
-  else if(d.frv !== undefined) site.fretes[+d.frv].valor = num(t.value);
+  else if(d.frv !== undefined){
+    const valor = precoDe(t.value);
+    site.fretes[+d.frv].valor = Number.isFinite(valor) ? valor : null;
+    t.setAttribute("aria-invalid", String(!Number.isFinite(valor)));
+  }
   else if(d.cnome !== undefined) site.contatos[+d.cnome].nome = t.value;
   else if(d.ctel !== undefined) site.contatos[+d.ctel].telefone = t.value.replace(/\D/g,"");
   else return;
   barra();
 });
-$("#tSite").addEventListener("change", async e => {
+for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("change", async e => {
   const t = e.target, d = t.dataset;
   if(d.fnome !== undefined){
     const f = site.filamentos[+d.fnome]; const novo = t.value.trim();
     if(!novo){ t.value = f.nome; return; }
     if(site.filamentos.some((x,k) => k !== +d.fnome && x.nome.toLowerCase() === novo.toLowerCase())){ aviso("Já existe uma cor com esse nome.", true); t.value = f.nome; return; }
-    const ant = f.nome; f.nome = novo; trocarCorNosProdutos(ant, f); render();
+    const ant = f.nome; f.nomesAnteriores = [...new Set([...(f.nomesAnteriores || []), ant])]; f.nome = novo; trocarCorNosProdutos(ant, f); render();
   }
   else if(d.fdisp !== undefined){ site.filamentos[+d.fdisp].disponivel = t.checked; t.closest(".fil").classList.toggle("off", !t.checked); }
   else if(d.avk !== undefined){
@@ -2341,7 +2392,7 @@ $("#tSite").addEventListener("change", async e => {
   else return;
   barra();
 });
-$("#tSite").addEventListener("click", async e => {
+for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
   if(d.slot !== undefined) abrirPicker(+d.slot);
   else if(d.frm !== undefined){
@@ -2357,7 +2408,6 @@ $("#tSite").addEventListener("click", async e => {
   else if(d.frrm !== undefined){ site.fretes.splice(+d.frrm,1); renderSite(); barra(); }
   else if(d.crm !== undefined){ site.contatos.splice(+d.crm,1); renderSite(); barra(); }
 });
-$("#sFilAdd").addEventListener("click", () => { site.filamentos = site.filamentos || []; site.filamentos.push({nome:"Nova cor " + (site.filamentos.length+1), hex:"#888888", disponivel:true}); renderSite(); barra(); const ins = document.querySelectorAll("[data-fnome]"); ins[ins.length-1].select(); });
 $("#sAvAdd").addEventListener("click", () => { site.avisos = site.avisos || []; site.avisos.push({texto:"", para:["todos"]}); renderSite(); barra(); const t = document.querySelectorAll("[data-avtxt]"); t[t.length-1].focus(); });
 $("#sFrAdd").addEventListener("click", () => { site.fretes = site.fretes || []; site.fretes.push({nome:"", valor:0}); renderSite(); barra(); const t = document.querySelectorAll("[data-frn]"); t[t.length-1].focus(); });
 document.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => {
@@ -2499,7 +2549,8 @@ function valoresLiquidos(itens, desconto){
     return liquido;
   });
 }
-const atrasado = p => p.prazo && p.prazo < hojeISO() && !SEM_ATRASO.includes(p.status);
+const temPrazoEmAndamento = p => p.status !== "novo" && !SEM_ATRASO.includes(p.status);
+const atrasado = p => p.prazo && p.prazo < hojeISO() && temPrazoEmAndamento(p);
 const textoMont = p => !p.montagem ? "não se aplica" : p.montagem.extra ? `para montar ou montado (+${brl(p.montagem.extra)})` : "só para montar";
 const montTxt = i => i.montado === true ? ", montado" : i.montado === false ? ", para montar" : "";
 const linhaItem = i => `${i.qtd}x ${i.nome}${i.cor ? " (" + i.cor + ")" : ""}${i.nome_gravado ? ' com o nome "' + i.nome_gravado + '"' : ""}${montTxt(i)}`;
@@ -2638,29 +2689,67 @@ async function importarCustos(arq){
     if(await gravarCustos(novo)) aviso("Custos atualizados.");
   }catch(e){ aviso(e.message || String(e), true); }
 }
-async function gravarPedidos(mudar, msg){
-  const tentar = async (lista, sha) => {
-    const nova = mudar(JSON.parse(JSON.stringify(lista)));
-    const r = await api(`${PED_REPO}/contents/pedidos.json`, {method:"PUT", body:JSON.stringify({
-      message: msg, content: b64Texto(JSON.stringify(nova, null, 2) + "\n"), ...(sha ? {sha} : {})})});
-    pedidos = nova; shaPed = r.content.sha;
-  };
-  $("#pedSalvando").hidden = false;
-  try{
-    try{ await tentar(pedidos, shaPed); }
-    catch(e){
-      if(e.status !== 409 && e.status !== 422) throw e;
-      const c = await api(`${PED_REPO}/contents/pedidos.json`).catch(x => { if(x.status === 404) return null; throw x; });
-      await tentar(c ? JSON.parse(textoDeB64(c.content)) : [], c ? c.sha : null);
-    }
-    renderPedidos();
-    const fila = estoqueAposSalvar.splice(0);
-    for(const f of fila) await ajustarEstoque(f.mov, f.motivo);
-    return true;
-  }catch(e){ estoqueAposSalvar.length = 0; aviso(erroAmigavel(e), true); return false; }
-  finally{ $("#pedSalvando").hidden = true; }
+let filaDeGravacao = Promise.resolve();
+function serializarPedidos(tarefa){
+  const proxima = filaDeGravacao.then(tarefa, tarefa);
+  filaDeGravacao = proxima.catch(() => {});
+  return proxima;
 }
-const upsert = ped => lista => { const k = lista.findIndex(x => x.id === ped.id); if(k >= 0) lista[k] = ped; else lista.push(ped); return lista; };
+const caminhoPedidos = `${PED_REPO}/contents/pedidos.json`;
+async function versaoDosPedidos(){
+  const arq = await api(caminhoPedidos).catch(e => { if(e.status === 404) return null; throw e; });
+  return {lista: arq ? JSON.parse(textoDeB64(arq.content)) : [], sha: arq?.sha ?? null};
+}
+async function escreverPedidos(mudar, msg){
+  let versao = {lista:pedidos, sha:shaPed};
+  for(let tentativa = 0; tentativa < 3; tentativa++){
+    const nova = await mudar(JSON.parse(JSON.stringify(versao.lista)));
+    if(!nova){ pedidos = versao.lista; shaPed = versao.sha; return; }
+    try{
+      const r = await api(caminhoPedidos, {method:"PUT", body:JSON.stringify({
+        message:msg, content:b64Texto(JSON.stringify(nova, null, 2) + "\n"), ...(versao.sha ? {sha:versao.sha} : {})})});
+      pedidos = nova; shaPed = r.content.sha; return;
+    }catch(e){
+      if(![409,422].includes(e.status) || tentativa === 2) throw e;
+      versao = await versaoDosPedidos();
+    }
+  }
+}
+function sincronizarEstoquePendente(){
+  return serializarPedidos(async () => {
+    const versao = await versaoDosPedidos(); pedidos = versao.lista; shaPed = versao.sha;
+    await aplicarEstoquePendente();
+    renderPedidos();
+    if(!pedidos.some(p => p.estoquePendente)) aviso("Estoque sincronizado.");
+  }).catch(e => aviso(erroAmigavel(e), true));
+}
+async function gravarPedidos(mudar, msg){
+  return serializarPedidos(async () => {
+    $("#pedSalvando").hidden = false;
+    try{
+      await escreverPedidos(async lista => {
+        const anterior = JSON.parse(JSON.stringify(lista));
+        const nova = mudar(lista);
+        await prepararReservas(anterior, nova);
+        return nova;
+      }, msg);
+      await aplicarEstoquePendente();
+      renderPedidos();
+      return true;
+    }catch(e){ aviso(erroAmigavel(e), true); return false; }
+    finally{ $("#pedSalvando").hidden = true; }
+  });
+}
+const upsert = ped => {
+  const esperado = JSON.stringify(pedidos.find(x => x.id === ped.id));
+  return lista => {
+    const k = lista.findIndex(x => x.id === ped.id);
+    if(esperado !== JSON.stringify(lista[k])) throw new Error("Este pedido mudou em outro aparelho. Reabra o pedido antes de gravar.");
+    if(k >= 0) lista[k] = ped;
+    else lista.push(ped);
+    return lista;
+  };
+};
 
 /* ---------- novos pedidos do site (pasta entrada/ do repositório privado) ---------- */
 let entradas = [], entradaAberta = null, carregandoEntrada = false, entradaLida = 0;
@@ -2871,10 +2960,17 @@ const ETAPAS = ST_PED.filter(([k]) => k !== "cancelado");
 const ETAPA_CURTA = {novo:"Sinal", fila:"Fila", imprimindo:"Produção", pronto:"Pronto", enviado:"Enviado", entregue:"Entregue"};
 const PROXIMO = {novo:"fila", fila:"imprimindo", imprimindo:"pronto", pronto:"enviado", enviado:"entregue"};
 const pill = st => `<span class="pill ${esc(st)}">${esc(ST_LABEL[st] || st)}</span>`;
+function telefoneCliente(t){
+  const d = String(t || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  return /^\d{10,11}$/.test(d) ? d : "";
+}
+function chaveCliente(c){
+  const fone = telefoneCliente(c.whatsapp), nome = semAcento(c.nome || "");
+  return fone ? "f:" + fone : nome ? "n:" + nome : "";
+}
 function mesmoCliente(a, b){
-  const fa = String(a.whatsapp || "").replace(/\D/g, "").slice(-8), fb = String(b.whatsapp || "").replace(/\D/g, "").slice(-8);
-  if(fa && fb) return fa === fb;
-  return !!a.nome && String(a.nome).trim().toLowerCase() === String(b.nome || "").trim().toLowerCase();
+  const chave = chaveCliente(a);
+  return Boolean(chave) && chave === chaveCliente(b);
 }
 function historicoCliente(p){
   const c = p.cliente || {}, todos = pedidos.filter(x => x.status !== "cancelado" && mesmoCliente(x.cliente || {}, c));
@@ -3058,11 +3154,11 @@ let cliFiltro = "todos";
 function listaClientes(){
   const mapa = new Map();
   pedidos.filter(p => p.status !== "cancelado").forEach(p => {
-    const c = p.cliente || {}, fone = String(c.whatsapp || "").replace(/\D/g, ""), chave = fone.length >= 8 ? "f" + fone.slice(-9) : "n" + semAcento(c.nome || "");
-    if(chave === "n") return;
+    const c = p.cliente || {}, chave = chaveCliente(c);
+    if(!chave) return;
     const a = mapa.get(chave) || {nome:"", whatsapp:"", cidade:"", endereco:"", pedidos:[], total:0, prods:{}};
     const data = p.criado || "";
-    if(!a.ult || data >= a.ult){ a.ult = data; a.nome = c.nome || a.nome; a.whatsapp = c.whatsapp || a.whatsapp; a.cidade = c.cidade || a.cidade; a.endereco = c.endereco || a.endereco; }
+    if(!a.ultimoPedido || data > a.ult || (data === a.ult && p.id > a.ultimoPedido)){ a.ult = data; a.ultimoPedido = p.id; a.nome = c.nome || a.nome; a.whatsapp = c.whatsapp || a.whatsapp; a.cidade = c.cidade || a.cidade; a.endereco = c.endereco || a.endereco; }
     if(!a.prim || data < a.prim) a.prim = data;
     a.pedidos.push(p.id); a.total += totais(p).total;
     (p.itens || []).forEach(i => { const n = i.nome || ""; if(n) a.prods[n] = (a.prods[n] || 0) + (Number(i.qtd) || 0); });
@@ -3082,11 +3178,11 @@ function desenharClientes(){
     + tabela("cli", {
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
       linha: () => "data-linha",
-      acoes: c => { const ult = c.pedidos[c.pedidos.length - 1];
+      acoes: c => { const ult = c.ultimoPedido;
         return [mi("Último pedido", `data-cped="${esc(ult)}"`), mi("Novo pedido para este cliente", `data-cnovo="${esc(ult)}"`),
           c.whatsapp ? miLink("Mensagem no WhatsApp", `https://wa.me/${foneWa(c.whatsapp)}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}`) : ""]; },
       cols: [
-        {k:"nome", t:"Cliente", txt:c => c.nome || "Sem nome", html:c => `<button type="button" class="lk el" style="max-width:240px" data-cped="${esc(c.pedidos[c.pedidos.length - 1])}" data-abre>${esc(c.nome || "Sem nome")}</button>`},
+        {k:"nome", t:"Cliente", txt:c => c.nome || "Sem nome", html:c => `<button type="button" class="lk el" style="max-width:240px" data-cped="${esc(c.ultimoPedido)}" data-abre>${esc(c.nome || "Sem nome")}</button>`},
         {k:"fone", t:"WhatsApp", cls:"m-esc", txt:c => fmtFone(c.whatsapp), html:c => `<span class="nw">${esc(fmtFone(c.whatsapp))}</span>`},
         {k:"cid", t:"Cidade", cls:"m-esc", txt:c => c.cidade || "", html:c => `<span class="el" style="max-width:170px">${esc(c.cidade || "")}</span>`},
         {k:"n", t:"Pedidos", num:true, txt:c => String(c.pedidos.length), ord:c => c.pedidos.length, html:c => `${c.pedidos.length}${c.pedidos.length >= 2 ? ` <span class="pill ok">voltou</span>` : ""}`},
@@ -3110,18 +3206,25 @@ async function gravarFil(novo, msg){
   try{
     let r;
     try{ r = await api(`${PED_REPO}/contents/filamento.json`, {method:"PUT", body:JSON.stringify(corpo(shaFil))}); }
-    catch(e){ if(e.status !== 409 && e.status !== 422) throw e; const c = await api(`${PED_REPO}/contents/filamento.json`).catch(() => null); r = await api(`${PED_REPO}/contents/filamento.json`, {method:"PUT", body:JSON.stringify(corpo(c ? c.sha : null))}); }
+    catch(e){
+      if(e.status !== 409 && e.status !== 422) throw e;
+      const c = await api(`${PED_REPO}/contents/filamento.json`);
+      fil = JSON.parse(textoDeB64(c.content)); shaFil = c.sha; renderFil(); renderHoje();
+      throw new Error("O filamento mudou em outro aparelho. Confira o saldo atualizado e repita a operação.");
+    }
     fil = novo; shaFil = r.content.sha; renderFil(); renderHoje(); return true;
   }catch(e){ aviso(erroAmigavel(e), true); return false; }
 }
 function entrouProducao(p){
-  if(!PROD_ST.includes(p.status)) return null;
-  const h = (p.historico || []).find(x => PROD_ST.includes(x.status));
-  return h && h.quando ? h.quando : (p.criado ? p.criado + "T12:00:00.000Z" : null);
+  const h = (p.historico || []).find(x => PROD_ST.includes(x.status) && x.quando);
+  if(h) return h.quando;
+  return PROD_ST.includes(p.status) && p.criado ? p.criado + "T12:00:00.000Z" : null;
 }
 function corDoItem(nome){
   const n = semAcento(nome); if(!n) return null;
-  return fil.cores.find(c => semAcento(c.nome) === n) || fil.cores.find(c => n.startsWith(semAcento(c.nome) + " ") || semAcento(c.nome).startsWith(n + " ")) || null;
+  const paleta = (site.filamentos || []).find(c => semAcento(c.nome) === n || (c.nomesAnteriores || []).some(x => semAcento(x) === n));
+  const equivalentes = new Set([n, ...(paleta ? [paleta.nome, ...(paleta.nomesAnteriores || [])].map(semAcento) : [])]);
+  return fil.cores.find(c => equivalentes.has(semAcento(c.nome))) || null;
 }
 const gramasItem = i => { const c = i.produto && i.produto !== "__outro" ? custoDe(i.produto) : null; return c && c.gramas ? c.gramas * (Number(i.qtd) || 0) : 0; };
 function estadoFil(){
@@ -3129,7 +3232,7 @@ function estadoFil(){
   fil.compras.forEach(k => { const e = est.get(k.cor); if(e && k.data > (e.cor.desde || "")){ e.saldo += k.gramas; e.comprado += k.gramas; } });
   const semCor = {};
   pedidos.forEach(p => {
-    const quando = entrouProducao(p), naFila = p.status === "novo" || p.status === "fila";
+    const quando = entrouProducao(p), naFila = !quando && (p.status === "novo" || p.status === "fila");
     if(!quando && !naFila) return;
     (p.itens || []).forEach(i => { const g = gramasItem(i); if(!g) return; const c = corDoItem(i.cor);
       if(!c){ if(naFila || p.status === "imprimindo"){ const k = i.cor || "sem cor"; semCor[k] = (semCor[k] || 0) + g; } return; }
@@ -3217,7 +3320,13 @@ async function novaCor(){
     });
   if(!r) return;
   if(!(await confirmar("Adicionar a cor?", `${r.nome}, com ${fmtG(r.saldo)}.`, "Adicionar"))) return;
-  if(await gravarFil({...fil, cores:[...fil.cores, r]}, `Filamento: nova cor ${r.nome}`)) aviso(`Cor ${r.nome} adicionada.`);
+  if(await gravarFil({...fil, cores:[...fil.cores, r]}, `Filamento: nova cor ${r.nome}`)){
+    site.filamentos = site.filamentos || [];
+    if(!site.filamentos.some(c => semAcento(c.nome) === semAcento(r.nome))){
+      site.filamentos.push({nome:r.nome, hex:r.hex, disponivel:true}); renderSite(); barra();
+    }
+    aviso(`Cor ${r.nome} adicionada.`);
+  }
 }
 async function coresDoCatalogo(){
   const vistas = new Map(); produtos.forEach(p => (p.cores || []).forEach(c => { const k = semAcento(c.nome); if(c.nome && !vistas.has(k)) vistas.set(k, {nome:c.nome, hex:c.hex || "#cccccc"}); }));
@@ -3261,7 +3370,7 @@ function filaImpressao(){
 }
 function renderHoje(){
   const el = $("#pedHoje"); if(!el) return;
-  const hoje = hojeISO(), amanha = hojeISO(1), abertos = pedidos.filter(p => !SEM_ATRASO.includes(p.status));
+  const hoje = hojeISO(), amanha = hojeISO(1), abertos = pedidos.filter(temPrazoEmAndamento);
   const nome = p => esc((p.cliente && p.cliente.nome) || "Sem nome");
   const dias = iso => Math.max(0, Math.round((new Date(hoje) - new Date(iso)) / 864e5));
   const linha = (p, q, cls = "", icone = "i-doc", botao = "") => `<li class="${cls}"><span class="ic">${ic(icone)}</span><span class="tx"><b>${nome(p)}${pill(p.status)}</b><small>Pedido ${esc(p.id)} · ${esc(resumoItens(p) || "sem itens")}</small></span><span class="q">${q}</span>${botao || `<button class="btn sm" type="button" data-ver="${esc(p.id)}">Abrir</button>`}</li>`;
@@ -3288,16 +3397,17 @@ function renderHoje(){
   const fa = avisosFil();
   if(fa.length) fila += `<p class="bad" style="margin-top:8px">Filamento: ${fa.sort((a, b) => b.falta - a.falta).slice(0, 4).map(x => x.falta > 0 ? `falta ${fmtG(x.falta)} de ${esc(x.e.cor.nome)} para a fila` : `${esc(x.e.cor.nome)} acabando (${fmtG(Math.max(0, x.e.saldo))})`).join("; ")}${fa.length > 4 ? ` e mais ${fa.length - 4}` : ""}. <button class="link" type="button" data-tab="tFilamento">Ver filamento</button></p>`;
   /* resumo */
-  const mes = hoje.slice(0, 7), doMes = pedidos.filter(p => (p.criado || "").slice(0, 7) === mes && p.status !== "cancelado");
+  const mes = hoje.slice(0, 7), doMes = pedidos.filter(p => (p.criado || "").slice(0, 7) === mes && !["novo","cancelado"].includes(p.status));
   const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-  const aReceber = pedidos.filter(p => p.status !== "cancelado" && totais(p).saldo > 0), receberV = aReceber.reduce((s, p) => s + totais(p).saldo, 0);
+  const aReceber = pedidos.filter(p => p.status !== "cancelado" && !p.entrega?.pendente && totais(p).saldo > 0), receberV = aReceber.reduce((s, p) => s + totais(p).saldo, 0);
   const atras = pedidos.filter(atrasado), emAberto = pedidos.filter(p => !FECHADOS.includes(p.status));
   const CORES_ST = {novo:"#F0A626", fila:"#9AA3B2", imprimindo:"#1451E1", pronto:"#22A06B", enviado:"#14A39A"};
   const uc = custos.ultimaCopia, dc = uc ? dias(uc) : null;
   const copia = dc === null || dc > 30 ? alerta("warn", `<p>${dc === null ? "Você ainda não baixou uma cópia de segurança dos pedidos." : `A última cópia de segurança dos pedidos foi há ${dc} dias.`}</p>`, `<button class="btn sm" type="button" id="hojeCopia">Baixar cópia agora</button>`) : "";
   const d = new Date(hoje + "T12:00:00");
   const site3 = entradas.slice(0, 3).map(x => { const c = x.dado.cliente || {}; return `<li><span class="ic">${ic("i-entrada")}</span><span class="tx"><b>${esc(c.nome || "Sem nome")}</b><small>${esc(x.dado.codigo)} · ${esc(tempoAtras(x.dado.recebido))}</small></span><button class="btn sm primary" type="button" data-cxok="${esc(x.path)}">Conferir</button></li>`; });
-  el.innerHTML = copia + `<section class="resumo-dia" aria-labelledby="hojeTit">
+  const estoque = pedidos.some(p => p.estoquePendente) ? alerta("warn", "<p>Há baixas ou devoluções de estoque pendentes.</p>", '<button class="btn sm" type="button" data-sync-estoque>Sincronizar estoque</button>') : "";
+  el.innerHTML = estoque + copia + `<section class="resumo-dia" aria-labelledby="hojeTit">
     <header><h2 id="hojeTit">Resumo diário</h2><div class="acts"><span class="quando">${ic("i-relogio")}${DIAS_SEM[d.getDay()]}, ${dataBR(hoje).slice(0, 5)}</span><button class="btn primary" type="button" data-clk="pedNovo">Novo pedido${ic("i-mais")}</button></div></header>
     <div class="rd-g">
       <article class="bx escuro"><header>${ic("i-tend")}<h3>A receber</h3><span class="n">${aReceber.length} pedido${aReceber.length === 1 ? "" : "s"}</span></header>
@@ -3318,6 +3428,8 @@ function renderHoje(){
     </div>`;
 }
 $("#pedHoje").addEventListener("click", e => {
+  const sync = e.target.closest("[data-sync-estoque]");
+  if(sync){ sync.disabled = true; sincronizarEstoquePendente().finally(() => { sync.disabled = false; }); return; }
   if(e.target.closest("#hojeCopia")) return $("#bBkPedJson").click();
   const v = e.target.closest("[data-ver]"); if(v) return verPedido(v.dataset.ver);
   const s = e.target.closest("[data-verst]"); if(s){ pedFiltro = s.dataset.verst; crmAberto = false; estadoTb("ped").pag = 1; irPara("tPedidos"); return; }
@@ -3340,7 +3452,7 @@ $("#pedLista").addEventListener("change", async e => {
   if(erro){ s.value = p.status; aviso(erro, true); return; }
   if(!(await confirmar(`Mudar o pedido ${p.id}?`, `${(p.cliente && p.cliente.nome) || "Sem nome"}: ${ST_LABEL[p.status]} → ${ST_LABEL[s.value]}`, "Mudar situação"))){ s.value = p.status; return; }
   mudarStatus(p, s.value);
-  if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
+  if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) avisoPedidoSalvo(p);
 });
 $("#pedLista").addEventListener("click", async e => {
   const sl = e.target.closest("[data-sel]");
@@ -3351,10 +3463,10 @@ $("#pedLista").addEventListener("click", async e => {
     const p = JSON.parse(JSON.stringify(pedidos.find(x => x.id === pe.dataset.pstep))), st = pe.dataset.st;
     if(!p || st === p.status) return;
     const erro = validarAvanco(p, st);
-    if(erro){ abrirPedido(p.id); mostrarPasso(p.entrega.pendente ? 5 : 4); $("#pdErr").textContent = erro; return; }
+    if(erro){ abrirPedido(p.id); mostrarPasso(p.entrega.pendente ? 3 : 4); $("#pdErr").textContent = erro; return; }
     if(!(await confirmar(`Mudar o pedido ${p.id}?`, `${(p.cliente && p.cliente.nome) || "Sem nome"}: ${ST_LABEL[p.status]} → ${ST_LABEL[st]}`, "Mudar situação"))) return;
     mudarStatus(p, st);
-    if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
+    if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) avisoPedidoSalvo(p);
     return;
   }
   const et = e.target.closest("[data-etq]"); if(et) return imprimirEtiqueta(et.dataset.etq);
@@ -3561,8 +3673,16 @@ function proximoPedido(lista = pedidos){
 }
 function clientesAnteriores(){
   const m = new Map();
-  [...pedidos].sort((a,b) => (a.criado||"").localeCompare(b.criado||"")).forEach(p => { const c = p.cliente || {}; if(c.nome) m.set(c.nome.trim().toLowerCase(), c); });
+  pedidos.filter(p => p.status !== "cancelado").sort((a,b) => (a.criado||"").localeCompare(b.criado||"") || a.id.localeCompare(b.id)).forEach(p => { const c = p.cliente || {}, chave = chaveCliente(c); if(c.nome && chave) m.set(chave, c); });
   return m;
+}
+function localizarCliente(nome, telefone){
+  const clientes = clientesAnteriores(), fone = telefoneCliente(telefone);
+  if(fone) return clientes.get("f:" + fone);
+  const n = semAcento(nome || "");
+  if(!n) return;
+  const candidatos = [...clientes.values()].filter(c => semAcento(c.nome) === n);
+  if(candidatos.length === 1) return candidatos[0];
 }
 function novoPedidoBase(){
   return {id: proximoPedido(), criado: hojeISO(), status:"novo", responsavel: lembrar("sp_resp") || "",
@@ -3836,7 +3956,15 @@ document.querySelectorAll("[data-planfechar]").forEach(b => b.addEventListener("
 
 
 /* ---------- relatório de vendas (Excel) ---------- */
-const LIMITE_MEI = ano => ano <= 2026 ? 81000 : ano === 2027 ? 110000 : 140000;
+function limiteMei(ano, inicio){
+  const anual = ano <= 2026 ? 81000 : ano === 2027 ? 110000 : 140000;
+  if(!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(inicio || "") || Number(inicio.slice(0,4)) !== ano) return anual;
+  const mes = Number(inicio.slice(5,7));
+  const mensal = ano <= 2026 ? 6750 : ano === 2027 ? 9166.67 : 11666.67;
+  return Math.min(anual, cent((13 - mes) * mensal));
+}
+$("#relInicioMei").value = lembrar("sp_inicio_mei") || "";
+$("#relInicioMei").addEventListener("change", e => lembrar("sp_inicio_mei", e.target.value));
 function dataEntrega(p){
   const h = [...(p.historico || [])].reverse().find(x => x.status === "entregue");
   if(h && h.quando){ const d = new Date(h.quando); if(!isNaN(d)){ d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); } }
@@ -3894,31 +4022,32 @@ async function gerarRelatorio(){
     wv.getColumn(1).numFmt = "dd/mm/yyyy"; [11,12,13,14,15,16,17,19,20,21,22,23,24].forEach(c => wv.getColumn(c).numFmt = R$);
     /* aba Pedidos */
     const wp = wb.getWorksheet("Pedidos");
-    wp.columns = [["Data",12],["Mês",9],["Pedido",11],["Cliente",22],["Cidade",18],["Itens",44],["Produtos",12],["Frete",11],["Total",12],["Forma de pagamento",16],["Entrega",16]].map(([h,w]) => ({header:h, width:w}));
+    wp.columns = [["Data",12],["Mês",9],["Pedido",11],["Cliente",22],["Cidade",18],["Itens",44],["Produtos",12],["Frete",11],["Total",12],["Forma de pagamento",16],["Entrega",16],["Pago",12],["Saldo",12]].map(([h,w]) => ({header:h, width:w}));
     estilo(wp, 1);
     entregues.forEach((p, k) => { const t = totais(p), r = k + 2, d = dataEntrega(p);
-      wp.addRow([diaExcel(d), d.slice(0,7), p.id, (p.cliente && p.cliente.nome) || "", (p.cliente && p.cliente.cidade) || "", resumoItens(p), t.itens, t.frete, {formula:`G${r}+H${r}`, result:t.total}, (p.pagamento && p.pagamento.forma) || "", ENTREGA[p.entrega && p.entrega.tipo] || ""]); });
-    wp.getColumn(1).numFmt = "dd/mm/yyyy"; [7,8,9].forEach(c => wp.getColumn(c).numFmt = R$);
+      wp.addRow([diaExcel(d), d.slice(0,7), p.id, (p.cliente && p.cliente.nome) || "", (p.cliente && p.cliente.cidade) || "", resumoItens(p), t.itens, t.frete, {formula:`G${r}+H${r}`, result:t.total}, (p.pagamento && p.pagamento.forma) || "", ENTREGA[p.entrega && p.entrega.tipo] || "", t.pago, {formula:`I${r}-L${r}`,result:t.saldo}]); });
+    wp.getColumn(1).numFmt = "dd/mm/yyyy"; [7,8,9,12,13].forEach(c => wp.getColumn(c).numFmt = R$);
     /* aba Resumo por mês (fórmulas sobre as abas acima) */
     const ws = wb.getWorksheet("Resumo por mês");
-    ws.columns = [["Mês",12],["Pedidos",9],["Peças",9],["Vendas em produtos",15],["Frete cobrado",13],["Total recebido",14],["Custo",13],["Taxas de cartão",13],["Lucro",13],["Margem",9],["Sobra antes da mão de obra",15],["Valor médio por pedido",14]].map(([h,w]) => ({header:h, width:w}));
+    ws.columns = [["Mês da entrega",16],["Pedidos",9],["Peças",9],["Vendas em produtos",15],["Frete cobrado",13],["Pago nos pedidos entregues",20],["Custo",13],["Taxas de cartão",13],["Lucro calculado",13],["Margem",9],["Sobra antes da mão de obra",15],["Valor médio por pedido",14],["Saldo dos pedidos entregues",20]].map(([h,w]) => ({header:h, width:w}));
     estilo(ws, 1);
     const meses = [...new Set(entregues.map(p => dataEntrega(p).slice(0,7)))].sort();
     meses.forEach((m, k) => {
       const r = k + 2, it = itens.filter(x => x.mes === m), ps = entregues.filter(p => dataEntrega(p).startsWith(m));
       const vend = it.reduce((s,x) => s + x.valor, 0), fr = ps.reduce((s,p) => s + totais(p).frete, 0), cus = it.reduce((s,x) => s + (x.cUnit != null ? x.qtd * x.cUnit : 0), 0), tx = it.reduce((s,x) => s + x.tx, 0);
+      const pago = cent(ps.reduce((s,p) => s + totais(p).pago, 0));
       ws.addRow([nomeMes(m), {formula:`COUNTIF(Pedidos!B:B,"${m}")`, result:ps.length}, {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!J:J)`, result:it.reduce((s,x) => s + x.qtd, 0)},
-        {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!L:L)`, result:vend}, {formula:`SUMIF(Pedidos!B:B,"${m}",Pedidos!H:H)`, result:fr}, {formula:`D${r}+E${r}`, result:vend + fr},
+        {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!L:L)`, result:vend}, {formula:`SUMIF(Pedidos!B:B,"${m}",Pedidos!H:H)`, result:fr}, {formula:`SUMIF(Pedidos!B:B,"${m}",Pedidos!L:L)`, result:pago},
         {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!N:N)`, result:cus}, {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!O:O)`, result:tx},
         {formula:`D${r}-G${r}-H${r}`, result:vend - cus - tx}, {formula:`IF(D${r}=0,0,I${r}/D${r})`, result:vend ? (vend - cus - tx) / vend : 0},
         {formula:`SUMIF(Vendas!B:B,"${m}",Vendas!Q:Q)`, result:it.reduce((s,x) => s + (x.mUnit != null ? x.valor - x.qtd * x.mUnit - x.tx : 0), 0)},
-        {formula:`IF(B${r}=0,0,F${r}/B${r})`, result:ps.length ? (vend + fr) / ps.length : 0}]);
+        {formula:`IF(B${r}=0,0,(D${r}+E${r})/B${r})`, result:ps.length ? (vend + fr) / ps.length : 0}, {formula:`D${r}+E${r}-F${r}`,result:cent(vend+fr-pago)}]);
     });
     const tr = meses.length + 2, ult = tr - 1;
     const soma = c => ({formula:`SUM(${c}2:${c}${ult})`});
-    ws.addRow(["Total", soma("B"), soma("C"), soma("D"), soma("E"), soma("F"), soma("G"), soma("H"), soma("I"), {formula:`IF(D${tr}=0,0,I${tr}/D${tr})`}, soma("K"), {formula:`IF(B${tr}=0,0,F${tr}/B${tr})`}]);
+    ws.addRow(["Total", soma("B"), soma("C"), soma("D"), soma("E"), soma("F"), soma("G"), soma("H"), soma("I"), {formula:`IF(D${tr}=0,0,I${tr}/D${tr})`}, soma("K"), {formula:`IF(B${tr}=0,0,(D${tr}+E${tr})/B${tr})`}, soma("M")]);
     ws.getRow(tr).font = {bold:true}; ws.getRow(tr).eachCell(c => c.border = {top:{style:"thin"}});
-    [4,5,6,7,8,9,11,12].forEach(c => ws.getColumn(c).numFmt = R$); ws.getColumn(10).numFmt = PCT;
+    [4,5,6,7,8,9,11,12,13].forEach(c => ws.getColumn(c).numFmt = R$); ws.getColumn(10).numFmt = PCT;
     ws.addRow([]);
     [ "Lucro = vendas em produtos menos o custo de cada peça (material, energia, máquina, embalagem e a sua mão de obra) e menos a taxa do cartão.",
       "Sobra antes da mão de obra = o que sobra antes de pagar as horas de montagem e acabamento: é o seu ganho total por hora trabalhada mais o lucro.",
@@ -3963,13 +4092,16 @@ async function gerarRelatorio(){
     const wl = wb.getWorksheet("Limite do MEI");
     wl.columns = [["Ano",8],["Faturamento (produtos + frete)",18],["Limite do MEI",14],["Usado",10],["Ainda pode faturar",16]].map(([h,w]) => ({header:h, width:w}));
     estilo(wl, 1);
-    const anos = [...new Set(pedidos.filter(p => p.status === "entregue").map(p => +dataEntrega(p).slice(0,4)))].sort();
-    anos.forEach((a, k) => { const r = k + 2, fat = pedidos.filter(p => p.status === "entregue" && dataEntrega(p).startsWith(String(a))).reduce((s,p) => s + totais(p).total, 0);
-      wl.addRow([a, fat, LIMITE_MEI(a), {formula:`B${r}/C${r}`, result:fat / LIMITE_MEI(a)}, {formula:`MAX(0,C${r}-B${r})`, result:Math.max(0, LIMITE_MEI(a) - fat)}]); });
+    const inicio = $("#relInicioMei").value;
+    const vendasMei = pedidos.filter(p => p.status === "entregue" && (!inicio || dataEntrega(p) >= inicio));
+    const anos = [...new Set(vendasMei.map(p => +dataEntrega(p).slice(0,4)))].sort();
+    anos.forEach((a, k) => { const r = k + 2, fat = vendasMei.filter(p => dataEntrega(p).startsWith(String(a))).reduce((s,p) => s + totais(p).total, 0), limite = limiteMei(a,inicio);
+      wl.addRow([a, fat, limite, {formula:`B${r}/C${r}`, result:fat / limite}, {formula:`MAX(0,C${r}-B${r})`, result:Math.max(0, limite - fat)}]); });
     [2,3,5].forEach(c => wl.getColumn(c).numFmt = R$); wl.getColumn(4).numFmt = PCT;
     wl.addRow([]);
     ["Só vale se vocês forem MEI. Se não forem, ignore esta aba.",
      "Limite anual: R$ 81 mil até 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028 (Lei Complementar 238/2026). Confira no Portal do Empreendedor se mudou.",
+     inicio ? "Início informado: " + dataBR(inicio) + ". O primeiro ano usa o teto proporcional, incluindo o mês de início." : "Sem data de início, o painel usa o teto anual.",
      "Esta aba soma só os pedidos marcados como Entregue no painel. Vendas fora do painel não entram."].forEach(t => { const r = wl.addRow([t]); r.font = {italic:true, color:{argb:"FF5B6270"}}; });
     const buf = await wb.xlsx.writeBuffer();
     baixar(`Relatorio de vendas StudioPrint ${escolha === "todos" ? "todos os anos" : escolha} (${hojeISO()}).xlsx`, buf, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -4119,7 +4251,7 @@ function abrirPedido(id, repetirDe, deMensagem, deEntrada){
   }
   if(deMensagem){
     const m = deMensagem, telefone = m.foneDigitado || m.fone || "";
-    const ant = [...clientesAnteriores().values()].find(c => (telefone && String(c.whatsapp||"").replace(/\D/g,"").endsWith(telefone.slice(-8))) || (m.nome && (c.nome||"").toLowerCase() === m.nome.toLowerCase()));
+    const ant = localizarCliente(m.nome, telefone);
     edPed.cliente = {nome: m.nome || (ant && ant.nome) || "", whatsapp: telefone || (ant && ant.whatsapp) || "", cidade: (m.endereco ? "" : m.cep) || (ant && ant.cidade) || "", endereco: m.endereco ? m.endereco + (m.cep && /\d{5}-?\d{3}/.test(m.cep) ? ", CEP " + m.cep : "") : (ant && ant.endereco) || ""};
     if(m.codigo) edPed.codigo = m.codigo;
     edPed.itens = m.itens.map(({achado, ...i}) => i);
@@ -4283,10 +4415,10 @@ function preencherCliente(c, porQue){
   [["#pdNome","nome"],["#pdFone","whatsapp"],["#pdCidade","cidade"],["#pdEnd","endereco"]].forEach(([s,k]) => { if(!$(s).value.trim() && c[k]){ $(s).value = c[k]; mudou = true; } });
   if(mudou) $("#pdClienteAviso").textContent = `Dados preenchidos com o último pedido ${porQue}.`;
 }
-$("#pdNome").addEventListener("change", () => { const c = clientesAnteriores().get($("#pdNome").value.trim().toLowerCase()); if(c) preencherCliente(c, "deste cliente"); });
+$("#pdNome").addEventListener("change", () => { const c = localizarCliente($("#pdNome").value, $("#pdFone").value); if(c) preencherCliente(c, "deste cliente"); });
 $("#pdFone").addEventListener("change", () => {
-  const d = $("#pdFone").value.replace(/\D/g,""); if(d.length < 10) return;
-  const c = [...clientesAnteriores().values()].find(x => String(x.whatsapp||"").replace(/\D/g,"").endsWith(d.slice(-9)));
+  const d = telefoneCliente($("#pdFone").value); if(!d) return;
+  const c = localizarCliente("", d);
   if(c) preencherCliente(c, "deste telefone");
 });
 /* catálogo de toque */
@@ -4349,7 +4481,7 @@ $("#pdItens").addEventListener("input", e => {
   const it = edPed.itens[+k];
   if(f === "qtd"){ it.qtd = Math.max(0, parseInt(el.value, 10) || 0);
     if(ajustarKit(edPed, it.produto)) edPed.itens.forEach((x, j) => { const c = document.querySelector(`#pdItens [data-ik="${j}"][data-f="preco"]`); if(c && document.activeElement !== c) c.value = valorBR(x.preco); }); }
-  else if(f === "preco") it.preco = num(el.value);
+  else if(f === "preco"){ const valor = precoDe(el.value); it.preco = Number.isFinite(valor) ? valor : null; }
   else it[f] = el.value;
   atualizarTotais();
 });
@@ -4360,14 +4492,13 @@ function desenharEntrega(){
   const chip = (tipo, nome, valor, rot) => `<button type="button" class="chip${atual.tipo === tipo && (tipo !== "abc" || (atual.local||"") === nome) ? " sel" : ""}" data-et="${tipo}" data-en="${esc(nome)}" data-ev="${valor ?? ""}">${rot}</button>`;
   $("#pdEntregas").innerHTML = chip("retirada","",0,"Retirada") + fretes.map(f => chip("abc", f.nome, f.valor, `${esc(f.nome)} <span>${brl(f.valor)}</span>`)).join("") + chip("correios","",null,"Correios") + chip("app","",null,"App de entrega");
   $("#pdRastreioBox").hidden = atual.tipo !== "correios";
-  $("#pdFreteRevisaoBox").hidden = atual.tipo === "retirada";
+  $("#pdFreteBox").hidden = atual.tipo === "retirada";
 }
 function preencherFrete(valor){
   $("#pdFrete").value = valor;
-  $("#pdFreteRevisao").value = valor;
 }
 function fretePendente(){
-  return edPed.entrega.tipo !== "retirada" && !$("#pdFrete").value.trim();
+  return edPed.entrega.tipo !== "retirada" && !Number.isFinite(precoDe($("#pdFrete").value));
 }
 $("#pdEntregas").addEventListener("click", e => {
   const b = e.target.closest("[data-et]"); if(!b) return;
@@ -4404,11 +4535,7 @@ $("#pdPrazos").addEventListener("click", e => {
   else { $("#pdPrazo").value = somarUteis(basePrazo(), +b.dataset.dias); edPed.prazoAuto = false; }
 });
 $("#pdPrazo").addEventListener("input", () => { if(edPed) edPed.prazoAuto = false; });
-["#pdFrete","#pdFreteRevisao"].forEach(s => $(s).addEventListener("input", e => {
-  preencherFrete(e.target.value);
-  atualizarTotais();
-}));
-["#pdPago","#pdDesconto"].forEach(s => $(s).addEventListener("input", atualizarTotais));
+["#pdFrete","#pdPago","#pdDesconto"].forEach(s => $(s).addEventListener("input", atualizarTotais));
 function descontoForm(){ return percentual(num($("#pdDesconto").value)); }
 function totaisForm(){
   const frete = edPed.entrega.tipo === "retirada" ? 0 : num($("#pdFrete").value);
@@ -4424,41 +4551,110 @@ function atualizarTotais(){
   $("#pdTotais").innerHTML = `<div><i>Produtos</i>${brl(t.subtotal)}</div>${t.desconto ? `<div><i>Desconto</i>−${brl(t.desconto)}</div>` : ""}<div><i>Entrega</i>${pendente ? "A cotar" : brl(t.frete)}</div><div class="tot"><i>${pendente ? "Subtotal" : "Total"}</i>${brl(t.total)}</div><div><i>Pago</i>${brl(t.pago)}</div>${pendente ? "" : `<div class="${t.saldo > 0 ? "falta" : ""}"><i>${t.saldo > 0 ? "Falta" : t.saldo < 0 ? "Crédito" : "Situação"}</i>${t.saldo > 0 ? brl(t.saldo) : t.saldo < 0 ? brl(-t.saldo) : t.total > 0 ? "Quitado" : "-"}</div>`}`;
   if(passo === 5) desenharResumo();
 }
-/* estoque de pronta entrega: grava direto no catálogo, sem mexer em outras edições */
-const estoqueAposSalvar = [];
-function reservaDoPedido(p){
-  /* soma as linhas do mesmo produto (ex.: cores ou nomes diferentes) sem passar do estoque */
-  const resta = {}, tot = {};
-  (p.itens||[]).forEach(i => {
-    const prod = produtos.find(x => x.id === i.produto); if(!prod || !(prod.estoque > 0)) return;
-    if(resta[prod.id] === undefined) resta[prod.id] = prod.estoque;
-    const q = Math.min(Number(i.qtd)||0, resta[prod.id]); resta[prod.id] -= q; tot[prod.id] = (tot[prod.id] || 0) + q;
-  });
-  return Object.entries(tot).map(([id, qtd]) => ({id, qtd})).filter(x => x.qtd > 0);
-}
-async function ajustarEstoque(mov, motivo){
-  /* mov: [{id, qtd}] com qtd negativa para baixar e positiva para devolver */
-  mov = (mov||[]).filter(m => m.qtd);
-  if(!mov.length) return true;
-  for(let tentativa = 0; tentativa < 3; tentativa++){
-    try{
-      const c = await api(`${REPO}/contents/${CFG.arquivo}?ref=${CFG.branch}`);
-      const lista = JSON.parse(textoDeB64(c.content));
-      const mudar = arr => mov.forEach(m => { const p = arr.find(x => x.id === m.id); if(!p) return;
-        const novo = Math.max(0, (p.estoque || 0) + m.qtd);
-        if(novo > 0){ p.estoque = novo; p.status = "disponivel"; } else { delete p.estoque; if(p.status === "disponivel") p.status = "encomenda"; } });
-      mudar(lista);
-      const r = await api(`${REPO}/contents/${CFG.arquivo}`, {method:"PUT", body:JSON.stringify({
-        message:`Estoque: ${motivo}`, content:b64Texto(JSON.stringify(lista, null, 2) + "\n"), sha:c.sha, branch:CFG.branch})});
-      /* o painel acompanha sem marcar como edição pendente */
-      const orig = JSON.parse(original); mudar(orig); mudar(produtos);
-      shaJson = r.content.sha; original = JSON.stringify(orig);
-      orig.forEach(p => origMap[p.id] = JSON.stringify(p));
-      render();
-      return true;
-    }catch(e){ if(e.status !== 409 && e.status !== 422) { aviso("O pedido foi salvo, mas o estoque não foi atualizado: " + erroAmigavel(e), true); return false; } }
+/* A pendência é gravada com o pedido. O catálogo registra cada operação aplicada para permitir retentativas. */
+function demandaEstoque(p){
+  const demanda = new Map();
+  if(p && p.status !== "cancelado") for(const i of p.itens || []){
+    if(i.produto && i.produto !== "__outro") demanda.set(i.produto, (demanda.get(i.produto) || 0) + (Number(i.qtd) || 0));
   }
-  aviso("O pedido foi salvo, mas o estoque não foi atualizado. Ajuste no produto.", true); return false;
+  return demanda;
+}
+function reservaVigente(p){
+  const res = p && p.status !== "cancelado" && !p.estoqueDevolvido ? p.estoqueReservado || [] : [];
+  return new Map(res.map(x => [x.id, x.qtd]));
+}
+function mesmaDemanda(a, b){
+  return a.size === b.size && [...a].every(([id, qtd]) => b.get(id) === qtd);
+}
+function calcularReserva(p, antigo, saldos){
+  const antes = reservaVigente(antigo), demanda = demandaEstoque(p);
+  const reserva = [], mov = [];
+  for(const id of new Set([...antes.keys(), ...demanda.keys()])){
+    const havia = antes.get(id) || 0, livre = saldos.get(id) || 0;
+    const qtd = Math.min(demanda.get(id) || 0, livre + havia);
+    if(qtd > 0) reserva.push({id,qtd});
+    if(qtd !== havia){ mov.push({id,qtd:havia-qtd}); saldos.set(id, livre+havia-qtd); }
+  }
+  return {reserva,mov};
+}
+async function prepararReservas(anteriores, novos){
+  const porId = new Map(anteriores.map(p => [p.id,p]));
+  for(const p of anteriores){
+    if(novos.some(n => n.id === p.id)) continue;
+    if(p.estoquePendente || reservaVigente(p).size) throw new Error("Cancele o pedido e sincronize o estoque antes de excluí-lo.");
+  }
+  const revisar = novos.filter(p => !mesmaDemanda(demandaEstoque(p), demandaEstoque(porId.get(p.id))));
+  if(!revisar.length) return;
+  if(revisar.some(p => porId.get(p.id)?.estoquePendente)) throw new Error("Sincronize o estoque pendente antes de alterar a quantidade ou cancelar.");
+  const c = await api(`${REPO}/contents/${CFG.arquivo}?ref=${CFG.branch}`);
+  const saldos = new Map(JSON.parse(textoDeB64(c.content)).map(x => [x.id,Number(x.estoque) || 0]));
+  for(const p of revisar){
+    const {reserva,mov} = calcularReserva(p, porId.get(p.id), saldos);
+    p.estoqueReservado = reserva;
+    delete p.estoqueDevolvido;
+    delete p.estoquePendente;
+    if(mov.length) p.estoquePendente = {id:crypto.randomUUID(),mov};
+  }
+}
+function reservaDoPedido(p){
+  return calcularReserva(p, null, new Map(produtos.map(x => [x.id,Number(x.estoque) || 0]))).reserva;
+}
+const arquivoMovimentos = "estoque-sync.json";
+async function aplicarMovimentoEstoque(op){
+  for(let tentativa = 0; tentativa < 3; tentativa++){
+    const ref = await api(`${REPO}/git/ref/heads/${CFG.branch}`), base = ref.object.sha;
+    const [c, diario, commitBase] = await Promise.all([
+      api(`${REPO}/contents/${CFG.arquivo}?ref=${base}`),
+      api(`${REPO}/contents/${arquivoMovimentos}?ref=${base}`).catch(e => { if(e.status === 404) return null; throw e; }),
+      api(`${REPO}/git/commits/${base}`)
+    ]);
+    const feitos = diario ? JSON.parse(textoDeB64(diario.content)) : [];
+    if(feitos.includes(op.id)) return;
+    const lista = JSON.parse(textoDeB64(c.content));
+    for(const m of op.mov){
+      const p = lista.find(x => x.id === m.id);
+      if(!p) throw new Error(`Produto ${m.id} ausente no catálogo.`);
+      const saldo = (Number(p.estoque) || 0) + m.qtd;
+      if(saldo < 0) throw new Error(`Estoque de pronta entrega insuficiente para ${p.nome}.`);
+      if(saldo){ p.estoque = saldo; p.status = "disponivel"; }
+      else{ delete p.estoque; if(p.status === "disponivel") p.status = "encomenda"; }
+    }
+    const arquivos = [[CFG.arquivo,lista],[arquivoMovimentos,[...feitos,op.id]]];
+    const arvore = await Promise.all(arquivos.map(async ([path,dados]) => {
+      const blob = await api(`${REPO}/git/blobs`, {method:"POST",body:JSON.stringify({encoding:"base64",content:b64Texto(JSON.stringify(dados,null,2) + "\n")})});
+      return {path,mode:"100644",type:"blob",sha:blob.sha};
+    }));
+    const tree = await api(`${REPO}/git/trees`, {method:"POST",body:JSON.stringify({base_tree:commitBase.tree.sha,tree:arvore})});
+    const commit = await api(`${REPO}/git/commits`, {method:"POST",body:JSON.stringify({message:"Sincroniza estoque de pronta entrega",tree:tree.sha,parents:[base]})});
+    try{
+      await api(`${REPO}/git/refs/heads/${CFG.branch}`, {method:"PATCH",body:JSON.stringify({sha:commit.sha})});
+      return {lista,shaAnterior:c.sha,shaNova:arvore[0].sha};
+    }catch(e){ if(![409,422].includes(e.status) || tentativa === 2) throw e; }
+  }
+}
+async function aplicarEstoquePendente(){
+  const fila = pedidos.map(p => p.estoquePendente).filter(Boolean);
+  if(!fila.length) return;
+  const concluidos = new Set(), erros = [];
+  for(const op of fila){
+    try{
+      const r = await aplicarMovimentoEstoque(op); concluidos.add(op.id);
+      if(r && r.shaAnterior === shaJson && !mudou()){
+        produtos = r.lista; shaJson = r.shaNova; marcarOriginal(); render();
+      }
+    }
+    catch(e){ erros.push(e.message); }
+  }
+  if(concluidos.size){
+    try{
+      await escreverPedidos(lista => {
+        let mudou = false;
+        lista.forEach(p => { if(concluidos.has(p.estoquePendente?.id)){ delete p.estoquePendente; mudou = true; } });
+        return mudou ? lista : null;
+      }, "Confirma atualização de estoque");
+    }catch(e){ erros.push(e.message); }
+  }
+  if(erros.length) aviso("Estoque pendente. " + erros[0], true);
 }
 function validarAvanco(p, st){
   if(!["novo","cancelado"].includes(p.status) || ["novo","cancelado"].includes(st)) return "";
@@ -4466,16 +4662,12 @@ function validarAvanco(p, st){
   const t = totais(p);
   return t.pago < t.sinal ? `Registre o sinal de ${brl(t.sinal)} recebido antes de iniciar a produção.` : "";
 }
-function mudarStatus(p, st, movimentos = estoqueAposSalvar){
+function mudarStatus(p, st){
   const erro = validarAvanco(p, st);
   if(erro) return erro;
   if(["novo","cancelado"].includes(p.status) && !["novo","cancelado"].includes(st) && !p.pagoEm){
     p.pagoEm = hojeISO();
     if(p.prazoAuto) p.prazo = somarUteis(p.pagoEm, diasProducao(p.itens));
-  }
-  if(st === "cancelado" && p.estoqueReservado && p.estoqueReservado.length && !p.estoqueDevolvido){
-    p.estoqueDevolvido = true;
-    movimentos.push({mov: p.estoqueReservado.map(r => ({id:r.id, qtd:r.qtd})), motivo:`pedido ${p.id} cancelado, volta para o estoque`});
   }
   p.historico = [...(p.historico||[]), {quando:new Date().toISOString(), status:st}];
   p.status = st;
@@ -4495,15 +4687,15 @@ function diferencasPedido(a, b){
   const d = [], ta = totais(a), tb = totais(b);
   if(a.status !== b.status) d.push(`Situação: ${ST_LABEL[a.status]} → ${ST_LABEL[b.status]}`);
   if((a.prazo||"") !== (b.prazo||"")) d.push(`Pronto até: ${dataBR(a.prazo) || "(vazio)"} → ${dataBR(b.prazo) || "(vazio)"}`);
-  if(resumoItens(a) !== resumoItens(b)) d.push("Itens alterados");
+  const camposItens = p => (p.itens || []).map(i => [i.produto,i.nome,i.cor || "",i.nome_gravado || "",Number(i.qtd),Number(i.preco),i.montado ?? null]);
+  if(JSON.stringify(camposItens(a)) !== JSON.stringify(camposItens(b))) d.push("Itens alterados");
   if(percentual(a.descontoPercentual) !== percentual(b.descontoPercentual)) d.push(`Desconto: ${percentual(a.descontoPercentual)}% → ${percentual(b.descontoPercentual)}%`);
   if(ta.frete !== tb.frete || Boolean(a.entrega?.pendente) !== Boolean(b.entrega?.pendente)) d.push(`Frete: ${a.entrega?.pendente ? "a cotar" : brl(ta.frete)} → ${b.entrega?.pendente ? "a cotar" : brl(tb.frete)}`);
   if(ta.total !== tb.total) d.push(`Total: ${brl(ta.total)} → ${brl(tb.total)}`);
   if(ta.pago !== tb.pago) d.push(`Recebido: ${brl(ta.pago)} → ${brl(tb.pago)}`);
   if(a.pagamento?.forma !== b.pagamento?.forma) d.push(`Pagamento: ${b.pagamento.forma}`);
-  if(ta.pago !== tb.pago) d.push(`Pago: ${brl(ta.pago)} → ${brl(tb.pago)}`);
   if(JSON.stringify(a.cliente) !== JSON.stringify(b.cliente)) d.push("Dados do cliente alterados");
-  if((a.entrega||{}).tipo !== (b.entrega||{}).tipo || (a.entrega||{}).rastreio !== (b.entrega||{}).rastreio) d.push("Entrega alterada");
+  if(["tipo","local","rastreio"].some(k => (a.entrega?.[k] || "") !== (b.entrega?.[k] || ""))) d.push("Entrega alterada");
   if((a.responsavel||"") !== (b.responsavel||"")) d.push(`Quem atende: ${a.responsavel || "(ninguém)"} → ${b.responsavel || "(ninguém)"}`);
   if((a.obs||"") !== (b.obs||"")) d.push("Observações alteradas");
   if((a.criado||"") !== (b.criado||"")) d.push(`Data do pedido: ${dataBR(a.criado)} → ${dataBR(b.criado)}`);
@@ -4526,14 +4718,20 @@ async function gravarPedidoDoFormulario(jaConfirmado){
   const erro = !pedido.cliente.nome ? "Preencha o nome do cliente." : !pedido.itens.length ? "Adicione pelo menos um item."
     : pedido.itens.some(i => !(i.qtd > 0)) ? "A quantidade de cada item precisa ser 1 ou mais." : "";
   if(erro){ desenharItens(); mostrarPasso(!pedido.cliente.nome ? 1 : 2); $("#pdErr").textContent = erro; return null; }
-  if(num($("#pdDesconto").value) > 100){ mostrarPasso(5); $("#pdErr").textContent = "Informe um desconto de até 100%."; return null; }
+  const campos = [[3,"#pdFrete","Informe um frete válido ou deixe em branco para cotar."],[4,"#pdPago","Informe um valor recebido válido."],[5,"#pdDesconto","Informe um desconto válido de até 100%."]];
+  for(const [etapa, seletor, msg] of campos){
+    const campo = $(seletor), valor = precoDe(campo.value);
+    if(campo.value.trim() && (!Number.isFinite(valor) || (etapa === 5 && valor > 100))){
+      mostrarPasso(etapa); $("#pdErr").textContent = msg; campo.focus(); return null;
+    }
+  }
+  if(pedido.itens.some(i => i.preco == null || !Number.isFinite(precoDe(i.preco)))){ mostrarPasso(2); $("#pdErr").textContent = "Confira o preço unitário de cada item."; return null; }
   const t = totais(pedido);
-  const movimentos = [];
   let status = $("#pdStatus").value;
   if(status === "novo" && pedido.status === "novo" && !pedido.entrega.pendente && t.sinal > 0 && t.pago >= t.sinal) status = "fila";
   if(status !== pedido.status){
-    const bloqueio = mudarStatus(pedido, status, movimentos);
-    if(bloqueio){ mostrarPasso(pedido.entrega.pendente ? 5 : 4); $("#pdErr").textContent = bloqueio; return null; }
+    const bloqueio = mudarStatus(pedido, status);
+    if(bloqueio){ mostrarPasso(pedido.entrega.pendente ? 3 : 4); $("#pdErr").textContent = bloqueio; return null; }
   }
   const anterior = ehNovo ? null : pedidos.find(p => p.id === pedido.id);
   const novo = !anterior;
@@ -4544,23 +4742,24 @@ async function gravarPedidoDoFormulario(jaConfirmado){
   }
   if(!pedido.historico?.length) pedido.historico = [{quando:new Date().toISOString(), status:pedido.status}];
   if(novo) pedido.itens.forEach(i => { const cu = custoItem(i); if(cu){ i.custo = cu.total; i.custoMaterial = cu.material; if(cu.partes) i.custoPartes = cu.partes; } });
-  if(novo && pedido.status !== "cancelado"){
-    const res = reservaDoPedido(pedido);
-    if(res.length){ pedido.estoqueReservado = res; movimentos.push({mov: res.map(r => ({id:r.id, qtd:-r.qtd})), motivo:`pedido ${pedido.id}`}); }
-  }
   if(pedido.responsavel) lembrar("sp_resp", pedido.responsavel);
-  estoqueAposSalvar.push(...movimentos);
+  const atualizarExistente = novo ? null : upsert(pedido);
   const ok = await gravarPedidos(lista => {
-    if(ent && lista.some(p => p.codigo === pedido.codigo)) throw new Error("Este pedido do site já foi confirmado. Atualize a lista para abri-lo.");
+    if(pedido.codigo && lista.some(p => p.codigo === pedido.codigo && (novo || p.id !== pedido.id))) throw new Error("Já existe um pedido com este código. Abra o pedido existente para editar.");
     if(novo && lista.some(p => p.id === pedido.id)) pedido.id = proximoPedido(lista);
-    return upsert(pedido)(lista);
+    return atualizarExistente ? atualizarExistente(lista) : [...lista,pedido];
   }, `${novo ? "Novo pedido" : "Atualiza pedido"} ${pedido.id}`);
   if(ok){
     const id = pedido.id;
-    $("#dPed").close(); aviso(novo ? `Pedido ${id} salvo.` : `Pedido ${id} atualizado.`);
-    if(novo && ent && await apagarEntrada(ent, "Confirma pedido do site")) aviso(`Pedido ${ent.dado.codigo} do site confirmado como ${id}.`);
+    $("#dPed").close();
+    if(novo && ent) await apagarEntrada(ent, "Confirma pedido do site");
+    avisoPedidoSalvo(pedido);
   }
   return ok ? pedido : null;
+}
+function avisoPedidoSalvo(p){
+  const pendente = pedidos.find(x => x.id === p.id)?.estoquePendente;
+  aviso(pendente ? `Pedido ${p.id} salvo. Sincronize o estoque em Visão geral.` : `Pedido ${p.id} salvo. ${ST_LABEL[p.status]}.`, Boolean(pendente));
 }
 $("#fPed").addEventListener("submit", e => { e.preventDefault(); if(ehNovo && passo < 5) irPasso(passo + 1); else salvarPedido(); });
 $("#fPed").addEventListener("keydown", e => {
@@ -4580,7 +4779,7 @@ $("#pdWa").addEventListener("click", async () => {
   lerFormPedido();
   if(!edPed.cliente.whatsapp){ $("#pdErr").textContent = "Preencha o WhatsApp do cliente."; return; }
   if(edPed.status !== "novo"){ window.open(msgCliente(edPed), "_blank", "noopener"); return; }
-  if(edPed.entrega.pendente){ $("#pdErr").textContent = "Informe o valor do frete para enviar o orçamento."; $("#pdFreteRevisao").focus(); return; }
+  if(edPed.entrega.pendente){ mostrarPasso(3); $("#pdErr").textContent = "Informe o valor do frete para enviar o orçamento."; $("#pdFrete").focus(); return; }
   const janela = window.open("about:blank", "_blank");
   if(janela) janela.opener = null;
   const salvo = await salvarPedido();
@@ -4609,21 +4808,27 @@ $("#bDescartar").addEventListener("click", async () => {
 });
 $("#bPublicar").addEventListener("click", publicar);
 async function publicar(){
+  if((site.fretes || []).some(f => f.nome.trim() && f.valor == null)){
+    aviso("Informe valores válidos em Site e avisos › Fretes. Use 0 para entrega gratuita.", true);
+    return;
+  }
   const n = contarMudancas();
   if(!(await confirmar("Publicar no site?", `${n} alteraç${n === 1 ? "ão vai" : "ões vão"} para o catálogo e aparece${n === 1 ? "" : "m"} para os clientes em 1 a 2 minutos.`, "Publicar"))) return;
   const b = $("#bPublicar"); const etapa = t => b.innerHTML = `<span class="busy"><span class="spin"></span>${t}</span>`;
   b.disabled = true; $("#bDescartar").disabled = true;
   try{
     etapa("Conferindo…");
-    const atual = await api(`${REPO}/contents/${CFG.arquivo}?ref=${CFG.branch}`);
-    const atualSite = await api(`${REPO}/contents/site.json?ref=${CFG.branch}`).catch(e => { if(e.status === 404) return null; throw e; });
-    if(atual.sha !== shaJson || (atualSite ? atualSite.sha : null) !== shaSite){
-      const ok = await confirmar("O catálogo foi alterado por outra pessoa", "Alguém publicou mudanças depois que você abriu o painel. Se publicar agora, as suas mudanças substituem as dela. Para manter as duas, toque em Cancelar, depois em Descartar, e refaça as suas mudanças.", "Publicar mesmo assim");
-      if(!ok) return;
-    }
     const ref = await api(`${REPO}/git/ref/heads/${CFG.branch}`);
     const base = ref.object.sha;
-    const commitBase = await api(`${REPO}/git/commits/${base}`);
+    const [atual, atualSite, commitBase] = await Promise.all([
+      api(`${REPO}/contents/${CFG.arquivo}?ref=${base}`),
+      api(`${REPO}/contents/site.json?ref=${base}`).catch(e => { if(e.status === 404) return null; throw e; }),
+      api(`${REPO}/git/commits/${base}`)
+    ]);
+    if(atual.sha !== shaJson || (atualSite ? atualSite.sha : null) !== shaSite){
+      aviso("O catálogo mudou desde a abertura do painel. Confira a versão atual antes de reaplicar suas alterações.", true);
+      return;
+    }
     const usados = new Set([...produtos.flatMap(p => p.fotos), ...((site.inicio && site.inicio.fotos) || [])]);
     const novas = [...pendentes.entries()].filter(([n]) => usados.has(n));
     const arvore = [];
