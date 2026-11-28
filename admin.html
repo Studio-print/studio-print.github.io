@@ -250,6 +250,107 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center}
 #pedLista{display:grid;gap:14px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:12px}
+/* pedidos em lista estilo CRM: lista à esquerda, pedido aberto à direita */
+.crm{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start}
+.crm-lista{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 150px);position:sticky;top:12px;overscroll-behavior:contain}
+.crm-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.crm-row:last-child{border-bottom:0}
+.crm-row:hover{background:#F5F6F8}
+.crm-row:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.crm-row[aria-current="true"]{background:#EEF0FE;box-shadow:inset 4px 0 0 var(--accent)}
+.crm-row.fechado .nm,.crm-row.fechado .sub{color:var(--muted)}
+.crm-row .av{grid-row:1 / 3}
+.crm-row .nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-row .sub{grid-column:2;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-row .dir{grid-column:3;grid-row:1 / 3;display:grid;justify-items:end;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.crm-row .dir .late{color:var(--danger);font-weight:700}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none;letter-spacing:.02em}
+.av.g{width:52px;height:52px;font-size:19px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.pill.novo{background:#FFF0D6;color:#8A4B00}.pill.fila{background:#E6E8EC;color:#3B4250}.pill.imprimindo{background:#E6E9FF;color:#2330C4}
+.pill.pronto{background:#DFF3E7;color:#14653A}.pill.enviado{background:#DDF1EE;color:#0F6B5C}.pill.entregue{background:#EEF0F3;color:#5B6472}.pill.cancelado{background:#FDECEA;color:#B42318}
+.pill.site{background:#EEF0FE;color:var(--accent)}
+.crm-det{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:16px;min-width:0}
+.crm-vazio{color:var(--muted);padding:28px 20px;text-align:center}
+.det-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.det-top h3{margin:0;font-size:21px;font-variation-settings:"wdth" 110;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.det-top .meta{grid-column:2;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.det-top .acts{grid-column:3;grid-row:1 / 3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.det-top .acts .btn{padding:8px 12px;font-size:14px}
+.det-cli{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-radius:10px;background:var(--paper);font-size:14px}
+.det-cli b{font-variant-numeric:tabular-nums}
+.det-cli span{color:var(--muted)}
+.etapas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:et}
+.etapas button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:4px 2px;position:relative;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);border-radius:8px}
+.etapas button:hover{color:var(--ink)}
+.etapas button:focus-visible{outline:3px solid var(--accent)}
+.etapas button::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.etapas button:first-child::before{display:none}
+.etapas .pt{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);background:var(--card);position:relative;z-index:1;display:grid;place-items:center}
+.etapas .sm{display:none}
+.etapas .feita{color:var(--ink)}
+.etapas .feita::before,.etapas .atual::before{background:var(--ink)}
+.etapas .feita .pt{background:var(--ink);border-color:var(--ink)}
+.etapas .feita .pt::after{content:"";width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.etapas .atual{color:var(--ink)}
+.etapas .atual .pt{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px #DCE0FD}
+.etapas .atual .pt::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.det-cancel{font-size:14px;color:var(--danger);font-weight:600;margin:0}
+.det-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0}
+.box h4{margin:0 0 2px;font-size:13px;color:var(--muted);font-weight:700}
+.box.full{grid-column:1 / -1}
+.box p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.box .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.box .acts .btn{padding:6px 12px;font-size:13px}
+.d-itens{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.d-itens li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px}
+.d-itens li span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-itens li small{grid-column:1 / -1;color:var(--muted);font-size:12.5px}
+.d-tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.d-tot .forte{font-weight:800;font-size:15px}
+.d-tot .falta{color:var(--danger);font-weight:700}
+.d-hist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.d-hist li{display:flex;gap:10px}.d-hist time{color:var(--muted);flex:none;font-variant-numeric:tabular-nums;min-width:7.5em}
+.d-obs{white-space:pre-line}
+.crm-voltar{display:none}
+@media (max-width:900px){
+  .crm{grid-template-columns:minmax(0,1fr)}
+  .crm-lista{position:static;max-height:none}
+  .crm .crm-det{display:none}
+  .crm.det-aberto .crm-lista{display:none}
+  .crm.det-aberto .crm-det{display:grid}
+  .crm-voltar{display:inline-flex;justify-self:start}
+  .det-top{grid-template-columns:auto minmax(0,1fr)}
+  .det-top .acts{grid-column:1 / -1;grid-row:auto;justify-content:flex-start}
+  .det-top .acts .btn{flex:1 1 auto}
+  .det-g{grid-template-columns:minmax(0,1fr)}
+  .etapas{grid-template-columns:repeat(6,minmax(52px,1fr));overflow-x:auto}
+}
+@media (max-width:560px){.etapas{grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}.etapas .lg{display:none}.etapas .sm{display:inline}.etapas button{font-size:12px;font-variation-settings:"wdth" 72;padding:4px 0}.crm-det{padding:14px}}
+.d-hist .btn{min-height:32px;padding:4px 10px;font-size:13px}
+@media (max-width:400px){.etapas button{font-size:11px;font-variation-settings:"wdth" 66}}
+/* caixa de novos pedidos do site */
+.caixa{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;gap:10px}
+.caixa > header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.caixa > header h3{margin:0;font-size:17px}
+.tbadge{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.caixa > header .n{background:var(--accent);color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:1px 9px;font-variant-numeric:tabular-nums}
+.caixa > header .sub{color:var(--muted);font-size:13px;margin-right:auto}
+.caixa > header .btn{padding:6px 12px;font-size:13px}
+.cx-lista{display:grid;gap:8px}
+.cx{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.cx h4{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.cx h4 .cod{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.cx .lin{margin:2px 0 0;font-size:14px;color:#2B3038}
+.cx .lin span{color:var(--muted)}
+.cx ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.cx .tot{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;text-align:right}
+.cx .acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+.cx .acts .btn{padding:7px 12px;font-size:14px}
+.cx .alerta{grid-column:1 / -1;margin:0;padding:6px 10px;border-radius:8px;background:#FFF4E5;color:#7A4B00;font-size:13px}
+.cx .ja{grid-column:1 / -1;margin:0;padding:6px 10px;border-radius:8px;background:var(--paper);color:var(--muted);font-size:13px}
+@media (max-width:640px){.cx{grid-template-columns:minmax(0,1fr)}.cx .tot{text-align:left}.cx .acts .btn{flex:1 1 auto}}
 .pcard.late{border-color:#E8A39C;box-shadow:inset 4px 0 0 var(--danger)}
 .pcard.fechado{opacity:.75}
 .pcard .phd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -331,7 +432,10 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 dialog .body{overscroll-behavior:contain}
 @media (max-width:640px){#dPed{width:100%;max-width:100%}#dPed footer .btn{flex:1 1 auto}.ig{grid-template-columns:1fr 1fr}.totais{grid-template-columns:repeat(2,minmax(0,1fr))}.totais .tot{grid-column:1/-1}.pcard{padding:14px 16px}.phd .stmini{margin-left:0;width:100%}.pbase{display:grid;gap:12px}.pacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.pacts .btn{justify-content:center;padding:10px 8px}.ajustes{grid-template-columns:1fr}.tools{display:grid;grid-template-columns:1fr 1fr}.tools .in{grid-column:1/-1}.tools .viewsw{grid-column:1/-1;display:flex}.tools .viewsw button{flex:1}.tools .btn{justify-content:center}.tabs{overflow-x:auto;overflow-y:hidden}.tabs button{white-space:nowrap;flex:none}.ptabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin-left:-16px;margin-right:-16px;padding:0 16px}#dPed .body{padding:14px}.fr{grid-template-columns:1fr 90px auto}}
 #confTxt{white-space:pre-line;line-height:1.55}
-#dColar,#dVersoes{width:min(620px,calc(100% - 24px))}
+#dColar,#dVersoes,#dRem{width:min(620px,calc(100% - 24px))}
+#dRem .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+#dRem .g2 > div{min-width:0}
+@media (max-width:520px){#dRem .g2{grid-template-columns:minmax(0,1fr)}}
 #dPlan{width:min(720px,calc(100% - 24px))}
 .plan-res{display:grid;gap:10px}
 .plan-kpi{display:flex;flex-wrap:wrap;gap:8px}
@@ -535,6 +639,7 @@ dialog .body{overscroll-behavior:contain}
       <div class="err" id="pedSetupErr"></div>
     </div>
     <div id="pedApp" hidden>
+      <section class="caixa" id="pedCaixa" aria-labelledby="caixaTit" hidden></section>
       <div class="kpis" id="pedKpis"></div>
       <section class="hoje" id="pedHoje" aria-labelledby="hojeTit"></section>
       <div class="tools">
@@ -706,6 +811,15 @@ dialog .body{overscroll-behavior:contain}
         <div class="aj-acts"><a class="btn" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Ver visitas no Cloudflare</a></div>
       </div>
       <div class="card aj">
+        <h3>Pedidos automáticos do site</h3>
+        <p>Quando o cliente envia o pedido pelo WhatsApp, uma cópia entra sozinha em <b>Pedidos › Novos pedidos do site</b> para você conferir e confirmar. Os dados ficam no repositório privado, nunca no site.</p>
+        <p class="hint" style="margin:0">O passo a passo para criar o recebedor no Cloudflare está no arquivo <b>Como ligar os pedidos automáticos</b>.</p>
+        <label class="f" for="sPedApi">Endereço do recebedor (Cloudflare Worker)</label>
+        <input class="in" id="sPedApi" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://studioprint-pedidos.SEU-NOME.workers.dev">
+        <p class="hint" id="sPedApiOk" aria-live="polite"></p>
+        <div class="aj-acts"><button class="btn" type="button" id="sPedTeste">Testar recebedor</button><button class="btn" type="button" id="sRemetente">Remetente das etiquetas</button></div>
+      </div>
+      <div class="card aj">
         <h3>Versões do catálogo</h3>
         <p>Cada publicação fica guardada. Se algo saiu errado, volte o catálogo para como estava antes.</p>
         <div class="aj-acts"><button class="btn" type="button" id="bVersoes">Ver versões anteriores</button></div>
@@ -822,6 +936,31 @@ dialog .body{overscroll-behavior:contain}
     </div>
     <footer><span style="flex:1"></span><button class="btn" type="button" data-verfechar>Fechar</button></footer>
   </div>
+</dialog>
+
+<dialog id="dRem" aria-labelledby="remTit">
+  <form class="ed" id="fRem" method="dialog">
+    <header><h2 id="remTit">Quem envia (remetente)</h2><button class="btn icon" type="button" data-remfechar aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <div class="body">
+      <p class="hint" style="margin-top:0">Aparece em todas as etiquetas. Fica guardado só no repositório privado dos pedidos, nunca no site.</p>
+      <div class="g2">
+        <div><label class="f" for="rmNome">Nome</label><input class="in" id="rmNome" autocomplete="off" placeholder="StudioPrint"></div>
+        <div><label class="f" for="rmFone">Telefone</label><input class="in" id="rmFone" inputmode="tel" placeholder="(11) 98765-4321"></div>
+        <div><label class="f" for="rmCep">CEP</label><input class="in" id="rmCep" inputmode="numeric" placeholder="00000-000"></div>
+        <div><label class="f" for="rmRua">Rua</label><input class="in" id="rmRua"></div>
+        <div><label class="f" for="rmNum">Número e complemento</label><input class="in" id="rmNum" placeholder="123, sala 2"></div>
+        <div><label class="f" for="rmBairro">Bairro</label><input class="in" id="rmBairro"></div>
+        <div><label class="f" for="rmCid">Cidade</label><input class="in" id="rmCid" placeholder="São Caetano do Sul"></div>
+        <div><label class="f" for="rmUf">Estado (UF)</label><input class="in" id="rmUf" maxlength="2" placeholder="SP"></div>
+      </div>
+      <div class="err" id="rmErr" role="alert"></div>
+    </div>
+    <footer>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" data-remfechar>Cancelar</button>
+      <button class="btn primary" type="submit" id="rmSalvar">Salvar e imprimir</button>
+    </footer>
+  </form>
 </dialog>
 
 <dialog id="dColar" aria-labelledby="colTit">
@@ -1454,6 +1593,22 @@ $("#sVisitas").addEventListener("input", e => {
   site.visitas = {token: m[1]}; e.target.value = m[1];
   $("#sVisitasOk").textContent = "Código certo. Clique em Publicar no site para ligar o contador."; barra();
 });
+$("#sPedApi").addEventListener("input", e => {
+  const v = e.target.value.trim().replace(/\/+$/, "");
+  if(!v){ delete site.pedidosApi; $("#sPedApiOk").textContent = "Desligado: os pedidos chegam só pelo WhatsApp."; barra(); return; }
+  if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)){ $("#sPedApiOk").textContent = "Confira o endereço: ele começa com https:// e termina em .workers.dev"; return; }
+  site.pedidosApi = v; $("#sPedApiOk").textContent = "Endereço certo. Toque em Testar recebedor e depois em Publicar no site."; barra();
+});
+$("#sPedTeste").addEventListener("click", async () => {
+  const v = ($("#sPedApi").value || "").trim().replace(/\/+$/, "");
+  if(!v){ $("#sPedApiOk").textContent = "Cole o endereço do recebedor primeiro."; return; }
+  $("#sPedApiOk").textContent = "Testando…";
+  try{
+    const r = await fetch(v + "/saude", {cache:"no-store"}); const j = await r.json();
+    $("#sPedApiOk").textContent = j && j.configurado ? "Funcionando. O recebedor está pronto para gravar os pedidos." : "O recebedor responde, mas falta a chave do GitHub ou o nome do repositório nas variáveis do Cloudflare.";
+  }catch(err){ $("#sPedApiOk").textContent = "Não consegui falar com o recebedor. Confira o endereço e se o Worker foi publicado (Deploy)."; }
+});
+$("#sRemetente").addEventListener("click", () => { if(!pedPronto){ aviso("Abra a aba Pedidos uma vez para carregar os dados privados.", true); return; } abrirRemetente(null); });
 $("#sEquipe").addEventListener("input", e => { site.equipe = e.target.value.split(",").map(x => x.trim()).filter(Boolean); barra(); });
 $("#sFaixaAtiva").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.ativa = e.target.checked; barra(); });
 $("#sFaixaCat").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.categoria = e.target.value; barra(); });
@@ -1466,6 +1621,7 @@ function renderSite(){
   $("#sPgSinal").value = String(site.pagamento.sinal ?? 50); $("#sPgObs").value = site.pagamento.obs || "";
   $("#sEquipe").value = (site.equipe || []).join(", ");
   $("#sVisitas").value = (site.visitas && site.visitas.token) || "";
+  if(document.activeElement !== $("#sPedApi")){ $("#sPedApi").value = site.pedidosApi || ""; $("#sPedApiOk").textContent = site.pedidosApi ? "Ligado. Os pedidos do site entram em Pedidos › Novos pedidos do site." : "Desligado: os pedidos chegam só pelo WhatsApp."; }
   $("#sVisitasOk").textContent = site.visitas && site.visitas.token ? "Contador ligado. Os números aparecem no Cloudflare alguns minutos depois das primeiras visitas." : "Contador desligado.";
   $("#sFaixaAtiva").checked = !!(site.faixa && site.faixa.ativa);
   $("#sFaixaCat").innerHTML = categorias().map(c => `<option ${site.faixa && site.faixa.categoria===c ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -1681,7 +1837,7 @@ async function carregarPedidos(){
     let fv = null; try{ fv = fj ? JSON.parse(textoDeB64(fj.content)) : null; }catch(e){}
     fil = {cores:[], compras:[], alerta:200, ...(fv && !Array.isArray(fv) ? fv : {})}; if(!Array.isArray(fil.cores)) fil.cores = []; if(!Array.isArray(fil.compras)) fil.compras = []; shaFil = fj ? fj.sha : null;
     renderCustos();
-    pedPronto = true; $("#pedMsg").textContent = ""; $("#pedApp").hidden = false; renderPedidos();
+    pedPronto = true; $("#pedMsg").textContent = ""; $("#pedApp").hidden = false; renderPedidos(); carregarEntrada(true);
   }catch(e){ $("#pedMsg").textContent = erroAmigavel(e); }
 }
 $("#pedRetry").addEventListener("click", carregarPedidos);
@@ -1819,6 +1975,116 @@ async function gravarPedidos(mudar, msg){
 }
 const upsert = ped => lista => { const k = lista.findIndex(x => x.id === ped.id); if(k >= 0) lista[k] = ped; else lista.push(ped); return lista; };
 
+/* ---------- novos pedidos do site (pasta entrada/ do repositório privado) ---------- */
+let entradas = [], entradaAberta = null, carregandoEntrada = false, entradaLida = 0;
+const fmtFone = d => { d = String(d || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d; };
+const fmtCep = d => { d = String(d || "").replace(/\D/g, ""); return d.length === 8 ? d.slice(0,5) + "-" + d.slice(5) : d; };
+function textoEndereco(e){
+  if(!e) return "";
+  const cid = [e.cidade, e.uf].filter(Boolean).join("/");
+  return [[e.rua, e.numero].filter(Boolean).join(", "), e.complemento, e.bairro, cid, e.cep ? "CEP " + fmtCep(e.cep) : ""].filter(Boolean).join(", ");
+}
+function tempoAtras(iso){
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if(!isFinite(m)) return "";
+  if(m < 1) return "agora"; if(m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60); if(h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24); return d === 1 ? "ontem" : `há ${d} dias`;
+}
+async function carregarEntrada(silencioso){
+  if(carregandoEntrada || !pedPronto) return;
+  carregandoEntrada = true;
+  try{
+    const lst = await api(`${PED_REPO}/contents/entrada`).catch(e => { if(e.status === 404) return []; throw e; });
+    const arqs = (Array.isArray(lst) ? lst : []).filter(f => f.type === "file" && /\.json$/i.test(f.name));
+    const velhas = new Map(entradas.map(x => [x.path, x]));
+    entradas = (await Promise.all(arqs.map(async f => {
+      const v = velhas.get(f.path); if(v && v.sha === f.sha) return v;
+      try{ const c = await api(`${PED_REPO}/contents/${f.path}`); return {path:f.path, sha:c.sha, dado: JSON.parse(textoDeB64(c.content))}; }
+      catch(e){ return null; }
+    }))).filter(x => x && x.dado && x.dado.codigo).sort((a,b) => (b.dado.recebido || "").localeCompare(a.dado.recebido || ""));
+    entradaLida = Date.now();
+    renderCaixa();
+  }catch(e){ if(!silencioso) aviso(erroAmigavel(e), true); }
+  finally{ carregandoEntrada = false; }
+}
+/* transforma o pedido do site em pedido do painel, sempre com os preços do catálogo de hoje */
+function pedidoDeEntrada(d){
+  const e = d.endereco || {}, tipo = (d.entrega && d.entrega.tipo) || "retirada";
+  const cliente = {nome: d.cliente.nome || "", whatsapp: String(d.cliente.whatsapp || "").replace(/\D/g,""), cidade: [e.cidade || (d.entrega && d.entrega.cidade) || "", e.bairro].filter(Boolean).join(", "), endereco: tipo === "retirada" ? "" : textoEndereco(e)};
+  if(tipo !== "retirada" && (e.rua || e.cep)) cliente.end = {cep:e.cep || "", rua:e.rua || "", numero:e.numero || "", complemento:e.complemento || "", bairro:e.bairro || "", cidade:e.cidade || "", uf:e.uf || ""};
+  const ped = {cliente, codigo: d.codigo, origem: "site", itens: [], entrega: {tipo, valor:0, rastreio:""}, pagamento: {forma:"Pix", pago:0}};
+  (d.itens || []).forEach(i => {
+    const prod = produtos.find(p => p.id === i.id);
+    const extra = prod && prod.montagem && prod.montagem.extra && i.montado === true ? prod.montagem.extra : 0;
+    ped.itens.push({produto: prod ? prod.id : "__outro", nome: prod ? prod.nome : `${i.id} ${i.nome}`.trim(), cor: i.cor || "", nome_gravado: i.gravar || "", qtd: Number(i.qtd) || 1,
+      preco: prod ? cent((Number(prod.preco) || 0) + extra) : Number(i.preco) || 0, ...(prod && prod.montagem ? {montado: i.montado === true} : {})});
+  });
+  [...new Set(ped.itens.map(i => i.produto))].forEach(id => ajustarKit(ped, id));
+  if(tipo === "abc"){ ped.entrega.local = (d.entrega && d.entrega.cidade) || ""; ped.entrega.valor = Math.max(0, Number(d.entrega && d.entrega.valor) || 0); }
+  const f = FORMAS_PG.find(x => x.toLowerCase() === String(d.pagamento || "").toLowerCase()); if(f) ped.pagamento.forma = f;
+  if(d.atendente) ped.responsavel = d.atendente;
+  const somaSite = Number(d.totalProdutos) || (d.itens || []).reduce((s,i) => s + (Number(i.qtd)||0) * (Number(i.preco)||0), 0);
+  const somaHoje = cent(ped.itens.reduce((s,i) => s + i.qtd * i.preco, 0));
+  const avisos = [];
+  if(ped.itens.some(i => i.produto === "__outro")) avisos.push("Algum produto não existe mais no catálogo: ele entra como item avulso.");
+  if(Math.abs(somaSite - somaHoje) > 0.01) avisos.push(`O cliente viu ${brl(somaSite)} no site e o catálogo de hoje dá ${brl(somaHoje)}. Confira os preços antes de confirmar.`);
+  if(tipo === "abc" && Number(d.entrega && d.entrega.valor) < 0) avisos.push("Entrega em cidade fora da lista: combine o valor com o cliente.");
+  if(tipo === "correios") avisos.push("Correios: calcule o frete pelo CEP e coloque no passo Entrega.");
+  const quando = d.recebido ? new Date(d.recebido) : new Date();
+  ped.obs = [`Pedido recebido pelo site (código ${d.codigo}) em ${quando.toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"})}.`, ...(d.obs ? ["Observação do cliente: " + d.obs] : []), ...avisos.filter(a => !a.startsWith("Correios"))].join("\n");
+  return {ped, avisos, somaHoje};
+}
+function renderCaixa(){
+  const box = $("#pedCaixa"); if(!box) return;
+  const aba = document.querySelector('[data-tab="tPedidos"]');
+  if(aba) aba.innerHTML = "Pedidos" + (entradas.length ? `<span class="tbadge" aria-label="${entradas.length} novos do site">${entradas.length}</span>` : "");
+  if(!entradas.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const linhas = entradas.map(x => {
+    const d = x.dado, {ped, avisos, somaHoje} = pedidoDeEntrada(d), c = ped.cliente, t = ped.entrega.tipo;
+    const ja = pedidos.find(p => p.codigo && p.codigo === d.codigo);
+    const rec = t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}${ped.entrega.valor ? " (" + brl(ped.entrega.valor) + ")" : ""}` : "Correios";
+    return `<article class="cx">
+      <div><h4>${esc(c.nome || "Sem nome")}<span class="cod">${esc(d.codigo)} · ${esc(tempoAtras(d.recebido))}</span></h4>
+        <p class="lin">${c.whatsapp ? esc(fmtFone(c.whatsapp)) + " · " : ""}${esc(rec)}${d.pagamento ? " · " + esc(d.pagamento) : ""}</p>
+        ${c.endereco ? `<p class="lin"><span>Endereço:</span> ${esc(c.endereco)}</p>` : ""}
+        <ul>${ped.itens.map(i => `<li>${esc(linhaItem(i))}</li>`).join("")}</ul></div>
+      <div class="tot">${brl(somaHoje + (ped.entrega.valor || 0))}</div>
+      ${ja ? `<p class="ja">Este código já virou o pedido ${esc(ja.id)}. Se o cliente reenviou, confira e descarte esta cópia.</p>` : avisos.map(a => `<p class="alerta">${esc(a)}</p>`).join("")}
+      <div class="acts">
+        ${ja ? `<button class="btn" type="button" data-cxver="${esc(ja.id)}">Abrir pedido ${esc(ja.id)}</button>` : `<button class="btn primary" type="button" data-cxok="${esc(x.path)}">Conferir e confirmar</button>`}
+        ${c.whatsapp ? `<a class="btn" href="https://wa.me/55${esc(c.whatsapp.replace(/^55(?=\d{10,11}$)/, ""))}" target="_blank" rel="noopener">WhatsApp do cliente</a>` : ""}
+        <button class="btn danger" type="button" data-cxdesc="${esc(x.path)}">Descartar</button>
+      </div></article>`;
+  }).join("");
+  box.innerHTML = `<header><h3 id="caixaTit">Novos pedidos do site</h3><span class="n">${entradas.length}</span><span class="sub">Chegaram pelo catálogo e ainda não estão na lista.</span><button class="btn" type="button" id="cxAtualizar">Atualizar</button></header><div class="cx-lista">${linhas}</div>`;
+}
+async function apagarEntrada(x, motivo){
+  try{
+    await api(`${PED_REPO}/contents/${x.path}`, {method:"DELETE", body:JSON.stringify({message:`${motivo} ${x.dado.codigo}`, sha:x.sha})});
+  }catch(e){
+    if(e.status !== 404){
+      if(e.status === 409 || e.status === 422){ try{ const c = await api(`${PED_REPO}/contents/${x.path}`); await api(`${PED_REPO}/contents/${x.path}`, {method:"DELETE", body:JSON.stringify({message:`${motivo} ${x.dado.codigo}`, sha:c.sha})}); }catch(e2){ aviso(erroAmigavel(e2), true); return false; } }
+      else { aviso(erroAmigavel(e), true); return false; }
+    }
+  }
+  entradas = entradas.filter(y => y.path !== x.path); renderCaixa(); return true;
+}
+document.addEventListener("click", async e => {
+  const ok = e.target.closest("[data-cxok]"), desc = e.target.closest("[data-cxdesc]"), ver = e.target.closest("[data-cxver]"), at = e.target.closest("#cxAtualizar");
+  if(at){ at.disabled = true; await carregarEntrada(); return; }
+  if(ver){ abrirPedido(ver.dataset.cxver); return; }
+  if(ok){ const x = entradas.find(y => y.path === ok.dataset.cxok); if(x) abrirPedido(null, null, null, x); return; }
+  if(desc){
+    const x = entradas.find(y => y.path === desc.dataset.cxdesc); if(!x) return;
+    if(!(await confirmar(`Descartar o pedido ${x.dado.codigo} de ${x.dado.cliente.nome}?`, "Use para pedidos repetidos, de teste ou que o cliente desistiu. Ele sai desta caixa e o cliente não é avisado.", "Descartar"))) return;
+    if(await apagarEntrada(x, "Descarta pedido do site")) aviso(`Pedido ${x.dado.codigo} descartado.`);
+  }
+});
+document.addEventListener("visibilitychange", () => { if(!document.hidden && pedPronto && Date.now() - entradaLida > 60000) carregarEntrada(true); });
+setInterval(() => { if(!document.hidden && pedPronto && !(document.querySelector("dialog[open]"))) carregarEntrada(true); }, 120000);
+
 function renderPedidos(){
   if(!pedPronto) return;
   const hoje = hojeISO(), mes = hoje.slice(0,7);
@@ -1850,32 +2116,135 @@ function renderPedidos(){
     if(!fa) return (a.prazo || "9999").localeCompare(b.prazo || "9999");
     return (b.criado || "").localeCompare(a.criado || "");
   });
-  $("#pedLista").innerHTML = lista.length ? lista.map(p => {
-    const t = totais(p), late = atrasado(p), c = p.cliente || {};
-    return `<article class="pcard${late ? " late" : ""}${FECHADOS.includes(p.status) ? " fechado" : ""}">
-      <header class="phd">
-        <span class="pid">${esc(p.id)}</span>
-        <b class="pcli">${esc(c.nome || "Sem nome")}</b>
-        <select class="in stmini" data-pst="${esc(p.id)}" aria-label="Situação do pedido ${esc(p.id)}">${ST_PED.map(([k,l]) => `<option value="${k}" ${p.status===k?"selected":""}>${l}</option>`).join("")}</select>
-      </header>
-      <ul class="pitens">${(p.itens||[]).map(i => `<li>${esc(linhaItem(i))}</li>`).join("") || "<li>Sem itens</li>"}</ul>
-      <div class="pbase"><div class="pmeta">
-        <span class="m${late ? " bad" : ""}"><i>Prazo</i>${p.prazo ? dataBR(p.prazo) + (late ? " (atrasado)" : "") : "sem prazo"}</span>
-        <span class="m"><i>Entrega</i>${ENTREGA[p.entrega && p.entrega.tipo] || "a combinar"}${t.frete ? " " + brl(t.frete) : ""}</span>
-        <span class="m"><i>Total</i>${brl(t.total)}</span>
-        <span class="m${t.saldo > 0 ? " strong" : ""}"><i>${t.saldo > 0 ? "Falta" : "Pagamento"}</i>${t.saldo > 0 ? brl(t.saldo) : t.total > 0 ? "quitado" : "-"}</span>
-        ${c.cidade ? `<span class="m"><i>Onde</i>${esc(c.cidade)}</span>` : ""}
-        ${p.responsavel ? `<span class="m"><i>Atende</i>${esc(p.responsavel)}</span>` : ""}
-        ${ultimaCob(p) ? `<span class="m"><i>Link enviado</i>${COB_NOME[ultimaCob(p).tipo]} ${brl(ultimaCob(p).valor)}, ${dataCurta(ultimaCob(p).quando.slice(0,10))}</span>` : ""}
-      </div>
-      </div><div class="pacts">
-        ${c.whatsapp && cobrancaDe(p) ? `<button class="btn cob" type="button" data-pcob="${esc(p.id)}">${COB_TXT[cobrancaDe(p).tipo]}</button>` : ""}
-        ${c.whatsapp ? `<a class="btn" href="${esc(msgCliente(p))}" target="_blank" rel="noopener">Mensagem</a>` : ""}
-        <button class="btn" type="button" data-pdup="${esc(p.id)}">Repetir</button>
-        <button class="btn primary" type="button" data-ped="${esc(p.id)}">Abrir</button>
-      </div></div></article>`; }).join("")
-    : `<p class="count">${pedidos.length ? "Nenhum pedido neste filtro." : "Nenhum pedido ainda. Toque em Novo pedido para cadastrar o primeiro."}</p>`;
+  desenharCrm(lista);
 }
+/* ---------- etiqueta de envio 10 x 15 cm ---------- */
+let etqPendente = null;
+const REM_CAMPOS = [["rmNome","nome"],["rmFone","fone"],["rmCep","cep"],["rmRua","rua"],["rmNum","numero"],["rmBairro","bairro"],["rmCid","cidade"],["rmUf","uf"]];
+function abrirRemetente(id){
+  etqPendente = id; const r = custos.remetente || {};
+  REM_CAMPOS.forEach(([el, k]) => $("#" + el).value = r[k] || (k === "nome" ? "StudioPrint" : ""));
+  $("#rmErr").textContent = ""; $("#rmSalvar").textContent = id ? "Salvar e imprimir" : "Salvar";
+  $("#dRem").showModal(); setTimeout(() => $(r.rua ? "#rmNome" : "#rmCep").focus(), 30);
+}
+$("#fRem").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = {}; REM_CAMPOS.forEach(([el, k]) => r[k] = $("#" + el).value.trim());
+  r.uf = r.uf.toUpperCase(); r.cep = r.cep.replace(/\D/g, "");
+  if(!r.nome || !r.rua || !r.cidade || r.cep.length !== 8){ $("#rmErr").textContent = "Preencha nome, rua, cidade e o CEP com 8 números."; return; }
+  $("#rmSalvar").disabled = true;
+  const ok = await gravarCustos({...custos, remetente: r});
+  $("#rmSalvar").disabled = false;
+  if(!ok) return;
+  $("#dRem").close(); aviso("Remetente salvo.");
+  if(etqPendente){ const id = etqPendente; etqPendente = null; imprimirEtiqueta(id); }
+});
+document.querySelectorAll("[data-remfechar]").forEach(b => b.addEventListener("click", () => { etqPendente = null; $("#dRem").close(); }));
+function imprimirEtiqueta(id){
+  const p = pedidos.find(x => x.id === id); if(!p) return;
+  const r = custos.remetente;
+  if(!r || !r.rua){ abrirRemetente(id); return; }
+  const c = p.cliente || {}, e = c.end;
+  const linhasDest = e ? [[e.rua, e.numero].filter(Boolean).join(", ") + (e.complemento ? " - " + e.complemento : ""), e.bairro, [e.cidade, e.uf].filter(Boolean).join(" / ")].filter(Boolean)
+    : [c.endereco || "", c.cidade || ""].filter(Boolean);
+  const cepDest = e && e.cep ? fmtCep(e.cep) : ((c.endereco || "").match(/\d{5}-?\d{3}/) || [""])[0];
+  const pecas = (p.itens || []).reduce((s, i) => s + (Number(i.qtd) || 0), 0);
+  const tipo = (p.entrega || {}).tipo === "correios" ? "Correios" : "Entrega própria";
+  const H = t => esc(String(t || ""));
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Etiqueta ${H(p.id)}</title><style>
+    @page{size:100mm 150mm;margin:0}
+    *{box-sizing:border-box}html,body{margin:0;padding:0}
+    body{font-family:Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .et{width:100mm;height:150mm;padding:6mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden}
+    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:.6mm solid #000;padding-bottom:2.5mm}
+    .top b{font-size:13pt;letter-spacing:.02em}.top span{font-size:9pt;text-align:right}
+    .rot{font-size:8.5pt;font-weight:700;letter-spacing:.06em;margin:0 0 1.2mm}
+    .dest{border:.6mm solid #000;border-radius:2mm;padding:4mm;flex:1;display:flex;flex-direction:column;gap:1.4mm}
+    .dest .nm{font-size:16pt;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+    .dest p{margin:0;font-size:12pt;line-height:1.3;overflow-wrap:anywhere}
+    .cep{margin-top:auto;font-size:22pt;font-weight:700;letter-spacing:.04em}
+    .tel{font-size:11pt}
+    .rem{border-top:.4mm dashed #000;padding-top:3mm;font-size:9.5pt;line-height:1.35}
+    .rem p{margin:0}
+    .pe{display:flex;justify-content:space-between;font-size:9pt;border-top:.4mm solid #000;padding-top:2mm}
+  </style></head><body><div class="et">
+    <div class="top"><b>${H(tipo.toUpperCase())}</b><span>Pedido ${H(p.id)}${p.codigo ? "<br>" + H(p.codigo) : ""}</span></div>
+    <div class="dest"><p class="rot">DESTINATÁRIO</p><div class="nm">${H(c.nome)}</div>${linhasDest.map(l => `<p>${H(l)}</p>`).join("")}${c.whatsapp ? `<p class="tel">Tel.: ${H(fmtFone(c.whatsapp))}</p>` : ""}${cepDest ? `<div class="cep">CEP ${H(cepDest)}</div>` : ""}</div>
+    <div class="rem"><p class="rot">REMETENTE</p><p><b>${H(r.nome)}</b>${r.fone ? " · " + H(r.fone) : ""}</p><p>${H(r.rua)}, ${H(r.numero)} · ${H(r.bairro)}</p><p>${H(r.cidade)} / ${H(r.uf)} · CEP ${H(fmtCep(r.cep))}</p></div>
+    <div class="pe"><span>${pecas} ${pecas === 1 ? "peça" : "peças"}</span><span>Frágil: impressão 3D</span></div>
+  </div></body></html>`;
+  const fr = document.createElement("iframe");
+  fr.setAttribute("aria-hidden", "true"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(fr);
+  const d = fr.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(() => { try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(err){ aviso("Não consegui abrir a impressão. Tente de novo.", true); } setTimeout(() => fr.remove(), 60000); }, 250);
+}
+/* ---------- lista estilo CRM ---------- */
+let crmSel = null, crmAberto = false;
+const ETAPAS = ST_PED.filter(([k]) => k !== "cancelado");
+const ETAPA_CURTA = {novo:"Sinal", fila:"Fila", imprimindo:"Produção", pronto:"Pronto", enviado:"Enviado", entregue:"Entregue"};
+const iniciais = n => { const p = String(n || "?").trim().split(/\s+/).filter(Boolean); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+function corDe(t){ let h = 0; for(const ch of String(t || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 45% 38%)`; }
+const avatar = (n, g) => `<span class="av${g ? " g" : ""}" style="background:${corDe(String(n || "").toLowerCase())}" aria-hidden="true">${esc(iniciais(n))}</span>`;
+const pill = st => `<span class="pill ${esc(st)}">${esc(ST_LABEL[st] || st)}</span>`;
+function mesmoCliente(a, b){
+  const fa = String(a.whatsapp || "").replace(/\D/g, "").slice(-8), fb = String(b.whatsapp || "").replace(/\D/g, "").slice(-8);
+  if(fa && fb) return fa === fb;
+  return !!a.nome && String(a.nome).trim().toLowerCase() === String(b.nome || "").trim().toLowerCase();
+}
+function historicoCliente(p){
+  const c = p.cliente || {}, todos = pedidos.filter(x => x.status !== "cancelado" && mesmoCliente(x.cliente || {}, c));
+  const desde = todos.map(x => x.criado).filter(Boolean).sort()[0];
+  return {n: todos.length, total: todos.reduce((s, x) => s + totais(x).total, 0), desde, outros: todos.filter(x => x.id !== p.id).sort((a,b) => (b.criado||"").localeCompare(a.criado||"")).slice(0, 4)};
+}
+function desenharCrm(lista){
+  const box = $("#pedLista");
+  if(!lista.length){ box.innerHTML = `<p class="count">${pedidos.length ? "Nenhum pedido neste filtro." : "Nenhum pedido ainda. Toque em Novo pedido para cadastrar o primeiro."}</p>`; return; }
+  if(!lista.some(p => p.id === crmSel)){ crmSel = lista[0].id; crmAberto = false; }
+  const linhas = lista.map(p => {
+    const t = totais(p), late = atrasado(p), c = p.cliente || {}, fechado = FECHADOS.includes(p.status);
+    const quando = fechado ? dataCurta(p.criado) : p.prazo ? (late ? `atrasado ${dataCurta(p.prazo)}` : `até ${dataCurta(p.prazo)}`) : "sem prazo";
+    return `<button type="button" class="crm-row${fechado ? " fechado" : ""}" data-sel="${esc(p.id)}" aria-current="${p.id === crmSel}">
+      ${avatar(c.nome)}<span class="nm">${esc(c.nome || "Sem nome")}</span>
+      <span class="sub">${esc(p.id)}${p.codigo ? " · site" : ""} · ${esc(resumoItens(p) || "sem itens")}</span>
+      <span class="dir">${pill(p.status)}<span class="${late ? "late" : ""}">${esc(quando)}</span><span>${brl(t.total)}</span></span></button>`;
+  }).join("");
+  const sel = pedidos.find(p => p.id === crmSel);
+  box.innerHTML = `<div class="crm${crmAberto ? " det-aberto" : ""}"><div class="crm-lista" role="list" aria-label="Pedidos">${linhas}</div><section class="crm-det" aria-live="polite">${sel ? detalheCrm(sel) : `<p class="crm-vazio">Escolha um pedido na lista.</p>`}</section></div>`;
+}
+function detalheCrm(p){
+  const t = totais(p), c = p.cliente || {}, late = atrasado(p), h = historicoCliente(p), e = p.entrega || {};
+  const idx = ETAPAS.findIndex(([k]) => k === p.status), cancel = p.status === "cancelado";
+  const etapas = ETAPAS.map(([k, l], i) => `<button type="button" class="${!cancel && i < idx ? "feita" : !cancel && i === idx ? "atual" : ""}" data-pstep="${esc(p.id)}" data-st="${k}" ${!cancel && i === idx ? 'aria-current="step"' : ""} aria-label="Mudar para ${esc(l)}"><span class="pt"></span><span class="lg">${esc(l)}</span><span class="sm" aria-hidden="true">${esc(ETAPA_CURTA[k] || l)}</span></button>`).join("");
+  const ent = e.tipo === "retirada" ? "Retirada em São Caetano do Sul" : e.tipo === "abc" ? `Entrega própria${e.local ? " em " + e.local : ""}` : e.tipo === "correios" ? "Correios" : ENTREGA[e.tipo] || "A combinar";
+  const end = c.endereco || (c.end ? textoEndereco(c.end) : "");
+  const hist = [...(p.historico || [])].reverse().slice(0, 6);
+  const cob = c.whatsapp && cobrancaDe(p), ult = ultimaCob(p);
+  return `<button class="btn crm-voltar" type="button" data-crmvoltar>← Voltar para a lista</button>
+    <div class="det-top">${avatar(c.nome, true)}<h3>${esc(c.nome || "Sem nome")}</h3>
+      <div class="meta">${c.whatsapp ? `<span>${esc(fmtFone(c.whatsapp))}</span>` : ""}${c.cidade ? `<span>${esc(c.cidade)}</span>` : ""}<span>Pedido ${esc(p.id)} de ${dataBR(p.criado)}</span>${p.codigo ? `<span class="pill site">Site ${esc(p.codigo)}</span>` : ""}</div>
+      <div class="acts">${c.whatsapp ? `<a class="btn" href="${esc(msgCliente(p))}" target="_blank" rel="noopener">Mensagem</a>` : ""}<button class="btn" type="button" data-pdup="${esc(p.id)}">Repetir</button><button class="btn primary" type="button" data-ped="${esc(p.id)}">Editar</button></div>
+    </div>
+    <div class="det-cli">${h.n > 1 ? `<span>Cliente desde ${h.desde ? dataBR(h.desde).slice(3) : "-"}</span><span><b>${h.n}</b> pedidos</span><span><b>${brl(h.total)}</b> no total</span>` : `<span>Primeiro pedido deste cliente</span>`}${p.responsavel ? `<span>Atende: <b>${esc(p.responsavel)}</b></span>` : ""}</div>
+    ${cancel ? `<p class="det-cancel">Pedido cancelado. Toque numa etapa para reabrir.</p>` : ""}
+    <nav class="etapas" aria-label="Etapas do pedido">${etapas}</nav>
+    <div class="det-g">
+      <div class="box"><h4>Itens</h4><ul class="d-itens">${(p.itens || []).map(i => `<li>${esc(i.qtd + "x " + i.nome)}<span>${brl((Number(i.qtd)||0) * (Number(i.preco)||0))}</span>${[i.cor, i.nome_gravado ? `nome "${i.nome_gravado}"` : "", i.montado === true ? "montado" : i.montado === false ? "para montar" : ""].filter(Boolean).length ? `<small>${esc([i.cor, i.nome_gravado ? `nome "${i.nome_gravado}"` : "", i.montado === true ? "montado" : i.montado === false ? "para montar" : ""].filter(Boolean).join(" · "))}</small>` : ""}</li>`).join("") || "<li>Sem itens</li>"}</ul>
+        <div class="d-tot"><span>Produtos</span><span>${brl(t.itens)}</span>${t.frete ? `<span>Entrega</span><span>${brl(t.frete)}</span>` : ""}<span class="forte">Total</span><span class="forte">${brl(t.total)}</span></div></div>
+      <div class="box"><h4>Pagamento</h4>
+        <div class="d-tot" style="border:0;padding:0;margin:0"><span>Forma</span><span>${esc((p.pagamento && p.pagamento.forma) || "-")}</span><span>Pago</span><span>${brl(t.pago)}</span><span class="${t.saldo > 0 ? "falta" : ""}">${t.saldo > 0 ? "Falta" : "Situação"}</span><span class="${t.saldo > 0 ? "falta" : ""}">${t.saldo > 0 ? brl(t.saldo) : t.total > 0 ? "quitado" : "-"}</span></div>
+        ${ult ? `<p style="color:var(--muted);font-size:13px">Link enviado: ${esc(COB_NOME[ult.tipo])} ${brl(ult.valor)} em ${dataCurta(ult.quando.slice(0,10))}</p>` : ""}
+        ${cob ? `<div class="acts"><button class="btn" type="button" data-pcob="${esc(p.id)}">${esc(COB_TXT[cob.tipo])}</button></div>` : ""}</div>
+      <div class="box"><h4>Entrega</h4><p><b>${esc(ent)}</b>${t.frete ? " · " + brl(t.frete) : ""}</p>${end ? `<p>${esc(end)}</p>` : ""}
+        <p class="${late ? "falta" : ""}" style="${late ? "color:var(--danger);font-weight:700" : ""}">Pronto até ${p.prazo ? dataBR(p.prazo) : "sem prazo"}${late ? " (atrasado)" : ""}</p>
+        ${e.rastreio ? `<p>Rastreio: <b>${esc(e.rastreio)}</b></p>` : ""}
+        ${e.tipo && e.tipo !== "retirada" ? `<div class="acts"><button class="btn" type="button" data-etq="${esc(p.id)}">Imprimir etiqueta</button></div>` : ""}</div>
+      <div class="box"><h4>Histórico</h4>${hist.length ? `<ul class="d-hist">${hist.map(x => `<li><time>${esc(new Date(x.quando).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}))}</time>${esc(ST_LABEL[x.status] || x.status)}</li>`).join("")}</ul>` : `<p style="color:var(--muted)">Sem mudanças registradas.</p>`}
+        ${h.outros.length ? `<h4 style="margin-top:8px">Outros pedidos do cliente</h4><ul class="d-hist">${h.outros.map(x => `<li><time>${dataBR(x.criado)}</time><button class="btn" type="button" data-sel="${esc(x.id)}">${esc(x.id)} · ${brl(totais(x).total)}</button></li>`).join("")}</ul>` : ""}</div>
+      ${p.obs ? `<div class="box full"><h4>Observações</h4><p class="d-obs">${esc(p.obs)}</p></div>` : ""}
+    </div>`;
+}
+
 
 
 /* custo de um item do pedido, somando a montagem quando vai montado */
@@ -2230,7 +2599,27 @@ $("#pedLista").addEventListener("change", async e => {
   mudarStatus(p, s.value);
   if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
 });
-$("#pedLista").addEventListener("click", e => {
+$("#pedLista").addEventListener("click", async e => {
+  const sl = e.target.closest("[data-sel]");
+  if(sl){
+    const id = sl.dataset.sel;
+    if(!pedidos.find(p => p.id === id)) return;
+    if(!$("#pedLista .crm-row[data-sel=\"" + id + "\"]")){ pedFiltro = "todos"; $("#pedBusca").value = ""; }
+    crmSel = id; crmAberto = true; renderPedidos();
+    const det = $("#pedLista .crm-det"); if(det && matchMedia("(max-width:900px)").matches) det.scrollIntoView({block:"start"});
+    return;
+  }
+  if(e.target.closest("[data-crmvoltar]")){ crmAberto = false; renderPedidos(); const r = $(`#pedLista .crm-row[data-sel="${crmSel}"]`); if(r){ r.scrollIntoView({block:"center"}); r.focus(); } return; }
+  const pe = e.target.closest("[data-pstep]");
+  if(pe){
+    const p = JSON.parse(JSON.stringify(pedidos.find(x => x.id === pe.dataset.pstep))), st = pe.dataset.st;
+    if(!p || st === p.status) return;
+    if(!(await confirmar(`Mudar o pedido ${p.id}?`, `${(p.cliente && p.cliente.nome) || "Sem nome"}: ${ST_LABEL[p.status]} → ${ST_LABEL[st]}`, "Mudar situação"))) return;
+    mudarStatus(p, st);
+    if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) aviso(`Pedido ${p.id}: ${ST_LABEL[p.status]}.`);
+    return;
+  }
+  const et = e.target.closest("[data-etq]"); if(et) return imprimirEtiqueta(et.dataset.etq);
   const b = e.target.closest("[data-ped]"); if(b) return abrirPedido(b.dataset.ped);
   const d = e.target.closest("[data-pdup]"); if(d) return abrirPedido(null, d.dataset.pdup);
   const cb = e.target.closest("[data-pcob]"); if(cb) cobrar(cb.dataset.pcob);
@@ -2918,6 +3307,9 @@ function lerMensagem(txt){
     if((m = l.match(/^Total dos produtos:\s*R\$\s*([\d.]+(?:,\d{1,2})?)/i))){ r.totalMsg = val(m[1]); continue; }
     if((m = l.match(/^Como quero receber:\s*(.+)$/i))){ r.receber = m[1].trim(); continue; }
     if((m = l.match(/^(?:CEP ou bairro|Bairro ou CEP|CEP):\s*(.+)$/i))){ r.cep = m[1].trim(); continue; }
+    if((m = l.match(/^Meu WhatsApp:\s*(.+)$/i))){ r.fone = m[1].replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,""); continue; }
+    if((m = l.match(/^Endereço:\s*(.+)$/i))){ r.endereco = m[1].trim(); continue; }
+    if((m = l.match(/^Código do pedido:\s*(SP-[A-Z0-9]{4,8})/i))){ r.codigo = m[1].toUpperCase(); continue; }
     if((m = l.match(/^Como quero pagar:\s*(.+)$/i))){ r.forma = m[1].trim(); continue; }
     if((m = l.match(/^Entrega:\s*R\$\s*([\d.]+(?:,\d{1,2})?)/i))){ r.frete = val(m[1]); continue; }
     if(/^Total( com a entrega)?:/i.test(l)) continue;
@@ -2958,7 +3350,7 @@ $("#colCriar").addEventListener("click", () => {
   colado.foneDigitado = $("#colFone").value.replace(/\D/g,"");
   $("#dColar").close(); abrirPedido(null, null, colado); colado = null;
 });
-function abrirPedido(id, repetirDe, deMensagem){
+function abrirPedido(id, repetirDe, deMensagem, deEntrada){
   const base = id ? pedidos.find(p => p.id === id) : null;
   if(base) edPed = JSON.parse(JSON.stringify(base));
   else{
@@ -2980,7 +3372,8 @@ function abrirPedido(id, repetirDe, deMensagem){
   if(deMensagem){
     const m = deMensagem, telefone = m.foneDigitado || m.fone || "";
     const ant = [...clientesAnteriores().values()].find(c => (telefone && String(c.whatsapp||"").replace(/\D/g,"").endsWith(telefone.slice(-8))) || (m.nome && (c.nome||"").toLowerCase() === m.nome.toLowerCase()));
-    edPed.cliente = {nome: m.nome || (ant && ant.nome) || "", whatsapp: telefone || (ant && ant.whatsapp) || "", cidade: m.cep || (ant && ant.cidade) || "", endereco: (ant && ant.endereco) || ""};
+    edPed.cliente = {nome: m.nome || (ant && ant.nome) || "", whatsapp: telefone || (ant && ant.whatsapp) || "", cidade: (m.endereco ? "" : m.cep) || (ant && ant.cidade) || "", endereco: m.endereco ? m.endereco + (m.cep && /\d{5}-?\d{3}/.test(m.cep) ? ", CEP " + m.cep : "") : (ant && ant.endereco) || ""};
+    if(m.codigo) edPed.codigo = m.codigo;
     edPed.itens = m.itens.map(({achado, ...i}) => i);
     const rec = (m.receber||"").toLowerCase();
     if(rec.includes("correio")) edPed.entrega.tipo = "correios";
@@ -2994,10 +3387,16 @@ function abrirPedido(id, repetirDe, deMensagem){
     edPed.obs = ["Pedido colado do WhatsApp.", ...m.sobras].join("\n");
     if(m.forma){ const f = FORMAS_PG.find(x => x.toLowerCase() === m.forma.toLowerCase()); if(f) edPed.pagamento.forma = f; }
   }
+  entradaAberta = null;
+  if(deEntrada){
+    const {ped} = pedidoDeEntrada(deEntrada.dado);
+    Object.assign(edPed, ped, {responsavel: ped.responsavel || edPed.responsavel});
+    entradaAberta = deEntrada; deMensagem = deMensagem || {};
+  }
   edPed.cliente = Object.assign({nome:"", whatsapp:"", cidade:"", endereco:""}, edPed.cliente);
   edPed.entrega = Object.assign({tipo:"retirada", valor:0, rastreio:""}, edPed.entrega);
   edPed.pagamento = Object.assign({forma:"Pix", pago:0}, edPed.pagamento);
-  $("#pdTit").textContent = base ? `Pedido ${edPed.id}` : deMensagem ? `Novo pedido ${edPed.id} (do WhatsApp)` : (repetirDe ? `Novo pedido ${edPed.id} (cópia do ${repetirDe})` : `Novo pedido ${edPed.id}`);
+  $("#pdTit").textContent = base ? `Pedido ${edPed.id}` : entradaAberta ? `Confirmar pedido do site ${entradaAberta.dado.codigo}` : deMensagem ? `Novo pedido ${edPed.id} (do WhatsApp)` : (repetirDe ? `Novo pedido ${edPed.id} (cópia do ${repetirDe})` : `Novo pedido ${edPed.id}`);
   $("#pdExcluir").hidden = !base; $("#pdRepetir").hidden = !base;
   const equipe = [...new Set([...(site.equipe||[]), ...(site.contatos||[]).map(c => c.nome), edPed.responsavel].filter(Boolean))];
   $("#pdResp").innerHTML = `<option value="">(ninguém)</option>` + equipe.map(n => `<option ${edPed.responsavel===n?"selected":""}>${esc(n)}</option>`).join("");
@@ -3291,7 +3690,9 @@ function mudarStatus(p, st){
   p.status = st;
 }
 function lerFormPedido(){
-  edPed.cliente = {nome:$("#pdNome").value.trim(), whatsapp:$("#pdFone").value.replace(/\D/g,""), cidade:$("#pdCidade").value.trim(), endereco:$("#pdEnd").value.trim()};
+  const cAnt = edPed.cliente || {}, endTxt = $("#pdEnd").value.trim();
+  edPed.cliente = {...cAnt, nome:$("#pdNome").value.trim(), whatsapp:$("#pdFone").value.replace(/\D/g,""), cidade:$("#pdCidade").value.trim(), endereco:endTxt};
+  if(edPed.cliente.end && endTxt !== textoEndereco(edPed.cliente.end)) delete edPed.cliente.end;
   edPed.criado = $("#pdData").value || hojeISO(); edPed.prazo = $("#pdPrazo").value;
   edPed.entrega = {tipo:edPed.entrega.tipo, local:edPed.entrega.local || "", valor:num($("#pdFrete").value), rastreio:$("#pdRastreio").value.trim()};
   edPed.pagamento = {forma:$("#pdForma").value, pago:num($("#pdPago").value)};
@@ -3335,7 +3736,11 @@ async function salvarPedido(){
   const b = $("#pdSalvar"); b.disabled = true;
   const ok = await gravarPedidos(upsert(JSON.parse(JSON.stringify(edPed))), `${novo ? "Novo pedido" : "Atualiza pedido"} ${edPed.id}`);
   b.disabled = false;
-  if(ok){ $("#dPed").close(); aviso(novo ? `Pedido ${edPed.id} salvo.` : `Pedido ${edPed.id} atualizado.`); }
+  if(ok){
+    const ent = novo ? entradaAberta : null, id = edPed.id;
+    $("#dPed").close(); aviso(novo ? `Pedido ${id} salvo.` : `Pedido ${id} atualizado.`);
+    if(ent && await apagarEntrada(ent, "Confirma pedido do site")) aviso(`Pedido ${ent.dado.codigo} do site confirmado como ${id}.`);
+  }
 }
 $("#fPed").addEventListener("submit", e => { e.preventDefault(); if(ehNovo && passo < 5) irPasso(passo + 1); else salvarPedido(); });
 $("#fPed").addEventListener("keydown", e => {

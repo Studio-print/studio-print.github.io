@@ -299,6 +299,16 @@ body.tem-lista{padding-bottom:84px}
 .l-chips{display:flex;gap:8px;flex-wrap:wrap}
 .l-chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
 .l-chips button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.l-end{display:grid;gap:8px;padding-top:4px}.l-end[hidden]{display:none}
+.l-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end}.l-g2 > div{display:grid;gap:6px;min-width:0}
+.l-g2.l-cep{grid-template-columns:minmax(0,9.5em) minmax(0,1fr);align-items:center}
+.l-g2.l-cid{grid-template-columns:minmax(0,1fr) 5.5em}.l-g2[hidden]{display:none}
+.l-campos input[aria-invalid="true"],.l-campos select[aria-invalid="true"],.l-chips[aria-invalid="true"] button{border-color:#B42318}
+.l-chips[aria-invalid="true"] button{color:#8A1C12}
+.l-falta{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8A1C12;font-size:14px;line-height:1.45}.l-falta[hidden]{display:none}
+.l-ok{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok-fg);font-size:14px;line-height:1.45}.l-ok[hidden]{display:none}
+.l-campos .l-hp{position:absolute;left:-9999px;width:1px;height:1px;padding:0;border:0;opacity:0}
+.l-cod{font-size:13px;color:var(--muted);margin:0}
 .lista footer{padding:14px 20px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
 .l-limpar{font:inherit;font-size:14px;background:none;border:0;padding:10px 12px;margin:-6px 0;color:var(--muted);text-decoration:underline;cursor:pointer;justify-self:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -418,17 +428,28 @@ body.tem-lista{padding-bottom:84px}
       <div class="l-kit" id="lKit" role="status" hidden></div>
       <div class="l-total" id="lTotal"></div>
       <fieldset class="l-campos">
-        <legend>Para agilizar (opcional)</legend>
-        <label for="lNome">Seu nome</label><input id="lNome" autocomplete="name" placeholder="Como podemos te chamar">
+        <legend>Seus dados para o pedido</legend>
+        <label for="lNome">Seu nome</label><input id="lNome" autocomplete="name" placeholder="Nome e sobrenome">
+        <label for="lFone">Seu WhatsApp</label><input id="lFone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 98765-4321">
         <span class="l-rot">Como quer receber?</span>
         <div class="l-chips" id="lReceber"><button type="button" data-rec="retirada">Retirar</button><button type="button" data-rec="abc">Entrega no ABC</button><button type="button" data-rec="correios">Correios</button></div>
         <div id="lPagarBox" hidden><span class="l-rot">Como quer pagar?</span><div class="l-chips" id="lPagar"></div><p class="l-dica" id="lPagObs" hidden></p></div>
         <div id="lCidadeBox" hidden><label for="lCidade">Cidade ou região da entrega</label><select id="lCidade"></select></div>
         <p class="l-info" id="lInfoEntrega" hidden></p>
-        <label for="lCep" id="lCepRot">Bairro ou CEP</label><input id="lCep" inputmode="text" placeholder="Ex.: Vila Assunção ou 09580-560">
+        <div class="l-end" id="lEndBox" hidden>
+          <span class="l-rot">Endereço de entrega</span>
+          <div class="l-g2 l-cep"><div><label for="lCep">CEP</label><input id="lCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div><p class="l-dica" id="lCepMsg" aria-live="polite"></p></div>
+          <label for="lRua">Rua ou avenida</label><input id="lRua" autocomplete="address-line1">
+          <div class="l-g2"><div><label for="lNum">Número</label><input id="lNum" autocomplete="off"></div><div><label for="lComp">Complemento</label><input id="lComp" autocomplete="address-line2" placeholder="Opcional"></div></div>
+          <label for="lBairro">Bairro</label><input id="lBairro" autocomplete="off">
+          <div class="l-g2 l-cid" id="lCidUf"><div><label for="lCid">Cidade</label><input id="lCid" autocomplete="address-level2"></div><div><label for="lUf">Estado</label><input id="lUf" autocomplete="address-level1" maxlength="2" placeholder="SP"></div></div>
+        </div>
+        <input class="l-hp" id="lHp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Não preencha">
       </fieldset>
     </div>
     <footer>
+      <p class="l-falta" id="lFalta" role="alert" hidden></p>
+      <p class="l-ok" id="lOk" role="status" hidden></p>
       <div class="two" id="lEnviar"></div>
       <button class="btn ghost" type="button" id="lMais">Continuar escolhendo</button>
       <button class="l-limpar" type="button" id="lLimpar">Esvaziar pedido</button>
@@ -619,7 +640,7 @@ function waLink(c, p){
           (p.custom && nomesAgrupados().some(([n]) => !n) ? `\nNome para personalizar: ` : "") + (coresDisponiveis(p).length && pecasAgrupadas(p).some(g => !g[1]) ? `\nCor: ` : "");
   }
   if(p === "lista"){
-    const nome = $("#lNome").value.trim(), cep = $("#lCep").value.trim(), fr = freteLista();
+    const nome = $("#lNome").value.trim(), dc = dadosCliente(), fr = freteLista();
     const tipo = entregaSel && entregaSel.tipo;
     const receber = tipo === "retirada" ? "Retirar em São Caetano do Sul" : tipo === "abc" ? (entregaSel.cidade ? `Entrega no ABC, ${entregaSel.cidade}` : "Entrega no ABC") : tipo === "correios" ? "Envio pelos Correios" : "";
     msg = `${oi}${nome ? ` Sou ${nome}.` : ""} Vi o catálogo da StudioPrint e quero fazer este pedido:\n` +
@@ -627,7 +648,9 @@ function waLink(c, p){
       (economiaLista() > 0 ? `\nEconomia do kit: ${brl(economiaLista())}` : "") +
       `\nTotal dos produtos: ${brl(totalLista())}` +
       (tipo === "abc" && entregaSel.cidade && entregaSel.valor >= 0 ? `\nEntrega: ${brl(fr)}\nTotal com a entrega: ${brl(totalLista() + fr)}` : tipo === "abc" && entregaSel.valor < 0 ? " (entrega a combinar)" : tipo === "retirada" ? " (retirada, sem custo de entrega)" : " (sem a entrega)") +
-      (receber ? `\nComo quero receber: ${receber}` : "") + (pagSel ? `\nComo quero pagar: ${pagSel}` : "") + (cep ? `\n${tipo === "correios" ? "CEP" : "Bairro ou CEP"}: ${cep}` : "") +
+      (receber ? `\nComo quero receber: ${receber}` : "") + (pagSel ? `\nComo quero pagar: ${pagSel}` : "") +
+      (dc.fone ? `\nMeu WhatsApp: ${fmtFone(dc.fone)}` : "") + (tipo === "abc" || tipo === "correios" ? linhasEndereco(dc, tipo) : "") +
+      `\nCódigo do pedido: ${codigoPedido()}` +
       (LISTA.some(i => i.custom && !i.gravar) ? `\nNome para personalizar: ` : "") + (LISTA.some(i => !i.cor && i.temCores) ? `\nCores: ` : "");
   }
   return `https://wa.me/${c.phone}?text=${encodeURIComponent(msg)}`;
@@ -882,10 +905,123 @@ function desenharLista(){
     : tipo === "correios" ? "O frete dos Correios é calculado pelo seu CEP e passado no WhatsApp."
     : tipo === "abc" && !entregaSel.cidade ? "Escolha a cidade para ver o valor da entrega." : "";
   if(tipo === "abc" && entregaSel.cidade) info.hidden = true;
-  $("#lCepRot").textContent = tipo === "correios" ? "CEP" : "Bairro ou CEP";
-  $("#lTotal").insertAdjacentHTML("afterend", "");
-  $("#lEnviar").innerHTML = CONTACTS.map(c => `<a class="btn wa" href="${waLink(c, "lista")}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>${UNICO() ? "Enviar pedido pelo WhatsApp" : `Enviar para ${c.artigo ? c.artigo+" " : ""}${esc(c.name)}`}</a>`).join("");
+  $("#lEndBox").hidden = tipo !== "abc" && tipo !== "correios";
+  $("#lCidUf").hidden = tipo === "abc";
+  atualizarEnvio(); revisarFalta();
+}
+function atualizarEnvio(){
+  if(!LISTA.length){ $("#lEnviar").innerHTML = ""; return; }
+  $("#lEnviar").innerHTML = CONTACTS.map((c, k) => `<a class="btn wa" href="${waLink(c, "lista")}" target="_blank" rel="noopener" data-envia="${k}"><svg><use href="#i-wa"/></svg>${UNICO() ? "Enviar pedido pelo WhatsApp" : `Enviar para ${c.artigo ? c.artigo+" " : ""}${esc(c.name)}`}</a>`).join("");
   $("#lEnviar").classList.toggle("one", UNICO());
+}
+/* ---------- dados do cliente, código do pedido e envio ao painel ---------- */
+const CAMPOS_CLI = {nome:"#lNome", fone:"#lFone", cep:"#lCep", rua:"#lRua", num:"#lNum", comp:"#lComp", bairro:"#lBairro", cid:"#lCid", uf:"#lUf"};
+const soDig = v => String(v || "").replace(/\D/g, "");
+function fmtFone(d){ d = soDig(d).replace(/^55(?=\d{10,11}$)/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d; }
+const fmtCep = d => { d = soDig(d).slice(0, 8); return d.length > 5 ? d.slice(0,5) + "-" + d.slice(5) : d; };
+function dadosCliente(){ const o = {}; for(const [k, sel] of Object.entries(CAMPOS_CLI)) o[k] = $(sel).value.trim(); o.fone = soDig(o.fone); o.uf = o.uf.toUpperCase(); return o; }
+function linhasEndereco(d, tipo){
+  const cidade = tipo === "abc" ? (entregaSel && entregaSel.cidade && entregaSel.valor >= 0 ? entregaSel.cidade : d.cid) : [d.cid, d.uf].filter(Boolean).join("/");
+  const end = [[d.rua, d.num].filter(Boolean).join(", "), d.comp, d.bairro, cidade].filter(Boolean).join(", ");
+  return (end ? `\nEndereço: ${end}` : "") + (soDig(d.cep).length === 8 ? `\nCEP: ${fmtCep(d.cep)}` : "");
+}
+function guardarCliente(){ try{ localStorage.setItem("sp_cliente", JSON.stringify(dadosCliente())); }catch(_){} }
+function restaurarCliente(){
+  let d = null; try{ d = JSON.parse(localStorage.getItem("sp_cliente") || "null"); }catch(_){}
+  if(!d) return;
+  for(const [k, sel] of Object.entries(CAMPOS_CLI)) if(d[k] && !$(sel).value) $(sel).value = k === "fone" ? fmtFone(d[k]) : k === "cep" ? fmtCep(d[k]) : d[k];
+}
+function codigoPedido(){
+  let c = null; try{ c = JSON.parse(localStorage.getItem("sp_codigo") || "null"); }catch(_){}
+  const velho = c && c.enviado && Date.now() - c.enviado > 12 * 3600e3;
+  if(!c || !/^SP-[A-Z0-9]{5}$/.test(c.codigo) || velho){
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = new Uint8Array(5);
+    (window.crypto || window.msCrypto).getRandomValues(r);
+    c = {codigo: "SP-" + [...r].map(x => abc[x % abc.length]).join("")};
+    try{ localStorage.setItem("sp_codigo", JSON.stringify(c)); }catch(_){}
+  }
+  return c.codigo;
+}
+function esquecerCodigo(){ try{ localStorage.removeItem("sp_codigo"); }catch(_){} }
+function marcarEnviado(){ try{ const c = JSON.parse(localStorage.getItem("sp_codigo") || "null"); if(c){ c.enviado = Date.now(); localStorage.setItem("sp_codigo", JSON.stringify(c)); } }catch(_){} }
+function faltando(){
+  const d = dadosCliente(), tipo = entregaSel && entregaSel.tipo, f = [];
+  if(d.nome.length < 2) f.push(["#lNome", "seu nome"]);
+  if(d.fone.length < 10 || d.fone.length > 13) f.push(["#lFone", "seu WhatsApp com DDD"]);
+  if(!tipo) f.push(["#lReceber", "como quer receber"]);
+  if(tipo === "abc" && !(entregaSel.cidade)) f.push(["#lCidade", "a cidade da entrega"]);
+  if(tipo === "abc" || tipo === "correios"){
+    if(tipo === "correios" && soDig(d.cep).length !== 8) f.push(["#lCep", "o CEP"]);
+    if(!d.rua) f.push(["#lRua", "a rua"]);
+    if(!d.num) f.push(["#lNum", "o número"]);
+    if(!d.bairro) f.push(["#lBairro", "o bairro"]);
+    if(tipo === "correios" && !d.cid) f.push(["#lCid", "a cidade"]);
+    if(tipo === "correios" && d.uf.length !== 2) f.push(["#lUf", "o estado (UF)"]);
+  }
+  return f;
+}
+function revisarFalta(){
+  if($("#lFalta").hidden) return;
+  const f = faltando(); marcarInvalidos(f);
+  if(!f.length){ $("#lFalta").hidden = true; return; }
+  $("#lFalta").textContent = "Para enviar, falta preencher: " + f.map(x => x[1]).join(", ") + ".";
+}
+function marcarInvalidos(f){
+  document.querySelectorAll('#dLista [aria-invalid="true"]').forEach(x => x.removeAttribute("aria-invalid"));
+  f.forEach(([sel]) => $(sel).setAttribute("aria-invalid", "true"));
+}
+function enviarAoPainel(contato){
+  const url = String(SITE.pedidosApi || "").trim().replace(/\/+$/, "");
+  if(!/^https:\/\/[^\s]+$/.test(url)) return;
+  const d = dadosCliente(), tipo = entregaSel && entregaSel.tipo;
+  const corpo = JSON.stringify({
+    codigo: codigoPedido(), hp: $("#lHp").value,
+    cliente: {nome: d.nome, whatsapp: d.fone},
+    entrega: {tipo, cidade: tipo === "abc" ? entregaSel.cidade : "", valor: tipo === "abc" ? freteLista() || (entregaSel.valor < 0 ? -1 : 0) : 0},
+    endereco: tipo === "retirada" ? {} : {cep: d.cep, rua: d.rua, numero: d.num, complemento: d.comp, bairro: d.bairro,
+      cidade: tipo === "abc" && entregaSel.valor >= 0 ? entregaSel.cidade : d.cid, uf: tipo === "abc" ? (d.uf || "SP") : d.uf},
+    pagamento: pagSel, atendente: contato && !UNICO() ? contato.name : "",
+    itens: LISTA.map(i => ({id: i.id, nome: i.nome, cor: i.cor || "", gravar: i.gravar || "", qtd: i.qtd, preco: precoEf(i), ...(typeof i.montado === "boolean" ? {montado: i.montado} : {})})),
+    totalProdutos: totalLista(),
+  });
+  let foi = false;
+  try{ foi = navigator.sendBeacon && navigator.sendBeacon(url + "/pedido", new Blob([corpo], {type: "text/plain;charset=UTF-8"})); }catch(_){}
+  if(!foi){ try{ fetch(url + "/pedido", {method: "POST", body: corpo, keepalive: true, mode: "cors", headers: {"Content-Type": "text/plain;charset=UTF-8"}}).catch(() => {}); }catch(_){} }
+}
+$("#lEnviar").addEventListener("click", e => {
+  const a = e.target.closest("[data-envia]"); if(!a) return;
+  const f = faltando(); marcarInvalidos(f);
+  if(f.length){
+    e.preventDefault();
+    $("#lOk").hidden = true;
+    $("#lFalta").textContent = "Para enviar, falta preencher: " + f.map(x => x[1]).join(", ") + ".";
+    $("#lFalta").hidden = false;
+    const el = $(f[0][0]); el.scrollIntoView({block: "center", behavior: "smooth"}); setTimeout(() => (el.matches("input,select") ? el : el.querySelector("button")).focus({preventScroll: true}), 250);
+    return;
+  }
+  guardarCliente();
+  a.href = waLink(CONTACTS[+a.dataset.envia], "lista");
+  enviarAoPainel(CONTACTS[+a.dataset.envia]);
+  marcarEnviado();
+  $("#lFalta").hidden = true;
+  $("#lOk").textContent = `Pedido ${codigoPedido()} encaminhado. No WhatsApp, é só tocar em Enviar para confirmar com a gente.`;
+  $("#lOk").hidden = false;
+});
+let cepBuscado = "";
+async function buscarCep(){
+  const cep = soDig($("#lCep").value);
+  if(cep.length !== 8 || cep === cepBuscado) return;
+  cepBuscado = cep; $("#lCepMsg").textContent = "Buscando o endereço…";
+  try{
+    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const j = await r.json();
+    if(soDig($("#lCep").value) !== cep) return;
+    if(j.erro){ $("#lCepMsg").textContent = "CEP não encontrado. Confira ou preencha o endereço."; return; }
+    [["#lRua", j.logradouro], ["#lBairro", j.bairro], ["#lCid", j.localidade], ["#lUf", j.uf]].forEach(([sel, v]) => { if(v && !$(sel).value.trim()){ $(sel).value = v; $(sel).removeAttribute("aria-invalid"); } });
+    $("#lCepMsg").textContent = j.logradouro ? "Endereço encontrado. Confira e complete o número." : "Cidade encontrada. Preencha a rua e o número.";
+    guardarCliente(); atualizarEnvio();
+    if(j.logradouro && !$("#lNum").value.trim()) $("#lNum").focus();
+  }catch(_){ $("#lCepMsg").textContent = ""; cepBuscado = ""; }
 }
 function abrirLista(){
   desenharLista();
@@ -910,6 +1046,7 @@ $("#lReceber").addEventListener("click", e => {
   const on = b.getAttribute("aria-pressed") !== "true";
   $("#lReceber").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", on);
   entregaSel = on ? {tipo:b.dataset.rec, cidade:"", valor:0} : null;
+  if(on) $("#lReceber").removeAttribute("aria-invalid");
   if(on && b.dataset.rec === "abc"){
     const fs = (SITE.fretes||[]).filter(f => f.nome);
     $("#lCidade").innerHTML = `<option value="">Escolha a cidade</option>` + fs.map((f,k) => `<option value="${k}">${esc(f.nome)}: ${brl(Number(f.valor)||0)}</option>`).join("") + `<option value="outra">Outra cidade (consultar)</option>`;
@@ -927,10 +1064,19 @@ $("#lCidade").addEventListener("change", e => {
   if(v === "" ){ entregaSel = {tipo:"abc", cidade:"", valor:0}; }
   else if(v === "outra"){ entregaSel = {tipo:"abc", cidade:"outra cidade", valor:-1}; }
   else entregaSel = {tipo:"abc", cidade:fs[+v].nome, valor:Number(fs[+v].valor)||0};
+  if(v !== "") $("#lCidade").removeAttribute("aria-invalid");
   desenharLista();
 });
-["#lNome","#lCep"].forEach(s => $(s).addEventListener("input", () => { desenharLista(); }));
-$("#lLimpar").addEventListener("click", () => { if(confirm("Esvaziar o pedido? Os produtos escolhidos saem da lista.")){ LISTA = []; guardar(); atualizarBarra(); desenharLista(); } });
+Object.values(CAMPOS_CLI).forEach(sel => $(sel).addEventListener("input", e => {
+  const t = e.target;
+  if(t.id === "lFone"){ const d = soDig(t.value); if(d.length >= 10) t.value = fmtFone(d); }
+  if(t.id === "lCep"){ t.value = fmtCep(t.value); if(soDig(t.value).length === 8) buscarCep(); else $("#lCepMsg").textContent = ""; }
+  if(t.id === "lUf") t.value = t.value.toUpperCase().replace(/[^A-Z]/g, "");
+  if(t.value.trim()) t.removeAttribute("aria-invalid");
+  guardarCliente(); atualizarEnvio(); revisarFalta();
+}));
+restaurarCliente();
+$("#lLimpar").addEventListener("click", () => { if(confirm("Esvaziar o pedido? Os produtos escolhidos saem da lista.")){ LISTA = []; guardar(); esquecerCodigo(); $("#lOk").hidden = true; atualizarBarra(); desenharLista(); } });
 function closeDlg(){
   if(!dlg.open) return;
   if(history.state && history.state.produto){ history.back(); } else dlg.close();
