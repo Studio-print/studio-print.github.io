@@ -187,5 +187,6 @@
       "nome": "São Bernardo do Campo",
       "valor": 30
     }
-  ]
+  ],
+  "pedidosApi": "https://pedidos.studioprint.workers.dev"
 }
