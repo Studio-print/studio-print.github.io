@@ -307,6 +307,7 @@ body.tem-lista{padding-bottom:84px}
 .l-chips[aria-invalid="true"] button{color:#8A1C12}
 .l-falta{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8A1C12;font-size:14px;line-height:1.45}.l-falta[hidden]{display:none}
 .l-ok{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok-fg);font-size:14px;line-height:1.45}.l-ok[hidden]{display:none}
+#lAbrirWa{margin-bottom:10px}#lAbrirWa[hidden],#lEnviar[hidden]{display:none}
 .l-campos .l-hp{position:absolute;left:-9999px;width:1px;height:1px;padding:0;border:0;opacity:0}
 .l-cod{font-size:13px;color:var(--muted);margin:0}
 .lista footer{padding:14px 20px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
@@ -402,7 +403,7 @@ body.tem-lista{padding-bottom:84px}
     <h2>Como encomendar</h2>
     <ol class="steps">
       <li><b>Escolha</b>Abra o produto, escolha a cor e a quantidade e toque em Adicionar ao pedido.</li>
-      <li><b>Envie pelo WhatsApp</b>Toque em Ver e enviar. A mensagem vai pronta, com os produtos, as cores e o total.</li>
+      <li><b>Registre o pedido</b>Toque em Ver e enviar. Depois, abra o WhatsApp com a mensagem pronta.</li>
       <li><b id="passoPagTit">Pague o sinal</b><span id="passoPag">Combinamos os detalhes e, com 50% pagos, a produção começa. O prazo aparece em cada produto.</span></li>
       <li><b>Receba</b>Retire em São Caetano do Sul, receba no ABC ou pelos Correios.</li>
     </ol>
@@ -450,6 +451,7 @@ body.tem-lista{padding-bottom:84px}
     <footer>
       <p class="l-falta" id="lFalta" role="alert" hidden></p>
       <p class="l-ok" id="lOk" role="status" hidden></p>
+      <a class="btn wa" id="lAbrirWa" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
       <div class="two" id="lEnviar"></div>
       <button class="btn ghost" type="button" id="lMais">Continuar escolhendo</button>
       <button class="l-limpar" type="button" id="lLimpar">Esvaziar pedido</button>
@@ -586,11 +588,9 @@ function pecasAgrupadas(p){
   }
   return [...m.values()];
 }
-const nomesAgrupados = () => { const m = new Map(); sel.nomes.slice(0, sel.qtd).forEach(n => { const k = (n || "").trim(); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()]; };
 const montTxt = i => i.montado === true ? ", montado" : i.montado === false ? ", para montar" : "";
 const linhaPedido = i => `${i.qtd}x ${i.id} ${i.nome}${i.cor ? ` (${i.cor})` : ""}${i.gravar ? `, nome "${i.gravar}"` : ""}${montTxt(i)}: ${brl(i.preco * i.qtd)}`;
 const precoSel = p => (Number(p.price) || 0) + (p.mont && sel.montado ? p.mont.extra : 0);
-const precoSelKit = p => cent(precoSel(p) - (Number(p.price) || 0) + unitKit(p, sel.qtd));
 /* preço de kit: o preço de cada peça cai conforme a quantidade do mesmo produto no pedido */
 const unitKit = (p, n) => { let u = Number(p.price) || 0; for(const [q, v] of (p.kit || [])) if(n >= q) u = v; return u; };
 const cent = v => Math.round(v * 100) / 100;
@@ -630,14 +630,10 @@ const rotulo = c => UNICO() ? "Chamar no WhatsApp" : c.name;
 function waLink(c, p){
   const oi = UNICO() ? "Olá!" : `Olá, ${c.name}!`;
   let msg = `${oi} Vi o catálogo da StudioPrint e quero fazer um pedido.`;
-  if(p){
-    const item = `${p.id}, ${p.name} (${brl(p.price)}${p.unit?" "+p.unit:""})`;
-    msg = p.status==="disponivel" ? `${oi} Vi no catálogo da StudioPrint o ${item}. Ainda tem para pronta entrega?`
-        : p.status==="esgotado" ? `${oi} Vi no catálogo da StudioPrint o ${item}. Quero entrar na lista de espera.`
-        : `${oi} Vi no catálogo da StudioPrint e quero encomendar:\n` +
-          pecasAgrupadas(p).map(([n, c, q]) => linhaPedido({id:p.id, nome:p.name, cor:c, gravar:n, qtd:q, preco:precoSelKit(p), ...(p.mont ? {montado:sel.montado} : {})})).join("\n") +
-          (p.kit && unitKit(p, sel.qtd) < p.price ? `\nPreço de kit: ${pecas(sel.qtd)} a ${brl(unitKit(p, sel.qtd))} cada` : "") +
-          (p.custom && nomesAgrupados().some(([n]) => !n) ? `\nNome para personalizar: ` : "") + (coresDisponiveis(p).length && pecasAgrupadas(p).some(g => !g[1]) ? `\nCor: ` : "");
+  if(p && p !== "lista"){
+    const item = `${p.id}, ${p.name}`;
+    msg = p.status === "esgotado" ? `${oi} Vi no catálogo da StudioPrint o ${item}. Quero entrar na lista de espera.`
+      : `${oi} Tenho uma dúvida sobre o ${item} do catálogo da StudioPrint.`;
   }
   if(p === "lista"){
     const nome = $("#lNome").value.trim(), dc = dadosCliente(), fr = freteLista();
@@ -766,8 +762,8 @@ thumbs.addEventListener("click", e => { const b=e.target.closest("[data-i]"); if
 $("#prev").addEventListener("click", () => go(idx-1));
 $("#next").addEventListener("click", () => go(idx+1));
 function botoesWa(p){
-  const varios = LISTA.length > 0;
-  $("#dWa").innerHTML = CONTACTS.map(c => `<a class="btn wa" href="${waLink(c,p)}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>${UNICO() ? (varios ? "Pedir só este pelo WhatsApp" : "Pedir pelo WhatsApp") : `Pedir com ${c.artigo ? c.artigo+" " : ""}${esc(c.name)}`}</a>`).join("");
+  const acao = p.status === "esgotado" ? "Entrar na lista de espera" : "Tirar dúvidas pelo WhatsApp";
+  $("#dWa").innerHTML = CONTACTS.map(c => `<a class="btn wa" href="${waLink(c,p)}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>${UNICO() ? acao : acao + " · " + esc(c.name)}</a>`).join("");
   $("#dWa").classList.toggle("one", UNICO());
 }
 function kitHTML(p){
@@ -910,8 +906,11 @@ function desenharLista(){
   atualizarEnvio(); revisarFalta();
 }
 function atualizarEnvio(){
+  $("#lOk").hidden = true;
+  $("#lAbrirWa").hidden = true;
+  $("#lEnviar").hidden = false;
   if(!LISTA.length){ $("#lEnviar").innerHTML = ""; return; }
-  $("#lEnviar").innerHTML = CONTACTS.map((c, k) => `<a class="btn wa" href="${waLink(c, "lista")}" target="_blank" rel="noopener" data-envia="${k}"><svg><use href="#i-wa"/></svg>${UNICO() ? "Enviar pedido pelo WhatsApp" : `Enviar para ${c.artigo ? c.artigo+" " : ""}${esc(c.name)}`}</a>`).join("");
+  $("#lEnviar").innerHTML = CONTACTS.map((c, k) => `<a class="btn wa" href="${waLink(c, "lista")}" target="_blank" rel="noopener" data-envia="${k}"><svg><use href="#i-wa"/></svg>${UNICO() ? (SITE.pedidosApi ? "Registrar pedido" : "Enviar pedido pelo WhatsApp") : `Enviar para ${c.artigo ? c.artigo+" " : ""}${esc(c.name)}`}</a>`).join("");
   $("#lEnviar").classList.toggle("one", UNICO());
 }
 /* ---------- dados do cliente, código do pedido e envio ao painel ---------- */
@@ -970,11 +969,10 @@ function marcarInvalidos(f){
   document.querySelectorAll('#dLista [aria-invalid="true"]').forEach(x => x.removeAttribute("aria-invalid"));
   f.forEach(([sel]) => $(sel).setAttribute("aria-invalid", "true"));
 }
-function enviarAoPainel(contato){
-  const url = String(SITE.pedidosApi || "").trim().replace(/\/+$/, "");
-  if(!/^https:\/\/[^\s]+$/.test(url)) return;
+let enviandoPedido = false;
+function pedidoDoCarrinho(contato){
   const d = dadosCliente(), tipo = entregaSel && entregaSel.tipo;
-  const corpo = JSON.stringify({
+  return {
     codigo: codigoPedido(), hp: $("#lHp").value,
     cliente: {nome: d.nome, whatsapp: d.fone},
     entrega: {tipo, cidade: tipo === "abc" ? entregaSel.cidade : "", valor: tipo === "abc" ? freteLista() || (entregaSel.valor < 0 ? -1 : 0) : 0},
@@ -983,13 +981,17 @@ function enviarAoPainel(contato){
     pagamento: pagSel, atendente: contato && !UNICO() ? contato.name : "",
     itens: LISTA.map(i => ({id: i.id, nome: i.nome, cor: i.cor || "", gravar: i.gravar || "", qtd: i.qtd, preco: precoEf(i), ...(typeof i.montado === "boolean" ? {montado: i.montado} : {})})),
     totalProdutos: totalLista(),
-  });
-  let foi = false;
-  try{ foi = navigator.sendBeacon && navigator.sendBeacon(url + "/pedido", new Blob([corpo], {type: "text/plain;charset=UTF-8"})); }catch(_){}
-  if(!foi){ try{ fetch(url + "/pedido", {method: "POST", body: corpo, keepalive: true, mode: "cors", headers: {"Content-Type": "text/plain;charset=UTF-8"}}).catch(() => {}); }catch(_){} }
+  };
 }
-$("#lEnviar").addEventListener("click", e => {
+async function enviarAoPainel(url, pedido){
+  const resp = await fetch(url + "/pedido", {method: "POST", body: JSON.stringify(pedido),
+    headers: {"Content-Type": "text/plain;charset=UTF-8"}, signal: AbortSignal.timeout?.(12000)});
+  const retorno = await resp.json();
+  if(!resp.ok || retorno.ok !== true || retorno.codigo !== pedido.codigo) throw new Error("Pedido sem confirmação");
+}
+$("#lEnviar").addEventListener("click", async e => {
   const a = e.target.closest("[data-envia]"); if(!a) return;
+  if(enviandoPedido){ e.preventDefault(); return; }
   const f = faltando(); marcarInvalidos(f);
   if(f.length){
     e.preventDefault();
@@ -1000,12 +1002,38 @@ $("#lEnviar").addEventListener("click", e => {
     return;
   }
   guardarCliente();
-  a.href = waLink(CONTACTS[+a.dataset.envia], "lista");
-  enviarAoPainel(CONTACTS[+a.dataset.envia]);
-  marcarEnviado();
+  const contato = CONTACTS[+a.dataset.envia];
+  const pedido = pedidoDoCarrinho(contato);
+  const href = waLink(contato, "lista");
+  a.href = href;
   $("#lFalta").hidden = true;
-  $("#lOk").textContent = `Pedido ${codigoPedido()} encaminhado. No WhatsApp, é só tocar em Enviar para confirmar com a gente.`;
-  $("#lOk").hidden = false;
+  const api = String(SITE.pedidosApi || "").trim().replace(/\/+$/, "");
+  if(!/^https:\/\/[^\s]+$/.test(api)) return;
+  e.preventDefault();
+  enviandoPedido = true;
+  a.setAttribute("aria-disabled", "true");
+  a.setAttribute("aria-busy", "true");
+  const aviso = $("#lOk"), wa = $("#lAbrirWa");
+  aviso.textContent = "Registrando seu pedido…";
+  aviso.hidden = false;
+  wa.hidden = true;
+  try{
+    await enviarAoPainel(api, pedido);
+    marcarEnviado();
+    aviso.textContent = `Pedido ${pedido.codigo} recebido. Envie a mensagem pronta no WhatsApp para falar com a gente.`;
+    wa.textContent = "Abrir WhatsApp";
+    if(a.isConnected) $("#lEnviar").hidden = true;
+  }catch(_){
+    aviso.textContent = "O recebimento não foi confirmado. Tente novamente ou continue pelo WhatsApp com a mensagem pronta.";
+    wa.textContent = "Continuar pelo WhatsApp";
+  }finally{
+    wa.href = href;
+    wa.hidden = false;
+    aviso.hidden = false;
+    a.removeAttribute("aria-disabled");
+    a.removeAttribute("aria-busy");
+    enviandoPedido = false;
+  }
 });
 let cepBuscado = "";
 async function buscarCep(){
