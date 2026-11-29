@@ -2943,7 +2943,7 @@ const upsert = ped => {
 };
 
 /* ---------- novos pedidos do site (pasta entrada/ do repositório privado) ---------- */
-let entradas = [], entradaAberta = null, carregandoEntrada = false, entradaLida = 0;
+let entradas = [], entradaAberta = null, carregandoEntrada = false, entradaLida = 0, erroEntrada = "";
 const fmtFone = d => { d = String(d || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : d; };
 const fmtCep = d => { d = String(d || "").replace(/\D/g, ""); return d.length === 8 ? d.slice(0,5) + "-" + d.slice(5) : d; };
 function textoEndereco(e){
@@ -2975,6 +2975,7 @@ function entradasPendentes(){
 async function carregarEntrada(silencioso){
   if(carregandoEntrada || !pedPronto) return;
   carregandoEntrada = true;
+  renderCaixa();
   try{
     const anteriores = entradas;
     const lst = await api(`${PED_REPO}/contents/entrada`).catch(e => { if(e.status === 404) return []; throw e; });
@@ -2982,16 +2983,23 @@ async function carregarEntrada(silencioso){
     const velhas = new Map(anteriores.map(x => [x.path, x]));
     const recebidas = (await Promise.all(arqs.map(async f => {
       const v = velhas.get(f.path); if(v && v.sha === f.sha) return v;
-      try{ const c = await api(`${PED_REPO}/contents/${f.path}`); return {path:f.path, sha:c.sha, dado: JSON.parse(textoDeB64(c.content))}; }
-      catch(e){ return v || null; }
-    }))).filter(x => x && x.dado && x.dado.codigo).sort((a,b) => (b.dado.recebido || "").localeCompare(a.dado.recebido || ""));
+      const c = await api(`${PED_REPO}/contents/${f.path}`);
+      const dado = JSON.parse(textoDeB64(c.content));
+      if(!dado || !dado.codigo || !Array.isArray(dado.itens)) throw new Error("Não foi possível ler um pedido recebido.");
+      return {path:f.path, sha:c.sha, dado};
+    }))).sort((a,b) => (b.dado.recebido || "").localeCompare(a.dado.recebido || ""));
     if(entradas !== anteriores) return;
     entradas = recebidas;
     entradaLida = Date.now();
+    erroEntrada = "";
     renderCaixa();
     renderHoje();
-  }catch(e){ if(!silencioso) aviso(erroAmigavel(e), true); }
-  finally{ carregandoEntrada = false; }
+  }catch(e){
+    erroEntrada = "Não foi possível atualizar os pedidos do site. Confira a conexão e tente novamente.";
+    renderHoje();
+    if(!silencioso) aviso(erroEntrada, true);
+  }
+  finally{ carregandoEntrada = false; renderCaixa(); }
 }
 /* transforma o pedido do site em pedido do painel, sempre com os preços do catálogo de hoje */
 function pedidoDeEntrada(d){
@@ -3120,11 +3128,14 @@ function renderCaixa(){
   ["#sbEntrada", "#tbEntrada"].forEach(s => { const b = $(s); if(b){ b.hidden = !n; b.textContent = n; } });
   const av = $("#pedAvisoSite");
   if(av) av.innerHTML = n ? alerta("info", `<p><b>${n === 1 ? "1 pedido novo do site" : n + " pedidos novos do site"}</b> esperando conferência.</p>`, `<button class="btn sm" type="button" data-tab="tEntrada">Ver pedidos do site</button>`) : "";
-  if(!pedPronto){ box.innerHTML = `<p class="count">Carregando pedidos…</p>`; return; }
+  const estado = erroEntrada ? alerta("warn", `<p>${esc(erroEntrada)}${entradaLida ? " Os dados exibidos são da última atualização concluída." : ""}</p>`)
+    : carregandoEntrada ? `<p class="count" role="status">Atualizando pedidos do site…</p>` : "";
+  if(!pedPronto || (!entradaLida && !erroEntrada)){ box.innerHTML = `<p class="count" role="status">Carregando pedidos do site…</p>`; return; }
+  if(!entradaLida && erroEntrada){ box.innerHTML = estado; return; }
   const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidoPeloCodigo(d.codigo)}; });
   const rec = ped => { const t = ped.entrega.tipo; return t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}` : "Correios"; };
   const avisos = linhas.filter(l => !l.ja && l.avisos.length);
-  box.innerHTML = (avisos.length ? alerta("warn", `<p><b>Confira antes de confirmar:</b></p>${avisos.map(l => `<p>${esc(l.d.codigo)} (${esc(l.ped.cliente.nome || "sem nome")}): ${l.avisos.map(esc).join(" ")}</p>`).join("")}`) : "")
+  box.innerHTML = estado + (avisos.length ? alerta("warn", `<p><b>Confira antes de confirmar:</b></p>${avisos.map(l => `<p>${esc(l.d.codigo)} (${esc(l.ped.cliente.nome || "sem nome")}): ${l.avisos.map(esc).join(" ")}</p>`).join("")}`) : "")
     + tabela("cx", {
       busca: "Buscar pedido, cliente ou WhatsApp",
       linhas, vazio: "Nenhum pedido novo do site. Quando um cliente enviar o pedido pelo catálogo, ele aparece aqui.",
@@ -3604,7 +3615,7 @@ function renderHoje(){
   const cobrarBt = p => { const cb = p.cliente && p.cliente.whatsapp && cobrancaDe(p); return cb ? `<button class="btn sm" type="button" data-pcob="${esc(p.id)}">${esc(COB_TXT[cb.tipo])}</button>` : ""; };
   const sinal = pedidos.filter(p => p.status === "novo").sort((a, b) => (a.criado || "").localeCompare(b.criado || "")).map(p => { const d = p.criado ? dias(p.criado) : 0;
     return linha(p, d === 0 ? "pedido de hoje" : d === 1 ? "há 1 dia" : `há ${d} dias`, d >= 3 ? "bad" : "", "i-relogio", cobrarBt(p)); });
-  const receber = pedidos.filter(p => ["pronto","enviado","entregue"].includes(p.status) && totais(p).saldo > 0).map(p => linha(p, "falta " + brl(totais(p).saldo), "", "i-tend", cobrarBt(p)));
+  const receber = pedidos.filter(p => ["pronto","enviado","entregue"].includes(p.status) && !p.entrega?.pendente && totais(p).saldo > 0).map(p => linha(p, "falta " + brl(totais(p).saldo), "", "i-tend", cobrarBt(p)));
   /* fila de impressão */
   const f = filaImpressao(), temHoras = Object.values(custos.itens || {}).some(c => c.horas != null);
   let fila;
@@ -3627,6 +3638,7 @@ function renderHoje(){
   const copia = dc === null || dc > 30 ? alerta("warn", `<p>${dc === null ? "Você ainda não baixou uma cópia de segurança dos pedidos." : `A última cópia de segurança dos pedidos foi há ${dc} dias.`}</p>`, `<button class="btn sm" type="button" id="hojeCopia">Baixar cópia agora</button>`) : "";
   const d = new Date(hoje + "T12:00:00");
   const novas = entradasPendentes();
+  const fretesPendentes = pedidos.filter(p => p.status !== "cancelado" && p.entrega?.pendente).length;
   const site3 = novas.slice(0, 3).map(x => { const c = x.dado.cliente || {}; return `<li><span class="ic">${ic("i-entrada")}</span><span class="tx"><b>${esc(c.nome || "Sem nome")}</b><small>${esc(x.dado.codigo)} · ${esc(tempoAtras(x.dado.recebido))}</small></span><button class="btn sm primary" type="button" data-cxok="${esc(x.path)}">Conferir</button></li>`; });
   const estoque = pedidos.some(p => p.estoquePendente) ? alerta("warn", "<p>Há baixas ou devoluções de estoque pendentes.</p>", '<button class="btn sm" type="button" data-sync-estoque>Sincronizar estoque</button>') : "";
   el.innerHTML = estoque + copia + `<section class="resumo-dia" aria-labelledby="hojeTit">
@@ -3635,8 +3647,8 @@ function renderHoje(){
       <article class="bx escuro"><header>${ic("i-tend")}<h3>A receber</h3><span class="n">${aReceber.length} pedido${aReceber.length === 1 ? "" : "s"}</span></header>
         <div class="corpo"><div class="fin"><span>Total a receber</span><span class="dir">Vendido em ${meses[+mes.slice(5, 7) - 1]}</span><b>${brl(receberV)}</b><b class="dir">${brl(doMes.reduce((s, p) => s + totais(p).total, 0))}</b><span></span><span class="dir">${doMes.length} pedido${doMes.length === 1 ? "" : "s"}</span></div>
         <div class="fin-pe">${ic("i-relogio")}<span>${atras.length ? `<b style="color:#FF9C94">${atras.length} pedido${atras.length > 1 ? "s" : ""} atrasado${atras.length > 1 ? "s" : ""}</b>` : "Nenhum pedido atrasado"} · ${emAberto.length} em aberto</span></div></div></article>
-      <article class="bx"><header>${ic("i-entrada")}<h3>Pedidos do site</h3><span class="n">${novas.length} novo${novas.length === 1 ? "" : "s"}</span></header>
-        <div class="corpo">${site3.length ? `<ul class="lista-dia">${site3.join("")}</ul>` : `<div class="vazio-bx">${ic("i-doc")}<span>Nenhum pedido novo do site</span></div>`}</div>
+      <article class="bx"><header>${ic("i-entrada")}<h3>Pedidos do site</h3><span class="n">${erroEntrada ? "Verificar conexão" : entradaLida ? `${novas.length} novo${novas.length === 1 ? "" : "s"}` : "Carregando"}</span></header>
+        <div class="corpo">${erroEntrada ? `<div class="vazio-bx">${ic("i-alerta")}<span>Não foi possível atualizar os pedidos do site.</span></div>` : !entradaLida ? `<div class="vazio-bx">${ic("i-relogio")}<span>Consultando pedidos do site…</span></div>` : site3.length ? `<ul class="lista-dia">${site3.join("")}</ul>` : `<div class="vazio-bx">${ic("i-doc")}<span>Nenhum pedido novo do site</span></div>`}</div>
         <footer><button type="button" data-tab="tEntrada">Ver pedidos do site${ic("i-seta")}</button></footer></article>
       <article class="bx"><header>${ic("i-carrinho")}<h3>Pedidos</h3><span class="n">${emAberto.length} em aberto</span></header>
         <div class="corpo"><ul class="stl">${Object.keys(CORES_ST).map(k => `<li><i style="background:${CORES_ST[k]}"></i><button type="button" data-verst="${k}"><span>${esc(ST_LABEL[k])}</span><b>${pedidos.filter(p => p.status === k).length}</b></button></li>`).join("")}</ul></div>
@@ -3646,7 +3658,7 @@ function renderHoje(){
       <article class="bx"><header>${ic("i-relogio")}<h3>Prazos</h3><span class="n">${prazos.length}</span></header><div class="corpo">${lista(prazos, "Nada atrasado nem para hoje ou amanhã.", "i-ok")}</div></article>
       <article class="bx"><header>${ic("i-imp")}<h3>Fila de impressão</h3>${f.fila.length ? `<span class="n">${f.fila.length} pedido${f.fila.length > 1 ? "s" : ""}</span>` : ""}</header><div class="corpo">${fila}</div></article>
       <article class="bx"><header>${ic("i-alerta")}<h3>Esperando o sinal</h3><span class="n">${sinal.length}</span></header><div class="corpo">${lista(sinal, "Nenhum pedido esperando o sinal.", "i-ok")}</div></article>
-      <article class="bx"><header>${ic("i-tend")}<h3>A receber de pedidos prontos</h3><span class="n">${receber.length}</span></header><div class="corpo">${lista(receber, "Nada a receber.", "i-ok")}</div></article>
+      <article class="bx"><header>${ic("i-tend")}<h3>A receber de pedidos prontos</h3><span class="n">${receber.length}</span></header><div class="corpo">${lista(receber, "Nenhum saldo confirmado a receber.", "i-ok")}${fretesPendentes ? `<p class="hint">${fretesPendentes} pedido${fretesPendentes === 1 ? "" : "s"} com frete a cotar fora dos valores a receber.</p>` : ""}</div></article>
     </div>`;
 }
 $("#pedHoje").addEventListener("click", e => {
