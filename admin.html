@@ -1217,7 +1217,8 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
       <div class="seletor-movel seletor-filtros" id="pedFiltroMovel"><label for="pedSituacao">Situação</label><select class="in" id="pedSituacao"></select></div>
       <div id="pedLista"></div>
     </div>
-    <p class="count" id="pedMsg"></p>
+    <p class="count" id="pedMsg" role="status"></p>
+    <button class="btn" type="button" id="pedCargaRetry" hidden>Tentar carregar novamente</button>
   </section>
 
   <section id="tEntrada" data-pg hidden>
@@ -2754,33 +2755,55 @@ const montTxt = i => i.montado === true ? ", montado" : i.montado === false ? ",
 const linhaItem = i => `${i.qtd}x ${i.nome}${i.cor ? " (" + i.cor + ")" : ""}${i.nome_gravado ? ' com o nome "' + i.nome_gravado + '"' : ""}${montTxt(i)}`;
 const resumoItens = p => (p.itens||[]).map(linhaItem).join(", ");
 
+let carregandoDadosPrivados = false;
+function lerDadosPrivados(arquivo, nome, valida){
+  if(!arquivo) return null;
+  let dado;
+  try{ dado = JSON.parse(textoDeB64(arquivo.content)); }
+  catch(e){ throw new Error(`Não consegui ler ${nome}. Confira o arquivo no repositório privado.`); }
+  if(!valida(dado)) throw new Error(`O arquivo ${nome} está em formato inválido. Confira os dados antes de continuar.`);
+  return dado;
+}
 async function carregarPedidos(){
+  if(carregandoDadosPrivados) return;
+  carregandoDadosPrivados = true;
+  pedPronto = false;
   $("#pedMsg").textContent = "Carregando pedidos…"; $("#pedSetup").hidden = true; $("#pedApp").hidden = true;
+  $("#pedCargaRetry").hidden = true;
   try{ await api(PED_REPO); }
   catch(e){
     $("#pedMsg").textContent = ""; $("#pedSetup").hidden = false; pedPronto = false;
     $("#pedHoje").innerHTML = alerta("warn", "<p>Os pedidos ainda não estão ligados. Veja o passo a passo na tela Pedidos.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Abrir Pedidos</button>');
     $("#pedSetupErr").textContent = e.status === 404 || e.status === 403 ? "" : erroAmigavel(e);
+    carregandoDadosPrivados = false;
     return;
   }
   try{
     const c = await api(`${PED_REPO}/contents/pedidos.json`).catch(e => { if(e.status === 404) return null; throw e; });
-    pedidos = c ? JSON.parse(textoDeB64(c.content)) : []; shaPed = c ? c.sha : null;
+    const lista = lerDadosPrivados(c, "pedidos.json", Array.isArray) || [];
     const cc = await api(`${PED_REPO}/contents/custos.json`).catch(e => { if(e.status === 404) return null; throw e; });
-    let cv = null; try{ cv = cc ? JSON.parse(textoDeB64(cc.content)) : null; }catch(e){}
-    custos = {itens:{}, taxaCartao:0.05, ...(cv && !Array.isArray(cv) ? cv : {})}; if(!custos.itens || typeof custos.itens !== "object") custos.itens = {}; shaCustos = cc ? cc.sha : null;
+    const cv = lerDadosPrivados(cc, "custos.json", v => v && typeof v === "object" && !Array.isArray(v) && (v.itens === undefined || (v.itens && typeof v.itens === "object" && !Array.isArray(v.itens))));
     const fj = await api(`${PED_REPO}/contents/filamento.json`).catch(e => { if(e.status === 404) return null; throw e; });
-    let fv = null; try{ fv = fj ? JSON.parse(textoDeB64(fj.content)) : null; }catch(e){}
-    fil = {cores:[], compras:[], alerta:200, ...(fv && !Array.isArray(fv) ? fv : {})}; if(!Array.isArray(fil.cores)) fil.cores = []; if(!Array.isArray(fil.compras)) fil.compras = []; shaFil = fj ? fj.sha : null;
+    const fv = lerDadosPrivados(fj, "filamento.json", v => v && typeof v === "object" && !Array.isArray(v) && (v.cores === undefined || Array.isArray(v.cores)) && (v.compras === undefined || Array.isArray(v.compras)));
+    pedidos = lista; shaPed = c?.sha || null;
+    custos = {itens:{}, taxaCartao:0.05, ...cv}; shaCustos = cc?.sha || null;
+    fil = {cores:[], compras:[], alerta:200, ...fv}; shaFil = fj?.sha || null;
     renderCustos();
     pedPronto = true; $("#pedMsg").textContent = ""; $("#pedApp").hidden = false; renderPedidos(); renderFil(); renderCaixa(); carregarEntrada(true);
-  }catch(e){ $("#pedMsg").textContent = erroAmigavel(e); }
+  }catch(e){
+    $("#pedMsg").textContent = erroAmigavel(e);
+    $("#pedCargaRetry").hidden = false;
+    $("#pedHoje").innerHTML = alerta("warn", "<p>Não foi possível carregar os dados de pedidos e produção.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Ver detalhes</button>');
+    renderFil();
+  }finally{ carregandoDadosPrivados = false; }
 }
 $("#pedRetry").addEventListener("click", carregarPedidos);
+$("#pedCargaRetry").addEventListener("click", carregarPedidos);
 
 let custos = {itens:{}, taxaCartao:0.05}, shaCustos = null;
 const custoDe = id => (custos.itens || {})[id] || null;
 async function gravarCustos(novo){
+  if(!pedPronto){ aviso("Aguarde os dados privados serem carregados antes de salvar.", true); return false; }
   const base = JSON.parse(JSON.stringify(custos));
   const corpo = {message:"Atualiza os custos dos produtos", content:b64Texto(JSON.stringify(novo, null, 2) + "\n"), ...(shaCustos ? {sha:shaCustos} : {})};
   try{
@@ -2939,6 +2962,7 @@ function sincronizarEstoquePendente(){
   }).catch(e => aviso(erroAmigavel(e), true));
 }
 async function gravarPedidos(mudar, msg){
+  if(!pedPronto){ aviso("Aguarde os pedidos serem carregados antes de salvar.", true); return false; }
   return serializarPedidos(async () => {
     $("#pedSalvando").hidden = false;
     try{
@@ -3465,6 +3489,7 @@ $("#pedClientes").addEventListener("change", e => {
 let fil = {cores:[], compras:[], alerta:200}, shaFil = null;
 const PROD_ST = ["imprimindo","pronto","enviado","entregue"];
 async function gravarFil(novo, msg){
+  if(!pedPronto){ aviso("Aguarde os dados de filamento serem carregados antes de salvar.", true); return false; }
   const corpo = sha => ({message: msg, content: b64Texto(JSON.stringify(novo, null, 2) + "\n"), ...(sha ? {sha} : {})});
   try{
     let r;
