@@ -2755,7 +2755,7 @@ const montTxt = i => i.montado === true ? ", montado" : i.montado === false ? ",
 const linhaItem = i => `${i.qtd}x ${i.nome}${i.cor ? " (" + i.cor + ")" : ""}${i.nome_gravado ? ' com o nome "' + i.nome_gravado + '"' : ""}${montTxt(i)}`;
 const resumoItens = p => (p.itens||[]).map(linhaItem).join(", ");
 
-let carregandoDadosPrivados = false;
+let carregandoDadosPrivados = false, erroDadosPrivados = false;
 function lerDadosPrivados(arquivo, nome, valida){
   if(!arquivo) return null;
   let dado;
@@ -2767,7 +2767,9 @@ function lerDadosPrivados(arquivo, nome, valida){
 async function carregarPedidos(){
   if(carregandoDadosPrivados) return;
   carregandoDadosPrivados = true;
+  erroDadosPrivados = false;
   pedPronto = false;
+  renderFil(); renderCaixa();
   $("#pedMsg").textContent = "Carregando pedidos…"; $("#pedSetup").hidden = true; $("#pedApp").hidden = true;
   $("#pedCargaRetry").hidden = true;
   try{ await api(PED_REPO); }
@@ -2775,6 +2777,8 @@ async function carregarPedidos(){
     $("#pedMsg").textContent = ""; $("#pedSetup").hidden = false; pedPronto = false;
     $("#pedHoje").innerHTML = alerta("warn", "<p>Os pedidos ainda não estão ligados. Veja o passo a passo na tela Pedidos.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Abrir Pedidos</button>');
     $("#pedSetupErr").textContent = e.status === 404 || e.status === 403 ? "" : erroAmigavel(e);
+    erroDadosPrivados = true;
+    renderFil(); renderCaixa();
     carregandoDadosPrivados = false;
     return;
   }
@@ -2791,10 +2795,12 @@ async function carregarPedidos(){
     renderCustos();
     pedPronto = true; $("#pedMsg").textContent = ""; $("#pedApp").hidden = false; renderPedidos(); renderFil(); renderCaixa(); carregarEntrada(true);
   }catch(e){
+    pedPronto = false; erroDadosPrivados = true;
+    $("#pedApp").hidden = true;
     $("#pedMsg").textContent = erroAmigavel(e);
     $("#pedCargaRetry").hidden = false;
     $("#pedHoje").innerHTML = alerta("warn", "<p>Não foi possível carregar os dados de pedidos e produção.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Ver detalhes</button>');
-    renderFil();
+    renderFil(); renderCaixa();
   }finally{ carregandoDadosPrivados = false; }
 }
 $("#pedRetry").addEventListener("click", carregarPedidos);
@@ -3178,7 +3184,8 @@ function renderCaixa(){
   if(av) av.innerHTML = n ? alerta("info", `<p><b>${n === 1 ? "1 pedido novo do site" : n + " pedidos novos do site"}</b> esperando conferência.</p>`, `<button class="btn sm" type="button" data-tab="tEntrada">Ver pedidos do site</button>`) : "";
   const estado = erroEntrada ? alerta("warn", `<p>${esc(erroEntrada)}${entradaLida ? " Os dados exibidos são da última atualização concluída." : ""}</p>`)
     : carregandoEntrada ? `<p class="count" role="status">Atualizando pedidos do site…</p>` : "";
-  if(!pedPronto || (!entradaLida && !erroEntrada)){ box.innerHTML = `<p class="count" role="status">Carregando pedidos do site…</p>`; return; }
+  if(!pedPronto){ box.innerHTML = erroDadosPrivados ? alerta("warn", "<p>Não foi possível carregar os dados necessários para mostrar os pedidos do site.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Ver detalhes e tentar novamente</button>') : `<p class="count" role="status">Carregando pedidos do site.</p>`; return; }
+  if(!entradaLida && !erroEntrada){ box.innerHTML = `<p class="count" role="status">Carregando pedidos do site.</p>`; return; }
   if(!entradaLida && erroEntrada){ box.innerHTML = estado; return; }
   const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidoPeloCodigo(d.codigo)}; });
   const rec = ped => { const t = ped.entrega.tipo; return t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}` : "Correios"; };
@@ -3536,7 +3543,7 @@ function avisosFil(){
 }
 function renderFil(){
   if(!$("#filLista")) return;
-  if(!pedPronto){ $("#filResumo").innerHTML = `<p class="count">Carregando…</p>`; $("#filLista").innerHTML = ""; return; }
+  if(!pedPronto){ $("#filResumo").innerHTML = erroDadosPrivados ? alerta("warn", "<p>Não foi possível carregar os dados de filamento.</p>", '<button class="btn sm" type="button" data-tab="tPedidos">Ver detalhes e tentar novamente</button>') : `<p class="count" role="status">Carregando.</p>`; $("#filLista").innerHTML = ""; return; }
   const {lista, semCor} = estadoFil(), alerta_ = Number(fil.alerta) || 200, temGramas = Object.values(custos.itens || {}).some(c => c.gramas);
   const mes = hojeISO().slice(0, 7), comprasMes = fil.compras.filter(k => k.data.slice(0, 7) === mes);
   let usadoMes = 0, custoMes = 0;
