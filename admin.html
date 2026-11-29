@@ -3220,9 +3220,9 @@ function desenharCrm(lista){
       {k:"sit", t:"Situação", txt:p => (ST_LABEL[p.status] || p.status) + (atrasado(p) ? " atrasado" : ""), ord:p => ST_PED.findIndex(([k]) => k === p.status),
         html:p => `<span class="nw">${pill(p.status)}${atrasado(p) ? `<span class="pill bad">Atrasado</span>` : ""}</span>`},
       {k:"prazo", t:"Prazo", ml:true, txt:p => dataBR(p.prazo), ord:p => p.prazo || "9999", html:p => p.prazo ? `<span class="nw${atrasado(p) ? " bad" : ""}">${dataBR(p.prazo)}</span>` : `<span class="hint">sem prazo</span>`},
-      {k:"tot", t:"Total", num:true, txt:p => brl(totais(p).total), ord:p => totais(p).total, html:p => `<span class="nw">${brl(totais(p).total)}</span>`},
-      {k:"falta", t:"A receber", num:true, cls:"t-esc", txt:p => totais(p).saldo > 0 ? brl(totais(p).saldo) : "pago", ord:p => totais(p).saldo,
-        html:p => { const t = totais(p); return t.saldo > 0 ? `<span class="nw fz">${brl(t.saldo)}</span>` : t.total > 0 ? `<span class="ok">Pago</span>` : `<span class="hint">-</span>`; }}
+      {k:"tot", t:"Total", num:true, txt:p => brl(totais(p).total) + (p.entrega?.pendente ? " + frete a cotar" : ""), ord:p => totais(p).total, html:p => `<span>${brl(totais(p).total)}${p.entrega?.pendente ? " + frete a cotar" : ""}</span>`},
+      {k:"falta", t:"A receber", num:true, cls:"t-esc", txt:p => p.entrega?.pendente ? "Aguardando frete" : totais(p).saldo > 0 ? brl(totais(p).saldo) : "pago", ord:p => totais(p).saldo,
+        html:p => { const t = totais(p); return p.entrega?.pendente ? `<span class="hint">Aguardando frete</span>` : t.saldo > 0 ? `<span class="nw fz">${brl(t.saldo)}</span>` : t.total > 0 ? `<span class="ok">Pago</span>` : `<span class="hint">-</span>`; }}
     ]}, renderPedidos);
 }
 
@@ -3264,10 +3264,10 @@ function detalheCrm(p){
         ${(p.itens || []).map(i => `<tr><td>${esc(i.nome)}${det(i) ? `<small>${esc(det(i))}</small>` : ""}</td><td class="num">${esc(i.qtd)}</td><td class="num">${brl(Number(i.preco) || 0)}</td><td class="num">${brl((Number(i.qtd) || 0) * (Number(i.preco) || 0))}</td></tr>`).join("") || `<tr><td colspan="4" class="hint">Sem itens</td></tr>`}
       </tbody><tfoot><tr><td colspan="3">Produtos</td><td class="num">${brl(t.subtotal)}</td></tr>${t.desconto ? `<tr><td colspan="3">Desconto</td><td class="num">−${brl(t.desconto)}</td></tr>` : ""}${t.frete ? `<tr><td colspan="3">Entrega</td><td class="num">${brl(t.frete)}</td></tr>` : ""}<tr class="forte"><td colspan="3">${e.pendente ? "Subtotal sem frete" : "Total"}</td><td class="num">${brl(t.total)}</td></tr></tfoot></table></div></section>
     <section class="painel" id="ds-pag"><div class="painel-h"><h2>Pagamento</h2><div class="acts"><button class="btn sm" type="button" data-ped="${esc(p.id)}" data-ed-passo="4">Editar pagamento</button></div></div>
-      <div class="campos">${campo("Forma", esc((p.pagamento && p.pagamento.forma) || "-"), "")}${campo("Total", brl(t.total), "", "forte")}${campo("Pago", brl(t.pago), "")}${campo(t.saldo > 0 ? "Falta receber" : "Situação", t.saldo > 0 ? brl(t.saldo) : t.total > 0 ? "Quitado" : "-", "", t.saldo > 0 ? "bad" : "")}
+      <div class="campos">${campo("Forma", esc((p.pagamento && p.pagamento.forma) || "-"), "")}${campo(e.pendente ? "Subtotal sem frete" : "Total", brl(t.total), "", "forte")}${campo("Pago", brl(t.pago), "")}${campo(e.pendente ? "Situação" : t.saldo > 0 ? "Falta receber" : "Situação", e.pendente ? "Aguardando valor do frete" : t.saldo > 0 ? brl(t.saldo) : t.total > 0 ? "Quitado" : "-", "", !e.pendente && t.saldo > 0 ? "bad" : "")}
       ${ult ? campo("Último link de pagamento", `${esc(COB_NOME[ult.tipo])} de ${brl(ult.valor)} em ${dataCurta(ult.quando.slice(0,10))}`, "s6") : ""}</div></section>
     <section class="painel" id="ds-ent"><div class="painel-h"><h2>Entrega</h2><div class="acts"><button class="btn sm" type="button" data-ped="${esc(p.id)}" data-ed-passo="3">Editar entrega</button></div></div>
-      <div class="campos">${campo("Tipo", esc(ent), "s6")}${campo("Valor da entrega", t.frete ? brl(t.frete) : "-", "")}${campo("Rastreio", esc(e.rastreio || ""), "")}${campo("Endereço", esc(end), "s12")}</div></section>
+      <div class="campos">${campo("Tipo", esc(ent), "s6")}${campo("Valor da entrega", e.pendente ? "A cotar" : brl(t.frete), "")}${campo("Rastreio", esc(e.rastreio || ""), "")}${campo("Endereço", esc(end), "s12")}</div></section>
     <section class="painel" id="ds-hist"><h2>Histórico</h2>
       ${hist.length ? `<div class="it-rol"><table class="it-tb"><thead><tr><th>Quando</th><th>Situação</th></tr></thead><tbody>${hist.map(x => `<tr><td class="nw">${esc(new Date(x.quando).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}))}</td><td>${pill(x.status)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint" style="margin:0">Sem mudanças registradas.</p>`}
       ${h.outros.length ? `<h2 style="margin-top:6px">Outros pedidos do cliente</h2><div class="it-rol"><table class="it-tb"><thead><tr><th>Nº</th><th>Data</th><th>Situação</th><th class="num">Total</th></tr></thead><tbody>${h.outros.map(x => `<tr><td><button class="lk" type="button" data-sel="${esc(x.id)}">${esc(x.id)}</button></td><td>${dataBR(x.criado)}</td><td>${pill(x.status)}</td><td class="num">${brl(totais(x).total)}</td></tr>`).join("")}</tbody></table></div>` : ""}</section>
@@ -4606,7 +4606,7 @@ function irPasso(n, revisar = false){
   if(n === passo) return;
   if(n > passo){
     if(ehNovo && !revisar && n > maxVisto + 1) n = maxVisto + 1;
-    for(let s = passo; s < n; s++){ const e = checarPasso(s); if(e){ mostrarPasso(s); $("#pdErr").textContent = e; return; } }
+    for(let s = passo; s < n; s++){ const e = checarPasso(s); if(e){ mostrarPasso(s); $("#pdErr").textContent = e; $(s === 1 ? "#pdNome" : "#pdBuscaProd").focus(); return; } }
   }
   mostrarPasso(n);
 }
@@ -5014,7 +5014,7 @@ async function gravarPedidoDoFormulario(jaConfirmado){
   pedido.itens = pedido.itens.filter(i => (i.nome||"").trim());
   const erro = !pedido.cliente.nome ? "Preencha o nome do cliente." : !pedido.itens.length ? "Adicione pelo menos um item."
     : pedido.itens.some(i => !(i.qtd > 0)) ? "A quantidade de cada item precisa ser 1 ou mais." : "";
-  if(erro){ desenharItens(); mostrarPasso(!pedido.cliente.nome ? 1 : 2); $("#pdErr").textContent = erro; return null; }
+  if(erro){ desenharItens(); mostrarPasso(!pedido.cliente.nome ? 1 : 2); $("#pdErr").textContent = erro; $(!pedido.cliente.nome ? "#pdNome" : "#pdBuscaProd").focus(); return null; }
   const campos = [[3,"#pdFrete","Informe um frete válido ou deixe em branco para cotar."],[4,"#pdPago","Informe um valor recebido válido."],[5,"#pdDesconto","Informe um desconto válido de até 100%."]];
   for(const [etapa, seletor, msg] of campos){
     const campo = $(seletor), valor = precoDe(campo.value);
