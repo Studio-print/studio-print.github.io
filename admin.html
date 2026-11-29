@@ -246,7 +246,6 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 @media (max-width:640px){#dPed{width:100%}.kpis{grid-template-columns:1fr 1fr}.prow{grid-template-columns:1fr}.prow .acts{flex-wrap:wrap}.g4{grid-template-columns:1fr 1fr}}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .subtabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
-.subtabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center}
 #pedLista{display:grid;gap:14px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:12px}
@@ -381,15 +380,20 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 .row .t .oculto{color:var(--danger);font-weight:700}
 .row.is-oculto img{opacity:.45}
 .pgformas{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
-.ajustes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
-.ajustes > .card{margin:0;display:flex;flex-direction:column;gap:10px}
-.ajustes > .card > .aj-acts:last-child{margin-top:auto;padding-top:4px}
-.aj-grupo{grid-column:1/-1;margin:14px 0 -2px;font-size:15px;font-weight:700;color:var(--ink)}.aj-grupo:first-child{margin-top:0}
-.aj-grupo span{font-weight:500;color:var(--muted);font-size:13px}
-.aj{display:grid;gap:10px;align-content:start}
-.aj h3{margin:0;font-size:17px}
+.ajustes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start;max-width:1120px}
+.ajustes > .card{min-width:0;margin:0;align-content:start}
+.aj h2{margin:0;font-size:16px;font-weight:650}
 .aj p{margin:0;color:#353B46;line-height:1.5}
 .aj-acts{display:flex;gap:8px;flex-wrap:wrap}
+.aj-acts .btn{min-height:40px;max-width:100%;text-align:center}
+.aj-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.aj-form .in{width:100%;min-width:0}
+.aj-extra{border-top:1px solid var(--borda);padding-top:10px}
+.aj-extra summary{cursor:pointer;color:var(--accent);font-weight:600;padding:3px 0}
+.aj-extra[open] summary{margin-bottom:10px}
+.aj-status{min-height:20px;overflow-wrap:anywhere}
+.aj-status:empty{display:none}
+.aj .aj-status.bad{color:var(--danger)}
 .aj-lista{margin:0;padding-left:18px;display:grid;gap:6px;color:#353B46;line-height:1.45}
 .stsel{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);margin-right:auto}
 .stsel .in{width:auto;min-width:180px;padding:8px 10px;color:var(--ink);font-size:15px}
@@ -924,17 +928,13 @@ dialog.pagina .ed > footer{padding:12px 24px;box-shadow:0 -6px 16px -12px rgba(2
 .subtabs{display:flex;gap:2px;border-bottom:1px solid var(--borda);margin:0 0 16px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 .subtabs::-webkit-scrollbar{display:none}
 .subtabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:9px 12px;font-size:13.5px;font-weight:500;color:#6B7588;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.subtabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.subtabs button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
 .subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .toast{background:var(--navy);border-radius:8px;font-size:13.5px;top:auto;bottom:24px}
 .toast.bad{background:var(--danger)}
 .ib{border-color:var(--in-b);border-radius:6px}
 .ib.on{color:var(--accent);border-color:#BCCDF7;background:#EEF3FF}
 fieldset{border-color:var(--borda)}
-.ajustes{grid-template-columns:minmax(0,1fr);max-width:980px;gap:0}
-.aj-grupo{font-size:13px;font-weight:600;color:var(--muted);margin:22px 0 10px}
-.aj-grupo:first-child{margin-top:0}
-.ajustes > .card{margin:0 0 14px}
 .aj p,.card p{color:var(--txt);font-size:13.5px}
 .versoes li,.plan-prod,.col-prev li,.resumo .rb,.sec{border-color:var(--borda);border-radius:8px}
 .passos button.feito .n{background:var(--ok);border-color:var(--ok)}
@@ -1014,7 +1014,6 @@ fieldset{border-color:var(--borda)}
 dialog.pagina .ed > .body{position:relative}
 dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,dialog.pagina .ed > .pdbar{flex:none}
 dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
-.subtabs button[aria-selected="true"]{background:none}
 .lista-dia{grid-template-columns:minmax(0,1fr)}
 .bx .corpo{display:flex;flex-direction:column}
 .bx .corpo > .fin-pe{margin-top:auto}
@@ -1024,7 +1023,17 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .tb-busca .tf{width:min(100%,340px);min-width:150px;flex:1 1 220px;max-width:420px}
 .tb-busca .tf input{height:36px}
 .tb-busca .btn{min-height:38px}
-.ped-filtro-movel{display:none}
+.seletor-movel{display:none}
+@media (max-width:1100px){
+  #pedFiltros,#prodFiltros{display:none}
+  .seletor-filtros:not([hidden]){display:grid}
+}
+@media (max-width:900px){
+  .secoes-aba > .subtabs{display:none}
+  .secoes-aba > .seletor-movel{display:grid}
+}
+.seletor-movel{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 14px}
+.seletor-movel .in{min-width:0;min-height:44px}
 .dd-m{overflow:auto;overscroll-behavior:contain}
 #pdErr{margin:0;padding:8px 24px 0;background:#fff}
 #pdErr:empty{display:none}
@@ -1034,9 +1043,9 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
   .tb .tr-f,.tb-busca [data-tbad]{display:none}
   .tb-busca .tf input{height:42px}
   .tb-busca .btn{min-height:44px}
-  #pedFiltros{display:none}
-  .ped-filtro-movel:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 12px}
-  .ped-filtro-movel .in{min-height:44px}
+  .aj-acts .btn{min-height:44px;flex:1 1 auto;justify-content:center}
+  .aj-extra summary{line-height:1.5;padding:7px 0}
+  .aj-form{grid-template-columns:minmax(0,1fr)}
   .tb table,.tb tbody{display:block}
   .tb tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 108px 12px 14px;position:relative;border-bottom:1px solid var(--line)}
   .tb tbody tr:last-child{border-bottom:0}
@@ -1204,7 +1213,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
     <div id="pedApp" hidden>
       <div id="pedAvisoSite"></div>
       <div class="utabs" id="pedFiltros" role="tablist" aria-label="Situação dos pedidos"></div>
-      <div class="ped-filtro-movel" id="pedFiltroMovel"><label for="pedSituacao">Situação</label><select class="in" id="pedSituacao"></select></div>
+      <div class="seletor-movel seletor-filtros" id="pedFiltroMovel"><label for="pedSituacao">Situação</label><select class="in" id="pedSituacao"></select></div>
       <div id="pedLista"></div>
     </div>
     <p class="count" id="pedMsg"></p>
@@ -1227,6 +1236,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
     </div></div>
     <div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div>
+    <div class="seletor-movel seletor-filtros"><label for="prodSituacao">Mostrar</label><select class="in" id="prodSituacao"></select></div>
     <div id="lista"></div>
   </section>
 
@@ -1246,13 +1256,16 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 
   <section id="tSite" data-pg hidden>
     <div class="pg-head"><div><h1>Site e avisos</h1><p class="sub">O que aparece no catálogo. Nada vai para o site antes de você tocar em Publicar no site.</p></div></div>
-    <div class="subtabs" role="tablist" aria-label="Partes do site">
-      <button type="button" role="tab" aria-selected="true" data-sub="avisos">Avisos</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="faixa">Faixa de destaque</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="fretes">Fretes</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="pagamento">Pagamento</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="inicio">Início</button>
-      <button type="button" role="tab" aria-selected="false" data-sub="contatos">Contatos e rodapé</button>
+    <div class="secoes-aba">
+      <div class="subtabs" role="group" aria-label="Partes do site">
+        <button type="button" aria-pressed="true" data-sub="avisos">Avisos</button>
+        <button type="button" aria-pressed="false" data-sub="faixa">Faixa de destaque</button>
+        <button type="button" aria-pressed="false" data-sub="fretes">Fretes</button>
+        <button type="button" aria-pressed="false" data-sub="pagamento">Pagamento</button>
+        <button type="button" aria-pressed="false" data-sub="inicio">Início</button>
+        <button type="button" aria-pressed="false" data-sub="contatos">Contatos e rodapé</button>
+      </div>
+      <div class="seletor-movel"><label for="siteSecao">Seção</label><select class="in" id="siteSecao"></select></div>
     </div>
     <div class="card" data-painel="inicio" hidden>
       <h3>Início do site</h3>
@@ -1306,62 +1319,66 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 
   <section id="tAjustes" data-pg hidden>
     <div class="pg-head"><h1>Ajustes</h1></div>
-    <div class="ajustes">
-      <h2 class="aj-grupo">Do dia a dia e do mês</h2>
+    <div class="secoes-aba">
+      <div class="subtabs" role="group" aria-label="Áreas dos ajustes">
+        <button type="button" aria-pressed="true" data-sub="operacao">Operação</button>
+        <button type="button" aria-pressed="false" data-sub="integracoes">Catálogo e integrações</button>
+        <button type="button" aria-pressed="false" data-sub="acesso">Painel e acesso</button>
+      </div>
+      <div class="seletor-movel"><label for="ajSecao">Seção</label><select class="in" id="ajSecao"></select></div>
+    </div>
+    <div class="ajustes" data-painel="operacao">
       <div class="card aj">
-        <h3>Relatório de vendas</h3>
-        <p>Planilha do Excel com os pedidos <b>Entregues</b>: vendas por mês, lucro, produtos mais vendidos e o limite anual do MEI.</p>
-        <div class="aj-acts" style="align-items:center"><label class="f" for="relAno" style="margin:0">Ano</label><select class="in" id="relAno" style="width:auto"></select><button class="btn primary" type="button" id="bRelatorio">Baixar relatório de vendas</button></div>
-        <div><label class="f" for="relInicioMei">Início da atividade como MEI</label><input class="in" type="date" id="relInicioMei" style="width:auto"><p class="hint">Opcional. Informe a data para calcular o teto proporcional no ano de abertura. A data fica neste aparelho.</p></div>
+        <h2>Relatório de vendas</h2>
+        <p>Excel com os pedidos <b>entregues</b>, vendas por mês, lucro e produtos mais vendidos.</p>
+        <div class="aj-form"><div><label class="f" for="relAno">Ano do relatório</label><select class="in" id="relAno"></select></div></div>
+        <div class="aj-acts"><button class="btn primary" type="button" id="bRelatorio">Baixar relatório em Excel</button></div>
+        <details class="aj-extra" id="relMeiOpcoes"><summary>Limite proporcional do MEI</summary>
+          <div class="aj-form"><div><label class="f" for="relInicioMei">Data de abertura</label><input class="in" type="date" id="relInicioMei" aria-describedby="relMeiDica"></div></div>
+          <p class="hint" id="relMeiDica">Opcional. O relatório usa a data para calcular o limite no ano da abertura. A data fica neste aparelho.</p>
+        </details>
       </div>
       <div class="card aj">
-        <h3>Cópias de segurança</h3>
-        <p>Baixe uma cópia uma vez por mês e guarde em <b>04 Comprovantes e notas</b>, no seu computador.</p>
-        <div class="aj-acts"><button class="btn" type="button" id="bBkPed">Pedidos em planilha</button><button class="btn" type="button" id="bBkPedJson">Pedidos (cópia completa)</button><button class="btn" type="button" id="bBkCat">Catálogo e site</button></div>
+        <h2>Cópias de segurança</h2>
+        <p>Guarde a cópia dos pedidos e a do catálogo em local seguro. A planilha CSV é para consulta.</p>
+        <p class="hint" id="ultimaCopiaPed"></p>
+        <div class="aj-acts"><button class="btn" type="button" id="bBkPedJson">Cópia dos pedidos (JSON)</button><button class="btn" type="button" id="bBkCat">Cópia do catálogo (JSON)</button><button class="btn" type="button" id="bBkPed">Planilha de pedidos (CSV)</button></div>
       </div>
       <div class="card aj">
-        <h3>Custos dos produtos</h3>
-        <p>Usados para calcular o lucro no relatório. Vêm da sua planilha de precificação e ficam só no repositório privado, junto com os pedidos: os clientes não veem.</p>
-        <p class="hint" id="cuInfo">Carregando…</p>
-        <div class="aj-acts"><label class="btn">Importar da planilha de precificação<input type="file" id="cuArq" accept=".xlsx" hidden></label></div>
-        <h4 style="margin:10px 0 0">Capacidade de produção</h4>
-        <p class="hint" style="margin:0">Usada na fila de impressão da tela de pedidos para prever quando cada pedido fica pronto.</p>
-        <div class="g2" style="max-width:420px;align-items:end"><div><label class="f" for="capImp">Impressoras</label><input class="in" id="capImp" inputmode="numeric"></div><div><label class="f" for="capHoras">Horas de impressão por dia</label><input class="in" id="capHoras" inputmode="decimal"></div></div>
+        <h2>Custos dos produtos</h2>
+        <p>Importe a planilha de precificação para calcular o lucro e estimar o tempo de produção.</p>
+        <p class="hint aj-status" id="cuInfo" aria-live="polite">Carregando…</p>
+        <details class="aj-extra" id="cuFaltas" hidden><summary id="cuFaltasTitulo">Produtos sem custo</summary><p class="hint" id="cuFaltasLista"></p></details>
+        <div class="aj-acts"><button class="btn" type="button" id="bCuArq">Importar planilha de custos</button><input type="file" id="cuArq" accept=".xlsx" hidden></div>
+      </div>
+      <div class="card aj">
+        <h2>Capacidade de produção</h2>
+        <p>Usada para estimar os prazos da fila de impressão na Visão geral.</p>
+        <div class="aj-form"><div><label class="f" for="capImp">Impressoras</label><input class="in" id="capImp" inputmode="numeric" aria-describedby="capMsg"></div><div><label class="f" for="capHoras">Horas por impressora/dia</label><input class="in" id="capHoras" inputmode="decimal" aria-describedby="capMsg"></div></div>
+        <p class="aj-status" id="capMsg" role="status"></p>
         <div class="aj-acts"><button class="btn" type="button" id="bCap">Salvar capacidade</button></div>
       </div>
       <div class="card aj">
-        <h3>Atalhos</h3>
-        <ul class="aj-lista">
-          <li><b>Ctrl + Enter</b> avança no cadastro ou salva quando o botão Salvar está disponível.</li>
-          <li><b>Enter</b> na busca de produto do pedido adiciona o primeiro da lista.</li>
-          <li><b>Importar do WhatsApp</b> preenche o pedido a partir da mensagem do cliente.</li>
-          <li>Nada vai para o site antes de você tocar em <b>Publicar no site</b>.</li>
-        </ul>
+        <h2>Etiquetas de envio</h2>
+        <p>Configure o endereço do remetente usado nas etiquetas dos pedidos.</p>
+        <div class="aj-acts"><button class="btn" type="button" id="sRemetente">Editar remetente</button></div>
       </div>
-      <h2 class="aj-grupo">Configuração e acesso</h2>
+    </div>
+    <div class="ajustes" data-painel="integracoes" hidden>
       <div class="card aj">
-        <h3>Painel no celular</h3>
-        <p>Coloque o painel na tela inicial do celular. Ele abre como um aplicativo, sem a barra do navegador.</p>
-        <ul class="aj-lista">
-          <li><b>Android (Chrome):</b> abra o painel, toque em <b>⋮</b> e em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</li>
-          <li><b>iPhone (Safari):</b> abra o painel, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li>
-          <li>Na primeira vez, entre com a senha do painel. Depois ele lembra neste aparelho.</li>
-        </ul>
-      </div>
-      <div class="card aj">
-        <h3>Prévias no WhatsApp</h3>
+        <h2>Prévias no WhatsApp</h2>
         <p>Quando alguém compartilha um produto, o WhatsApp mostra a foto, o nome e o preço, em vez de só o texto.</p>
         <p class="hint" id="prevInfo">Carregando…</p>
         <div class="aj-acts"><button class="btn" type="button" id="bPrevias">Gerar prévias de todos os produtos</button></div>
       </div>
       <div class="card aj">
-        <h3>Contador de visitas</h3>
+        <h2>Contador de visitas</h2>
         <p>Acompanhe visitas ao catálogo pelo Cloudflare Web Analytics.</p>
-        <label class="f" for="sVisitas">Código do Cloudflare</label>
-        <textarea class="in" id="sVisitas" rows="3" placeholder="Cole aqui o código inteiro (começa com &lt;script) ou só o token"></textarea>
-        <p class="hint" id="sVisitasOk" aria-live="polite"></p>
+        <div><label class="f" for="sVisitas">Código do Cloudflare</label>
+        <textarea class="in" id="sVisitas" rows="2" spellcheck="false" autocomplete="off" aria-describedby="sVisitasOk" placeholder="Cole o código ou token do Web Analytics"></textarea></div>
+        <p class="hint aj-status" id="sVisitasOk" role="status"></p>
         <div class="aj-acts"><a class="btn" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Ver visitas no Cloudflare</a></div>
-        <details><summary>Como configurar</summary>
+        <details class="aj-extra"><summary>Como configurar</summary>
           <ol class="aj-lista">
             <li>No Cloudflare, abra <b>Web Analytics</b> e clique em <b>Add a site</b>.</li>
             <li>Digite <b>studio-print.github.io</b> e clique em <b>Done</b>.</li>
@@ -1371,23 +1388,43 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
         </details>
       </div>
       <div class="card aj">
-        <h3>Pedidos automáticos do site</h3>
-        <p>Quando o cliente registra o pedido no catálogo, ele aparece em <b>Pedidos do site</b> para conferência. O cliente também pode continuar a conversa pelo WhatsApp.</p>
-        <p class="hint" style="margin:0">O passo a passo para criar o recebedor no Cloudflare está no arquivo <b>Como ligar os pedidos automáticos</b>.</p>
-        <label class="f" for="sPedApi">Endereço do recebedor (Cloudflare Worker)</label>
-        <input class="in" id="sPedApi" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://studioprint-pedidos.SEU-NOME.workers.dev">
-        <p class="hint" id="sPedApiOk" aria-live="polite"></p>
-        <div class="aj-acts"><button class="btn" type="button" id="sPedTeste">Testar recebedor</button><button class="btn" type="button" id="sRemetente">Remetente das etiquetas</button></div>
+        <h2>Pedidos automáticos do site</h2>
+        <p>Receba pedidos do catálogo na aba <b>Pedidos do site</b>.</p>
+        <div><label class="f" for="sPedApi">Endereço do Cloudflare Worker</label>
+        <input class="in" id="sPedApi" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="sPedApiOk" placeholder="https://meu-recebedor.workers.dev"></div>
+        <p class="hint aj-status" id="sPedApiOk" role="status"></p>
+        <div class="aj-acts"><button class="btn" type="button" id="sPedTeste">Testar recebedor</button></div>
+        <p class="hint aj-status" id="sPedTesteMsg" role="status"></p>
       </div>
       <div class="card aj">
-        <h3>Versões do catálogo</h3>
+        <h2>Versões do catálogo</h2>
         <p>Cada publicação fica guardada. Se algo saiu errado, volte o catálogo para como estava antes.</p>
         <div class="aj-acts"><button class="btn" type="button" id="bVersoes">Ver versões anteriores</button></div>
       </div>
+    </div>
+    <div class="ajustes" data-painel="acesso" hidden>
       <div class="card aj">
-        <h3>Acesso ao painel</h3>
-        <p>Troque a senha que vocês usam para entrar no painel. Ela vale para todos os aparelhos.</p>
-        <div class="aj-acts"><button class="btn" type="button" id="bSenha">Trocar senha</button><button class="btn" type="button" id="sair2">Sair deste aparelho</button></div>
+        <h2>Acesso ao painel</h2>
+        <p>A senha é a mesma em todos os aparelhos da equipe.</p>
+        <div class="aj-acts"><button class="btn" type="button" id="bSenha">Trocar senha</button></div>
+        <p class="hint">Para sair deste aparelho, use o ícone de conta no topo.</p>
+      </div>
+      <div class="card aj">
+        <h2>Painel no celular</h2>
+        <p>Adicione um atalho para o painel à tela inicial.</p>
+        <details class="aj-extra"><summary>Android e iPhone</summary>
+          <ul class="aj-lista">
+            <li><b>Android (Chrome)</b> Abra o menu do navegador e toque em <b>Adicionar à tela inicial</b>.</li>
+            <li><b>iPhone (Safari)</b> Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="card aj">
+        <h2>Atalhos do teclado</h2>
+        <ul class="aj-lista">
+          <li><b>Ctrl + Enter</b> avança ou salva no cadastro do pedido.</li>
+          <li><b>Enter</b> adiciona o primeiro produto encontrado na busca do cadastro.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -1913,7 +1950,7 @@ async function carregar(){
   produtos = JSON.parse(textoDeB64(c.content));
   shaSite = cs ? cs.sha : null;
   site = Object.assign(JSON.parse(JSON.stringify(SITE_PADRAO)), cs ? JSON.parse(textoDeB64(cs.content)) : {});
-  renderSite(); marcarOriginal(); render();
+  renderSite(); marcarOriginal(); carregarIntegracoes(); render();
 }
 function marcarOriginal(){ original = JSON.stringify(produtos); origMap = Object.fromEntries(produtos.map(p => [p.id, JSON.stringify(p)])); siteOriginal = JSON.stringify(site); }
 function siteMudou(){ return JSON.stringify(site) !== siteOriginal; }
@@ -1941,15 +1978,17 @@ function passaProd(p, fil){
 }
 function render(){
   const cats = categorias();
-  $("#prodFiltros").innerHTML = FILTROS_PROD.map(([k, l]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${produtos.filter(p => passaProd(p, k)).length}</span></button>`).join("");
+  const filtros = FILTROS_PROD.map(([k,l]) => [k,l,produtos.filter(p => passaProd(p, k)).length]);
+  $("#prodFiltros").innerHTML = filtros.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${n}</span></button>`).join("");
+  $("#prodSituacao").innerHTML = opcoesFiltro(filtros, prodFiltro);
   const linhas = produtos.map((p, i) => ({p, i})).filter(({p}) => passaProd(p, prodFiltro))
     .sort((a, b) => { const ca = cats.indexOf(a.p.categoria), cb = cats.indexOf(b.p.categoria); return ca - cb || a.i - b.i; });
-  const st = estadoTb("prod"), travar = !!(prodFiltro || st.ord || Object.values(st.f).some(Boolean));
+  const st = estadoTb("prod"), travar = !!(prodFiltro || st.ord || st.q.trim() || Object.values(st.f).some(Boolean));
   const kitTxt = p => kitLimpo(p.kit).length ? (f => `${f[0]} por ${brl(cent(f[0] * f[1]))}`)(kitLimpo(p.kit).slice(-1)[0]) : "";
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
   $("#lista").innerHTML = tabela("prod", {
     busca: "Buscar produto, código ou categoria",
-    linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto ainda. Toque em Adicionar para cadastrar o primeiro.",
+    linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
     acoes: ({p, i}) => [mi("Editar", `data-edit="${i}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)],
     cols: [
@@ -1974,7 +2013,15 @@ function barra(){
   $("#pubBar").hidden = n === 0; document.body.classList.toggle("pub-on", n > 0);
   $("#pubTxt").textContent = n === 1 ? "1 alteração não publicada" : `${n} alterações não publicadas`;
 }
-$("#prodFiltros").addEventListener("click", e => { const b = e.target.closest("[data-prodf]"); if(b){ prodFiltro = b.dataset.prodf; estadoTb("prod").pag = 1; render(); } });
+function filtrarProdutos(valor){
+  prodFiltro = valor; estadoTb("prod").pag = 1; render();
+}
+$("#prodFiltros").addEventListener("click", e => {
+  const b = e.target.closest("[data-prodf]"); if(!b) return;
+  filtrarProdutos(b.dataset.prodf);
+  $(`#prodFiltros [data-prodf="${prodFiltro}"]`)?.focus();
+});
+$("#prodSituacao").addEventListener("change", e => filtrarProdutos(e.target.value));
 function moverNaCategoria(i, dir){
   const p = produtos[i]; const mesmos = produtos.map((x,j) => [x,j]).filter(([x]) => x.categoria === p.categoria);
   const k = mesmos.findIndex(([,j]) => j === i); const alvo = mesmos[k + dir]; if(!alvo) return;
@@ -2376,29 +2423,78 @@ document.querySelectorAll("[data-bind]").forEach(el => el.addEventListener("inpu
 $("#sPgFormas").addEventListener("change", () => { site.pagamento.formas = FORMAS_PG.filter(f => document.querySelector(`[data-pgf="${f}"]`).checked); barra(); });
 $("#sPgSinal").addEventListener("change", e => { site.pagamento.sinal = Number(e.target.value); barra(); });
 $("#sPgObs").addEventListener("input", e => { site.pagamento.obs = e.target.value.trim(); barra(); });
+function mensagemCampo(campo, caixa, texto, erro = false){
+  campo.setAttribute("aria-invalid", String(erro));
+  caixa.textContent = texto;
+  caixa.classList.toggle("bad", erro);
+}
+function statusIntegracao(campo, caixa, atual, publicado){
+  const texto = atual === publicado ? (atual ? "Ativada na configuração publicada." : "Desativada no catálogo.")
+    : (atual ? "Clique em Publicar no site para aplicar." : "Clique em Publicar no site para desativar.");
+  mensagemCampo(campo, caixa, texto);
+}
+function atualizarStatusIntegracoes(){
+  const publicado = JSON.parse(siteOriginal);
+  if($("#sVisitas").getAttribute("aria-invalid") !== "true")
+    statusIntegracao($("#sVisitas"), $("#sVisitasOk"), site.visitas?.token || "", publicado.visitas?.token || "");
+  if($("#sPedApi").getAttribute("aria-invalid") !== "true")
+    statusIntegracao($("#sPedApi"), $("#sPedApiOk"), site.pedidosApi || "", publicado.pedidosApi || "");
+}
+let testeRecebedor = null;
+function limparTesteRecebedor(){
+  testeRecebedor?.abort(); testeRecebedor = null;
+  $("#sPedTesteMsg").textContent = "";
+  $("#sPedTesteMsg").classList.remove("bad");
+  $("#sPedTeste").disabled = !site.pedidosApi || $("#sPedApi").getAttribute("aria-invalid") === "true";
+}
+function carregarIntegracoes(){
+  $("#sVisitas").value = site.visitas?.token || "";
+  $("#sPedApi").value = site.pedidosApi || "";
+  $("#sVisitas").removeAttribute("aria-invalid");
+  $("#sPedApi").removeAttribute("aria-invalid");
+  atualizarStatusIntegracoes();
+  limparTesteRecebedor();
+}
 $("#sVisitas").addEventListener("input", e => {
   const v = e.target.value.trim(), m = v.match(/"token"\s*:\s*"([a-f0-9]{20,64})"/i) || v.match(/^([a-f0-9]{20,64})$/i);
-  if(!v){ delete site.visitas; $("#sVisitasOk").textContent = "Contador desligado."; barra(); return; }
-  if(!m){ $("#sVisitasOk").textContent = "Não achei o token nesse código. Copie de novo o código inteiro em Manage site."; return; }
-  site.visitas = {token: m[1]}; e.target.value = m[1];
-  $("#sVisitasOk").textContent = "Código certo. Clique em Publicar no site para ligar o contador."; barra();
+  if(v && !m){ mensagemCampo(e.target, $("#sVisitasOk"), "Cole o código completo do Web Analytics ou um token válido.", true); return; }
+  if(m) site.visitas = {token: m[1]}; else delete site.visitas;
+  e.target.removeAttribute("aria-invalid");
+  atualizarStatusIntegracoes(); barra();
 });
 $("#sPedApi").addEventListener("input", e => {
   const v = e.target.value.trim().replace(/\/+$/, "");
-  if(!v){ delete site.pedidosApi; $("#sPedApiOk").textContent = "Desligado: os pedidos chegam só pelo WhatsApp."; barra(); return; }
-  if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)){ $("#sPedApiOk").textContent = "Confira o endereço: ele começa com https:// e termina em .workers.dev"; return; }
-  site.pedidosApi = v; $("#sPedApiOk").textContent = "Endereço certo. Toque em Testar recebedor e depois em Publicar no site."; barra();
+  if(v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s?#]*)?$/i.test(v)){
+    mensagemCampo(e.target, $("#sPedApiOk"), "Informe um endereço HTTPS válido, como https://meu-recebedor.workers.dev.", true);
+  }else{
+    if(v) site.pedidosApi = v; else delete site.pedidosApi;
+    e.target.removeAttribute("aria-invalid");
+    atualizarStatusIntegracoes(); barra();
+  }
+  limparTesteRecebedor();
 });
 $("#sPedTeste").addEventListener("click", async () => {
-  const v = ($("#sPedApi").value || "").trim().replace(/\/+$/, "");
-  if(!v){ $("#sPedApiOk").textContent = "Cole o endereço do recebedor primeiro."; return; }
-  $("#sPedApiOk").textContent = "Testando…";
+  if(!site.pedidosApi || $("#sPedApi").getAttribute("aria-invalid") === "true" || testeRecebedor) return;
+  const controle = new AbortController(), btn = $("#sPedTeste"), msg = $("#sPedTesteMsg");
+  testeRecebedor = controle; btn.disabled = true;
+  msg.classList.remove("bad"); msg.textContent = "Testando recebedor…";
+  const limite = setTimeout(() => controle.abort(), 12000);
   try{
-    const r = await fetch(v + "/saude", {cache:"no-store"}); const j = await r.json();
-    $("#sPedApiOk").textContent = j && j.configurado ? "Funcionando. O recebedor está pronto para gravar os pedidos." : "O recebedor responde, mas falta a chave do GitHub ou o nome do repositório nas variáveis do Cloudflare.";
-  }catch(err){ $("#sPedApiOk").textContent = "Não consegui falar com o recebedor. Confira o endereço e se o Worker foi publicado (Deploy)."; }
+    const r = await fetch(site.pedidosApi.replace(/\/+$/, "") + "/saude", {cache:"no-store", signal:controle.signal});
+    if(!r.ok) throw new Error("Recebedor indisponível.");
+    const j = await r.json();
+    if(testeRecebedor !== controle) return;
+    msg.classList.toggle("bad", !j?.configurado);
+    msg.textContent = j?.configurado ? "O recebedor respondeu e está configurado." : "O recebedor respondeu, mas a configuração está incompleta.";
+  }catch(err){
+    if(testeRecebedor !== controle) return;
+    msg.classList.add("bad"); msg.textContent = "Não consegui testar o recebedor. Confira o endereço e tente novamente.";
+  }finally{
+    clearTimeout(limite);
+    if(testeRecebedor === controle){ testeRecebedor = null; btn.disabled = false; }
+  }
 });
-$("#sRemetente").addEventListener("click", () => { if(!pedPronto){ aviso("Abra a aba Pedidos uma vez para carregar os dados privados.", true); return; } abrirRemetente(null); });
+$("#sRemetente").addEventListener("click", () => { if(!pedPronto){ aviso("Os dados dos pedidos ainda não estão disponíveis.", true); return; } abrirRemetente(null); });
 $("#sEquipe").addEventListener("input", e => { site.equipe = e.target.value.split(",").map(x => x.trim()).filter(Boolean); barra(); });
 $("#sFaixaAtiva").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.ativa = e.target.checked; barra(); });
 $("#sFaixaCat").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.categoria = e.target.value; barra(); });
@@ -2410,9 +2506,6 @@ function renderSite(){
   $("#sPgFormas").innerHTML = FORMAS_PG.map(f => `<label class="check"><input type="checkbox" data-pgf="${esc(f)}" ${site.pagamento.formas.includes(f) ? "checked" : ""}> ${esc(f)}</label>`).join("");
   $("#sPgSinal").value = String(site.pagamento.sinal ?? 50); $("#sPgObs").value = site.pagamento.obs || "";
   $("#sEquipe").value = (site.equipe || []).join(", ");
-  $("#sVisitas").value = (site.visitas && site.visitas.token) || "";
-  if(document.activeElement !== $("#sPedApi")){ $("#sPedApi").value = site.pedidosApi || ""; $("#sPedApiOk").textContent = site.pedidosApi ? "Ligado. Confira as solicitações no menu Pedidos do site." : "Desligado. Os pedidos chegam pelo WhatsApp."; }
-  $("#sVisitasOk").textContent = site.visitas && site.visitas.token ? "Contador ligado. Os números aparecem no Cloudflare alguns minutos depois das primeiras visitas." : "Contador desligado.";
   $("#sFaixaAtiva").checked = !!(site.faixa && site.faixa.ativa);
   $("#sFaixaCat").innerHTML = categorias().map(c => `<option ${site.faixa && site.faixa.categoria===c ? "selected" : ""}>${esc(c)}</option>`).join("");
   site.inicio = site.inicio || {}; site.inicio.fotos = site.inicio.fotos || [];
@@ -2492,10 +2585,22 @@ for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("
 });
 $("#sAvAdd").addEventListener("click", () => { site.avisos = site.avisos || []; site.avisos.push({texto:"", para:["todos"]}); renderSite(); barra(); const t = document.querySelectorAll("[data-avtxt]"); t[t.length-1].focus(); });
 $("#sFrAdd").addEventListener("click", () => { site.fretes = site.fretes || []; site.fretes.push({nome:"", valor:0}); renderSite(); barra(); const t = document.querySelectorAll("[data-frn]"); t[t.length-1].focus(); });
-document.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("[data-sub]").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== b.dataset.sub);
-}));
+function opcoesFiltro(filtros, selecionado){
+  return filtros.map(([k,l,n]) => `<option value="${k}"${selecionado === k ? " selected" : ""}>${l} (${n})</option>`).join("");
+}
+function mostrarSecao(pagina, valor){
+  pagina.querySelectorAll("[data-sub]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sub === valor)));
+  pagina.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== valor);
+  pagina.querySelector(".seletor-movel select").value = valor;
+}
+for(const id of ["#tSite", "#tAjustes"]){
+  const pagina = $(id), seletor = pagina.querySelector(".seletor-movel select");
+  const botoes = [...pagina.querySelectorAll("[data-sub]")];
+  seletor.replaceChildren(...botoes.map(b => new Option(b.textContent.trim(), b.dataset.sub)));
+  seletor.addEventListener("change", () => mostrarSecao(pagina, seletor.value));
+  botoes.forEach(b => b.addEventListener("click", () => mostrarSecao(pagina, b.dataset.sub)));
+  mostrarSecao(pagina, botoes[0].dataset.sub);
+}
 $("#sCtAdd").addEventListener("click", () => { site.contatos = site.contatos || []; site.contatos.push({nome:"", artigo:"", telefone:""}); renderSite(); barra(); });
 
 let slotAtual = 0;
@@ -2679,12 +2784,16 @@ async function gravarCustos(novo){
   }
 }
 function renderCustos(){
-  if($("#capImp") && document.activeElement !== $("#capImp") && document.activeElement !== $("#capHoras")) mostrarCap();
+  if(!capEmEdicao) mostrarCap();
   if(pedPronto){ renderHoje(); renderFil(); }
   if($("#lista") && produtos.length && !$("#tProdutos").hidden) render();
   const n = Object.keys(custos.itens || {}).length, sem = produtos.filter(p => !custoDe(p.id));
   if(!$("#cuInfo")) return;
-  $("#cuInfo").textContent = n ? `${n} produto${n > 1 ? "s" : ""} com custo${custos.atualizado ? ", atualizado em " + dataBR(custos.atualizado) : ""}. Taxa de cartão: ${Math.round((custos.taxaCartao || 0) * 1000) / 10}%.` + (sem.length ? ` Sem custo: ${sem.map(p => p.id).join(", ")}.` : "") : "Nenhum custo cadastrado ainda. Importe da planilha de precificação.";
+  $("#cuInfo").textContent = n ? `${n} produto${n === 1 ? "" : "s"} com custo${custos.atualizado ? " · importado em " + dataBR(custos.atualizado) : ""}. Taxa de cartão: ${Math.round((custos.taxaCartao || 0) * 1000) / 10}%.` : "Nenhum custo importado.";
+  $("#cuFaltas").hidden = !sem.length || !n;
+  $("#cuFaltasTitulo").textContent = `${sem.length} produto${sem.length === 1 ? "" : "s"} sem custo`;
+  $("#cuFaltasLista").textContent = sem.map(p => p.id).join(", ");
+  $("#ultimaCopiaPed").textContent = custos.ultimaCopia ? `Último download de pedidos registrado em ${dataBR(custos.ultimaCopia)}.` : "Nenhum download de cópia de pedidos registrado.";
 }
 /* leitor simples de .xlsx (só valores), para planilhas feitas em qualquer programa */
 async function lerXlsx(buf){
@@ -3043,7 +3152,7 @@ function renderPedidos(){
   const filtros = [["abertos","Em aberto", abertos.length], ["atrasados","Atrasados", atrasados.length], ...ST_PED.map(([k,l]) => [k, l, pedidos.filter(p => p.status === k).length]), ["todos","Todos", pedidos.length]];
   $("#pedFiltros").innerHTML = filtros.map(([k,l,n]) => `<button type="button" role="tab" class="ptab${k === "atrasados" && n ? " bad" : ""}" aria-selected="${pedFiltro === k}" data-pf="${k}">${l}<span>${n}</span></button>`).join("");
   const sel = crmAberto && pedidos.find(p => p.id === crmSel);
-  $("#pedSituacao").innerHTML = filtros.map(([k,l,n]) => `<option value="${k}"${pedFiltro === k ? " selected" : ""}>${l} (${n})</option>`).join("");
+  $("#pedSituacao").innerHTML = opcoesFiltro(filtros, pedFiltro);
   $("#pedHead").hidden = $("#pedFiltros").hidden = $("#pedFiltroMovel").hidden = $("#pedAvisoSite").hidden = !!sel;
   if(pagina === "tPedidos") trilha(sel ? "Pedido " + sel.id : "");
   if(sel){ $("#pedLista").innerHTML = detalheCrm(sel); marcarSecoes(); return; }
@@ -3548,14 +3657,33 @@ $("#pedHoje").addEventListener("click", e => {
   const s = e.target.closest("[data-verst]"); if(s){ pedFiltro = s.dataset.verst; crmAberto = false; estadoTb("ped").pag = 1; irPara("tPedidos"); return; }
   const cb = e.target.closest("[data-pcob]"); if(cb) cobrar(cb.dataset.pcob);
 });
+let capEmEdicao = false;
 function mostrarCap(){ const c = capacidade(); $("#capImp").value = c.impressoras; $("#capHoras").value = String(c.horasDia).replace(".", ","); }
+for(const id of ["#capImp","#capHoras"]) $(id).addEventListener("input", e => {
+  capEmEdicao = true;
+  mensagemCampo(e.target, $("#capMsg"), "Alteração em edição. Use Salvar capacidade para aplicar.");
+});
 $("#bCap").addEventListener("click", async () => {
-  const imp = parseInt($("#capImp").value, 10), h = Number(String($("#capHoras").value).replace(",", "."));
-  if(!(imp >= 1 && imp <= 50)){ aviso("Impressoras: use um número inteiro, ex.: 1.", true); $("#capImp").focus(); return; }
-  if(!(h > 0 && h <= 24)){ aviso("Horas por dia: use um número de 1 a 24, ex.: 12.", true); $("#capHoras").focus(); return; }
-  const a = capacidade(); if(a.impressoras === imp && a.horasDia === h){ aviso("Nada mudou na capacidade."); return; }
-  if(!(await confirmar("Salvar a capacidade de produção?", `Impressoras: ${a.impressoras} → ${imp}\nHoras de impressão por dia: ${fmtH(a.horasDia)} → ${fmtH(h)}`, "Salvar capacidade"))){ mostrarCap(); return; }
-  if(await gravarCustos({...custos, capacidade:{impressoras:imp, horasDia:h}})){ aviso("Capacidade salva."); renderHoje(); }
+  const impCampo = $("#capImp"), horasCampo = $("#capHoras"), msg = $("#capMsg");
+  const imp = Number(impCampo.value.trim()), h = Number(horasCampo.value.trim().replace(",", "."));
+  if(!Number.isInteger(imp) || imp < 1 || imp > 50){
+    mensagemCampo(impCampo, msg, "Informe um número inteiro de impressoras, de 1 a 50.", true); impCampo.focus(); return;
+  }
+  impCampo.removeAttribute("aria-invalid");
+  if(!(h > 0 && h <= 24)){
+    mensagemCampo(horasCampo, msg, "Informe mais de 0 e até 24 horas por impressora.", true); horasCampo.focus(); return;
+  }
+  const a = capacidade();
+  if(a.impressoras === imp && a.horasDia === h){
+    capEmEdicao = false; mensagemCampo(horasCampo, msg, "A capacidade já está salva com esses valores."); mostrarCap(); return;
+  }
+  if(!(await confirmar("Salvar a capacidade de produção?", `Impressoras: ${a.impressoras} → ${imp}\nHoras de impressão por dia: ${fmtH(a.horasDia)} → ${fmtH(h)}`, "Salvar capacidade"))) return;
+  const btn = $("#bCap"); btn.disabled = true;
+  try{
+    const salvo = await gravarCustos({...custos, capacidade:{impressoras:imp, horasDia:h}});
+    if(salvo){ capEmEdicao = false; mostrarCap(); mensagemCampo(horasCampo, msg, "Capacidade salva."); }
+    else mensagemCampo(horasCampo, msg, "A capacidade ainda não foi salva.");
+  }finally{ btn.disabled = false; }
 });
 function filtrarPedidos(situacao){
   pedFiltro = situacao; estadoTb("ped").pag = 1; renderPedidos();
@@ -3708,6 +3836,7 @@ async function arvorePrevias(todas, etapa){
 async function gerarTodasPrevias(){
   if(mudou()){ aviso("Publique ou descarte as alterações dos produtos antes de gerar as prévias.", true); return; }
   const n = produtos.filter(p => !p.oculto && (p.fotos || []).length).length;
+  if(!n) return;
   if(!(await confirmar("Gerar as prévias de compartilhamento?", `Cria uma página com foto, nome e preço para cada um dos ${n} produtos do site, para aparecerem bonitos quando alguém compartilhar no WhatsApp.\n\nNão muda nada nos produtos nem nas configurações do site. Depois disso, o painel atualiza as prévias sozinho a cada publicação.`, "Gerar prévias"))) return;
   const b = $("#bPrevias"), txt = b.textContent; b.disabled = true;
   try{
@@ -3719,12 +3848,13 @@ async function gerarTodasPrevias(){
     previas = novo; renderPrevias();
     aviso(`Prévias criadas para ${Object.keys(novo).length} produtos. Valem em 1 a 2 minutos.`);
   }catch(e){ aviso(erroAmigavel(e), true); }
-  finally{ b.disabled = false; b.textContent = txt; }
+  finally{ b.textContent = txt; renderPrevias(); }
 }
 function renderPrevias(){
-  if(!$("#prevInfo")) return;
-  const n = Object.keys(previas).length, tot = produtos.filter(p => !p.oculto && (p.fotos || []).length).length;
-  $("#prevInfo").textContent = n ? `${n} de ${tot} produtos com prévia. O painel atualiza sozinho quando você publica.` : "Ainda não foram geradas. Toque no botão uma vez; depois o painel cuida disso a cada publicação.";
+  const elegiveis = produtos.filter(p => !p.oculto && (p.fotos || []).length);
+  const n = elegiveis.filter(p => previas[p.id]).length;
+  $("#bPrevias").disabled = !elegiveis.length;
+  $("#prevInfo").textContent = elegiveis.length ? `${n} de ${elegiveis.length} produtos com prévia. As prévias são atualizadas ao publicar.` : "Adicione uma foto a um produto visível no catálogo para gerar a prévia.";
 }
 $("#bPrevias").addEventListener("click", gerarTodasPrevias);
 
@@ -4095,9 +4225,12 @@ const diaExcel = iso => new Date(Date.UTC(+iso.slice(0,4), +iso.slice(5,7) - 1, 
 const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const nomeMes = ym => MESES[+ym.slice(5,7) - 1] + "/" + ym.slice(0,4);
 function anosRelatorio(){
-  const anos = new Set([new Date().getFullYear()]);
-  pedidos.filter(p => p.status === "entregue").forEach(p => anos.add(+dataEntrega(p).slice(0,4)));
-  $("#relAno").innerHTML = [...anos].sort((a,b) => b - a).map(a => `<option value="${a}">${a}</option>`).join("") + `<option value="todos">Todos os anos</option>`;
+  const controle = $("#relAno"), atual = controle.value, anos = new Set([new Date().getFullYear()]);
+  pedidos.filter(p => p.status === "entregue").forEach(p => {
+    const ano = +dataEntrega(p).slice(0,4); if(ano > 0) anos.add(ano);
+  });
+  controle.innerHTML = [...anos].sort((a,b) => b - a).map(a => `<option value="${a}">${a}</option>`).join("") + `<option value="todos">Todos os anos</option>`;
+  if(atual === "todos" || anos.has(Number(atual))) controle.value = atual;
 }
 async function gerarRelatorio(){
   if(!pedPronto){ aviso("Os pedidos ainda não foram carregados.", true); return; }
@@ -4231,6 +4364,7 @@ async function gerarRelatorio(){
   finally{ b.disabled = false; b.textContent = txt; }
 }
 $("#bRelatorio").addEventListener("click", gerarRelatorio);
+$("#bCuArq").addEventListener("click", () => $("#cuArq").click());
 $("#cuArq").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if(f) importarCustos(f); });
 
 /* ---------- versões anteriores ---------- */
@@ -4273,11 +4407,9 @@ async function voltarVersao(sha){
   }catch(e){ aviso(erroAmigavel(e), true); }
 }
 $("#bVersoes").addEventListener("click", abrirVersoes);
-$("#sair2").addEventListener("click", () => $("#sair").click());
 function baixar(nome, texto, tipo){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], {type:tipo})); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 $("#bBkPed").addEventListener("click", () => { if(!pedPronto){ aviso("Os pedidos ainda não foram carregados.", true); return; } $("#pedCsv").click(); });
 $("#bBkPedJson").addEventListener("click", () => { if(!pedPronto){ aviso("Os pedidos ainda não foram carregados.", true); return; } baixar(`pedidos-studioprint-${hojeISO()}.json`, JSON.stringify(pedidos, null, 2), "application/json"); marcarCopia(); });
-$("#bBkPed").addEventListener("click", () => { if(pedPronto) marcarCopia(); });
 async function marcarCopia(){ if(custos.ultimaCopia === hojeISO()) return; if(await gravarCustos({...custos, ultimaCopia: hojeISO()})) renderHoje(); }
 $("#bBkCat").addEventListener("click", () => baixar(`catalogo-studioprint-${hojeISO()}.json`, JSON.stringify({produtos, site}, null, 2), "application/json"));
 $("#verLista").addEventListener("click", e => { const b = e.target.closest("[data-voltar]"); if(b) voltarVersao(b.dataset.voltar); });
@@ -4976,6 +5108,14 @@ $("#bDescartar").addEventListener("click", async () => {
 });
 $("#bPublicar").addEventListener("click", publicar);
 async function publicar(){
+  const entradaInvalida = $('#sVisitas[aria-invalid="true"], #sPedApi[aria-invalid="true"]');
+  if(entradaInvalida){
+    irPara("tAjustes");
+    mostrarSecao($("#tAjustes"), "integracoes");
+    entradaInvalida.focus();
+    aviso("Confira o campo destacado antes de publicar.", true);
+    return;
+  }
   if((site.fretes || []).some(f => f.nome.trim() && f.valor == null)){
     aviso("Informe valores válidos em Site e avisos › Fretes. Use 0 para entrega gratuita.", true);
     return;
@@ -5023,7 +5163,7 @@ async function publicar(){
     await api(`${REPO}/git/refs/heads/${CFG.branch}`, {method:"PATCH", body:JSON.stringify({sha: commit.sha})});
     novas.forEach(([n]) => pendentes.delete(n));
     if(prev) previas = prev.novo;
-    shaJson = j.sha; if(js) shaSite = js.sha; marcarOriginal(); render(); renderSite();
+    shaJson = j.sha; if(js) shaSite = js.sha; marcarOriginal(); render(); renderSite(); atualizarStatusIntegracoes();
     aviso("Publicado! O catálogo atualiza em 1 a 2 minutos.");
   }catch(e){ aviso(erroAmigavel(e), true); }
   finally{ b.disabled = false; $("#bDescartar").disabled = false; b.textContent = "Publicar no site"; }
