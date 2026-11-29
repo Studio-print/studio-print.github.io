@@ -640,6 +640,7 @@ label.f{font-size:13px;font-weight:500;color:var(--txt);margin-bottom:5px}
 .top-l{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;padding:6px 0;position:relative}
 .top-l svg{width:15px;height:15px}
 .top-l:hover{color:var(--accent)}
+.top-l[hidden]{display:none}
 .top-l .sbadge{position:absolute;top:-2px;right:-10px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
 .top-sep{width:1px;height:26px;background:var(--borda)}
 .top-user{display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--ink);font-weight:500;padding:4px}
@@ -1158,7 +1159,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
     <nav class="crumb" id="crumb" aria-label="Você está em"></nav>
     <div class="top-acts" id="topNav" hidden>
       <a class="top-l" href="./" target="_blank" rel="noopener" aria-label="Ver catálogo"><span class="lb">Ver catálogo</span><svg aria-hidden="true"><use href="#i-ext"/></svg></a>
-      <button class="top-l" type="button" data-tab="tEntrada" aria-label="Pedidos do site"><span class="lb">Pedidos do site</span><svg aria-hidden="true"><use href="#i-sino"/></svg><b class="sbadge" id="tbEntrada" hidden></b></button>
+      <button class="top-l" type="button" id="atalhoEntrada" data-tab="tEntrada" aria-label="Pedidos do site" hidden><span class="lb">Pedidos do site</span><svg aria-hidden="true"><use href="#i-sino"/></svg><b class="sbadge" id="tbEntrada" hidden></b></button>
       <span class="top-sep" aria-hidden="true"></span>
       <button class="top-user" type="button" id="sair" title="Sair deste aparelho"><span class="ava" aria-hidden="true"><svg><use href="#i-user"/></svg></span><span class="lb">Sair</span></button>
     </div>
@@ -1599,6 +1600,7 @@ dialog.pagina .ed > header,dialog.pagina .ed > nav,dialog.pagina .ed > footer,di
       <button class="btn" type="button" id="pdWa" title="Mensagem no WhatsApp para o cliente">WhatsApp</button>
       <span style="flex:1"></span>
       <button class="btn" type="button" id="pdVoltar">Voltar</button>
+      <button class="btn" type="button" id="pdRevisar" hidden>Ir para revisão</button>
       <button class="btn" type="button" id="pdProx">Próximo</button>
       <button class="btn primary" type="button" id="pdSalvar" title="Atalho: Ctrl + Enter">Salvar pedido</button>
     </footer>
@@ -2182,7 +2184,10 @@ function irPara(id, manter){
   fecharMenus();
   if(id === "tPedidos" && !manter) crmAberto = false;
   if(["tVisao","tPedidos","tClientes"].includes(id)) renderPedidos();
-  if(id === "tEntrada") renderCaixa();
+  if(id === "tEntrada"){
+    renderCaixa();
+    if(Date.now() - entradaLida > 60000) carregarEntrada(true);
+  }
   if(id === "tFilamento") renderFil();
   if(id === "tProdutos" && produtos.length) render();
   if(id === "tAjustes"){ if(pedPronto) anosRelatorio(); renderCustos(); renderPrevias(); }
@@ -2767,27 +2772,45 @@ function tempoAtras(iso){
   const h = Math.round(m / 60); if(h < 24) return `há ${h} h`;
   const d = Math.round(h / 24); return d === 1 ? "ontem" : `há ${d} dias`;
 }
+function chaveCodigo(codigo){ return String(codigo || "").trim().toUpperCase(); }
+function pedidoPeloCodigo(codigo, lista = pedidos){
+  const chave = chaveCodigo(codigo);
+  return chave ? lista.find(p => chaveCodigo(p.codigo) === chave) : undefined;
+}
+function entradasPendentes(){
+  const vistos = new Set(pedidos.map(p => chaveCodigo(p.codigo)));
+  return entradas.filter(x => {
+    const codigo = chaveCodigo(x.dado.codigo);
+    if(!codigo || vistos.has(codigo)) return false;
+    vistos.add(codigo);
+    return true;
+  });
+}
 async function carregarEntrada(silencioso){
   if(carregandoEntrada || !pedPronto) return;
   carregandoEntrada = true;
   try{
+    const anteriores = entradas;
     const lst = await api(`${PED_REPO}/contents/entrada`).catch(e => { if(e.status === 404) return []; throw e; });
     const arqs = (Array.isArray(lst) ? lst : []).filter(f => f.type === "file" && /\.json$/i.test(f.name));
-    const velhas = new Map(entradas.map(x => [x.path, x]));
-    entradas = (await Promise.all(arqs.map(async f => {
+    const velhas = new Map(anteriores.map(x => [x.path, x]));
+    const recebidas = (await Promise.all(arqs.map(async f => {
       const v = velhas.get(f.path); if(v && v.sha === f.sha) return v;
       try{ const c = await api(`${PED_REPO}/contents/${f.path}`); return {path:f.path, sha:c.sha, dado: JSON.parse(textoDeB64(c.content))}; }
-      catch(e){ return null; }
+      catch(e){ return v || null; }
     }))).filter(x => x && x.dado && x.dado.codigo).sort((a,b) => (b.dado.recebido || "").localeCompare(a.dado.recebido || ""));
+    if(entradas !== anteriores) return;
+    entradas = recebidas;
     entradaLida = Date.now();
     renderCaixa();
+    renderHoje();
   }catch(e){ if(!silencioso) aviso(erroAmigavel(e), true); }
   finally{ carregandoEntrada = false; }
 }
 /* transforma o pedido do site em pedido do painel, sempre com os preços do catálogo de hoje */
 function pedidoDeEntrada(d){
-  const e = d.endereco || {}, tipo = (d.entrega && d.entrega.tipo) || "retirada";
-  const cliente = {nome: d.cliente.nome || "", whatsapp: String(d.cliente.whatsapp || "").replace(/\D/g,""), cidade: [e.cidade || (d.entrega && d.entrega.cidade) || "", e.bairro].filter(Boolean).join(", "), endereco: tipo === "retirada" ? "" : textoEndereco(e)};
+  const e = d.endereco || {}, c = d.cliente || {}, tipo = (d.entrega && d.entrega.tipo) || "retirada";
+  const cliente = {nome: c.nome || "", whatsapp: String(c.whatsapp || "").replace(/\D/g,""), cidade: [e.cidade || (d.entrega && d.entrega.cidade) || "", e.bairro].filter(Boolean).join(", "), endereco: tipo === "retirada" ? "" : textoEndereco(e)};
   if(tipo !== "retirada" && (e.rua || e.cep)) cliente.end = {cep:e.cep || "", rua:e.rua || "", numero:e.numero || "", complemento:e.complemento || "", bairro:e.bairro || "", cidade:e.cidade || "", uf:e.uf || ""};
   const ped = {cliente, codigo: d.codigo, origem: "site", itens: [], entrega: {tipo, valor:0, rastreio:""}, pagamento: {forma:"Pix", pago:0}};
   (d.itens || []).forEach(i => {
@@ -2817,20 +2840,26 @@ async function apagarEntrada(x, motivo){
     await api(`${PED_REPO}/contents/${x.path}`, {method:"DELETE", body:JSON.stringify({message:`${motivo} ${x.dado.codigo}`, sha:x.sha})});
   }catch(e){
     if(e.status !== 404){
-      if(e.status === 409 || e.status === 422){ try{ const c = await api(`${PED_REPO}/contents/${x.path}`); await api(`${PED_REPO}/contents/${x.path}`, {method:"DELETE", body:JSON.stringify({message:`${motivo} ${x.dado.codigo}`, sha:c.sha})}); }catch(e2){ aviso(erroAmigavel(e2), true); return false; } }
+      if(e.status === 409 || e.status === 422){
+        await carregarEntrada(true);
+        aviso("A entrada do site mudou. Confira a versão atual na caixa de entrada.", true);
+        return false;
+      }
       else { aviso(erroAmigavel(e), true); return false; }
     }
   }
-  entradas = entradas.filter(y => y.path !== x.path); renderCaixa(); return true;
+  entradas = entradas.filter(y => y.path !== x.path || y.sha !== x.sha);
+  renderCaixa(); renderHoje();
+  return true;
 }
 document.addEventListener("click", async e => {
   const ok = e.target.closest("[data-cxok]"), desc = e.target.closest("[data-cxdesc]"), ver = e.target.closest("[data-cxver]"), at = e.target.closest("#cxAtualizar");
   if(at){ at.disabled = true; try{ await carregarEntrada(); }finally{ at.disabled = false; } return; }
-  if(ver){ abrirPedido(ver.dataset.cxver); return; }
+  if(ver){ verPedido(ver.dataset.cxver); return; }
   if(ok){ const x = entradas.find(y => y.path === ok.dataset.cxok); if(x) abrirPedido(null, null, null, x); return; }
   if(desc){
     const x = entradas.find(y => y.path === desc.dataset.cxdesc); if(!x) return;
-    if(!(await confirmar(`Descartar o pedido ${x.dado.codigo} de ${x.dado.cliente.nome}?`, "Use para pedidos repetidos, de teste ou que o cliente desistiu. Ele sai desta caixa e o cliente não é avisado.", "Descartar"))) return;
+    if(!(await confirmar(`Descartar o pedido ${x.dado.codigo} de ${x.dado.cliente?.nome || "cliente sem nome"}?`, "Use para pedidos repetidos, de teste ou que o cliente desistiu. Ele sai desta caixa e o cliente não é avisado.", "Descartar"))) return;
     if(await apagarEntrada(x, "Descarta pedido do site")) aviso(`Pedido ${x.dado.codigo} descartado.`);
   }
 });
@@ -2900,12 +2929,13 @@ function imprimirEtiqueta(id){
 }
 function renderCaixa(){
   const box = $("#pedCaixa"); if(!box) return;
-  const n = entradas.length;
+  const n = entradasPendentes().length;
+  $("#atalhoEntrada").hidden = !n;
   ["#sbEntrada", "#tbEntrada"].forEach(s => { const b = $(s); if(b){ b.hidden = !n; b.textContent = n; } });
   const av = $("#pedAvisoSite");
   if(av) av.innerHTML = n ? alerta("info", `<p><b>${n === 1 ? "1 pedido novo do site" : n + " pedidos novos do site"}</b> esperando conferência.</p>`, `<button class="btn sm" type="button" data-tab="tEntrada">Ver pedidos do site</button>`) : "";
   if(!pedPronto){ box.innerHTML = `<p class="count">Carregando pedidos…</p>`; return; }
-  const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidos.find(p => p.codigo && p.codigo === d.codigo)}; });
+  const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidoPeloCodigo(d.codigo)}; });
   const rec = ped => { const t = ped.entrega.tipo; return t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}` : "Correios"; };
   const avisos = linhas.filter(l => !l.ja && l.avisos.length);
   box.innerHTML = (avisos.length ? alerta("warn", `<p><b>Confira antes de confirmar:</b></p>${avisos.map(l => `<p>${esc(l.d.codigo)} (${esc(l.ped.cliente.nome || "sem nome")}): ${l.avisos.map(esc).join(" ")}</p>`).join("")}`) : "")
@@ -2930,7 +2960,7 @@ function renderCaixa(){
 
 function renderPedidos(){
   if(!pedPronto) return;
-  renderHoje(); desenharClientes();
+  renderHoje(); renderCaixa(); desenharClientes();
   const abertos = pedidos.filter(p => !FECHADOS.includes(p.status)), atrasados = pedidos.filter(atrasado);
   const filtros = [["abertos","Em aberto", abertos.length], ["atrasados","Atrasados", atrasados.length], ...ST_PED.map(([k,l]) => [k, l, pedidos.filter(p => p.status === k).length]), ["todos","Todos", pedidos.length]];
   $("#pedFiltros").innerHTML = filtros.map(([k,l,n]) => `<button type="button" role="tab" class="ptab${k === "atrasados" && n ? " bad" : ""}" aria-selected="${pedFiltro === k}" data-pf="${k}">${l}<span>${n}</span></button>`).join("");
@@ -3405,7 +3435,8 @@ function renderHoje(){
   const uc = custos.ultimaCopia, dc = uc ? dias(uc) : null;
   const copia = dc === null || dc > 30 ? alerta("warn", `<p>${dc === null ? "Você ainda não baixou uma cópia de segurança dos pedidos." : `A última cópia de segurança dos pedidos foi há ${dc} dias.`}</p>`, `<button class="btn sm" type="button" id="hojeCopia">Baixar cópia agora</button>`) : "";
   const d = new Date(hoje + "T12:00:00");
-  const site3 = entradas.slice(0, 3).map(x => { const c = x.dado.cliente || {}; return `<li><span class="ic">${ic("i-entrada")}</span><span class="tx"><b>${esc(c.nome || "Sem nome")}</b><small>${esc(x.dado.codigo)} · ${esc(tempoAtras(x.dado.recebido))}</small></span><button class="btn sm primary" type="button" data-cxok="${esc(x.path)}">Conferir</button></li>`; });
+  const novas = entradasPendentes();
+  const site3 = novas.slice(0, 3).map(x => { const c = x.dado.cliente || {}; return `<li><span class="ic">${ic("i-entrada")}</span><span class="tx"><b>${esc(c.nome || "Sem nome")}</b><small>${esc(x.dado.codigo)} · ${esc(tempoAtras(x.dado.recebido))}</small></span><button class="btn sm primary" type="button" data-cxok="${esc(x.path)}">Conferir</button></li>`; });
   const estoque = pedidos.some(p => p.estoquePendente) ? alerta("warn", "<p>Há baixas ou devoluções de estoque pendentes.</p>", '<button class="btn sm" type="button" data-sync-estoque>Sincronizar estoque</button>') : "";
   el.innerHTML = estoque + copia + `<section class="resumo-dia" aria-labelledby="hojeTit">
     <header><h2 id="hojeTit">Resumo diário</h2><div class="acts"><span class="quando">${ic("i-relogio")}${DIAS_SEM[d.getDay()]}, ${dataBR(hoje).slice(0, 5)}</span><button class="btn primary" type="button" data-clk="pedNovo">Novo pedido${ic("i-mais")}</button></div></header>
@@ -3413,7 +3444,7 @@ function renderHoje(){
       <article class="bx escuro"><header>${ic("i-tend")}<h3>A receber</h3><span class="n">${aReceber.length} pedido${aReceber.length === 1 ? "" : "s"}</span></header>
         <div class="corpo"><div class="fin"><span>Total a receber</span><span class="dir">Vendido em ${meses[+mes.slice(5, 7) - 1]}</span><b>${brl(receberV)}</b><b class="dir">${brl(doMes.reduce((s, p) => s + totais(p).total, 0))}</b><span></span><span class="dir">${doMes.length} pedido${doMes.length === 1 ? "" : "s"}</span></div>
         <div class="fin-pe">${ic("i-relogio")}<span>${atras.length ? `<b style="color:#FF9C94">${atras.length} pedido${atras.length > 1 ? "s" : ""} atrasado${atras.length > 1 ? "s" : ""}</b>` : "Nenhum pedido atrasado"} · ${emAberto.length} em aberto</span></div></div></article>
-      <article class="bx"><header>${ic("i-entrada")}<h3>Pedidos do site</h3><span class="n">${entradas.length} novo${entradas.length === 1 ? "" : "s"}</span></header>
+      <article class="bx"><header>${ic("i-entrada")}<h3>Pedidos do site</h3><span class="n">${novas.length} novo${novas.length === 1 ? "" : "s"}</span></header>
         <div class="corpo">${site3.length ? `<ul class="lista-dia">${site3.join("")}</ul>` : `<div class="vazio-bx">${ic("i-doc")}<span>Nenhum pedido novo do site</span></div>`}</div>
         <footer><button type="button" data-tab="tEntrada">Ver pedidos do site${ic("i-seta")}</button></footer></article>
       <article class="bx"><header>${ic("i-carrinho")}<h3>Pedidos</h3><span class="n">${emAberto.length} em aberto</span></header>
@@ -4163,7 +4194,7 @@ $("#verLista").addEventListener("click", e => { const b = e.target.closest("[dat
 document.querySelectorAll("[data-verfechar]").forEach(b => b.addEventListener("click", () => $("#dVersoes").close()));
 
 /* ---------- colar pedido do WhatsApp ---------- */
-let colado = null;
+let colado = null, foneAutomatico = "";
 function lerMensagem(txt){
   const r = {nome:"", fone:"", itens:[], receber:"", cep:"", gravar:"", cor:"", totalMsg:null, frete:null, sobras:[]};
   const linhas = String(txt||"").replace(/\r/g,"").split("\n").map(l => l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/, "").trim()).filter(Boolean);
@@ -4208,27 +4239,68 @@ function lerMensagem(txt){
   if(r.cor){ const alvo = r.itens.filter(i => !i.cor); if(alvo.length === 1) alvo[0].cor = r.cor; else r.sobras.push("Cores: " + r.cor); }
   return r;
 }
-function previaColar(){
-  const r = lerMensagem($("#colTexto").value);
-  if(!$("#colFone").value.trim() && r.fone){ const d = r.fone.slice(-11); $("#colFone").value = d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d; }
+function entradaPeloCodigo(codigo){
+  const chave = chaveCodigo(codigo);
+  return chave ? entradas.find(x => chaveCodigo(x.dado.codigo) === chave) : undefined;
+}
+function previaColar(atualizarFone = true){
+  const texto = $("#colTexto").value.trim(), campoFone = $("#colFone");
+  const r = lerMensagem(texto);
+  const novoFone = fmtFone(r.fone);
+  if(atualizarFone){
+    campoFone.setCustomValidity("");
+    if(!campoFone.value.trim() || campoFone.value === foneAutomatico) campoFone.value = novoFone;
+  }
+  foneAutomatico = novoFone;
+  const existente = pedidoPeloCodigo(r.codigo);
+  const entrada = existente ? null : entradaPeloCodigo(r.codigo);
+  $("#colCriar").textContent = existente ? "Abrir pedido existente" : entrada ? "Conferir pedido do site" : "Conferir e criar pedido";
+  $("#colCriar").disabled = !(existente || entrada || r.itens.length);
+  if(existente || entrada){
+    colado = r;
+    $("#colPrev").innerHTML = existente
+      ? `<p>Este código já está no pedido <b>${esc(existente.id)}</b>.</p>`
+      : "<p>Este código já chegou pela caixa de entrada. Confira os dados enviados pelo catálogo.</p>";
+    return;
+  }
   colado = r.itens.length ? r : null;
-  $("#colCriar").disabled = !colado;
-  if(!$("#colTexto").value.trim()){ $("#colPrev").innerHTML = ""; return; }
+  if(!texto){ $("#colPrev").innerHTML = ""; return; }
   if(!r.itens.length){ $("#colPrev").innerHTML = `<p class="bad">Não encontrei produtos nessa mensagem. Confira se colou a mensagem inteira, com as linhas que começam com a quantidade (ex.: 2x P-09).</p>`; return; }
   const soma = r.itens.reduce((s,i) => s + i.qtd*i.preco, 0);
   const confere = r.totalMsg === null ? "" : Math.abs(soma - r.totalMsg) < 0.01 ? `<p class="ok">Total confere com a mensagem: ${brl(soma)}</p>` : `<p class="bad">Atenção: a soma dos itens dá ${brl(soma)} e a mensagem diz ${brl(r.totalMsg)}. Confira os preços.</p>`;
   const faltando = r.itens.filter(i => !i.achado).length ? `<p class="bad">Algum código não existe mais no catálogo: ele entra como item avulso para você conferir.</p>` : "";
+  const telefone = r.fone && telefoneCliente(campoFone.value) !== r.fone
+    ? '<p class="bad">Confira o WhatsApp digitado. Ele é diferente do número na mensagem.</p>' : "";
   $("#colPrev").innerHTML = `<b>${r.itens.length} ite${r.itens.length>1?"ns":"m"} encontrado${r.itens.length>1?"s":""}${r.nome ? " | cliente: " + esc(r.nome) : ""}</b>
-    <ul>${r.itens.map(i => `<li>${esc(linhaItem(i))}<span>${brl(i.qtd*i.preco)}</span></li>`).join("")}</ul>${confere}${faltando}
+    <ul>${r.itens.map(i => `<li>${esc(linhaItem(i))}<span>${brl(i.qtd*i.preco)}</span></li>`).join("")}</ul>${confere}${faltando}${telefone}
     ${r.receber ? `<p class="hint" style="margin:0">Receber: ${esc(r.receber)}${r.frete !== null ? " | entrega " + brl(r.frete) : ""}${r.cep ? " | " + esc(r.cep) : ""}</p>` : ""}`;
 }
 $("#pedColar").addEventListener("click", () => { $("#colTexto").value = ""; $("#colFone").value = ""; previaColar(); $("#dColar").showModal(); setTimeout(() => $("#colTexto").focus(), 30); });
-$("#colTexto").addEventListener("input", previaColar);
+$("#colTexto").addEventListener("input", () => previaColar());
+$("#colFone").addEventListener("input", () => {
+  $("#colFone").setCustomValidity("");
+  previaColar(false);
+});
 document.querySelectorAll("[data-colfechar]").forEach(b => b.addEventListener("click", () => $("#dColar").close()));
 $("#colCriar").addEventListener("click", () => {
   if(!colado) return;
-  colado.foneDigitado = $("#colFone").value.replace(/\D/g,"");
-  $("#dColar").close(); abrirPedido(null, null, colado); colado = null;
+  const existente = pedidoPeloCodigo(colado.codigo);
+  const entrada = existente ? null : entradaPeloCodigo(colado.codigo);
+  const campoFone = $("#colFone");
+  if(!existente && !entrada){
+    if(!colado.itens.length){ previaColar(); return; }
+    colado.foneDigitado = telefoneCliente(campoFone.value);
+    if(campoFone.value.trim() && !colado.foneDigitado){
+      campoFone.setCustomValidity("Informe o WhatsApp com DDD.");
+      campoFone.reportValidity();
+      return;
+    }
+  }
+  $("#dColar").close();
+  if(existente) verPedido(existente.id);
+  else if(entrada) abrirPedido(null, null, null, entrada);
+  else abrirPedido(null, null, colado);
+  colado = null;
 });
 function abrirPedido(id, repetirDe, deMensagem, deEntrada){
   const base = id ? pedidos.find(p => p.id === id) : null;
@@ -4308,10 +4380,10 @@ function checarPasso(n){
   }
   return "";
 }
-function irPasso(n){
+function irPasso(n, revisar = false){
   if(n === passo) return;
   if(n > passo){
-    if(ehNovo && n > maxVisto + 1) n = maxVisto + 1;
+    if(ehNovo && !revisar && n > maxVisto + 1) n = maxVisto + 1;
     for(let s = passo; s < n; s++){ const e = checarPasso(s); if(e){ mostrarPasso(s); $("#pdErr").textContent = e; return; } }
   }
   mostrarPasso(n);
@@ -4332,6 +4404,7 @@ function mostrarPasso(n){
   $("#pdWa").textContent = edPed.status === "novo" ? "Salvar e abrir orçamento" : "WhatsApp";
   document.querySelector("#dPed .pdbar").hidden = n === 1;
   $("#pdVoltar").hidden = n === 1;
+  $("#pdRevisar").hidden = !(ehNovo && n >= 2 && n < 5);
   $("#pdProx").hidden = n === 5;
   $("#pdProx").textContent = n < 5 ? `Próximo: ${PASSOS[n]}` : "";
   $("#pdProx").classList.toggle("primary", ehNovo);
@@ -4343,6 +4416,7 @@ function mostrarPasso(n){
 }
 $("#pdPassos").addEventListener("click", e => { const b = e.target.closest("[data-ir]"); if(b && !b.disabled) irPasso(+b.dataset.ir); });
 $("#pdProx").addEventListener("click", () => irPasso(passo + 1));
+$("#pdRevisar").addEventListener("click", () => irPasso(5, true));
 $("#pdVoltar").addEventListener("click", () => mostrarPasso(passo - 1));
 $("#pdSalvar").addEventListener("click", () => salvarPedido());
 const PARTES = [["filamento","Filamento"],["luz","Conta de luz"],["desgaste","Desgaste da impressora"],["embalagem","Embalagem"],["maoObra","Sua mão de obra"],["outros","Outros custos"]];
@@ -4687,6 +4761,7 @@ function diferencasPedido(a, b){
   const d = [], ta = totais(a), tb = totais(b);
   if(a.status !== b.status) d.push(`Situação: ${ST_LABEL[a.status]} → ${ST_LABEL[b.status]}`);
   if((a.prazo||"") !== (b.prazo||"")) d.push(`Pronto até: ${dataBR(a.prazo) || "(vazio)"} → ${dataBR(b.prazo) || "(vazio)"}`);
+  if(Boolean(a.prazoAuto) !== Boolean(b.prazoAuto)) d.push(b.prazoAuto ? "Prazo calculado pelos produtos" : "Prazo definido manualmente");
   const camposItens = p => (p.itens || []).map(i => [i.produto,i.nome,i.cor || "",i.nome_gravado || "",Number(i.qtd),Number(i.preco),i.montado ?? null]);
   if(JSON.stringify(camposItens(a)) !== JSON.stringify(camposItens(b))) d.push("Itens alterados");
   if(percentual(a.descontoPercentual) !== percentual(b.descontoPercentual)) d.push(`Desconto: ${percentual(a.descontoPercentual)}% → ${percentual(b.descontoPercentual)}%`);
@@ -4745,14 +4820,17 @@ async function gravarPedidoDoFormulario(jaConfirmado){
   if(pedido.responsavel) lembrar("sp_resp", pedido.responsavel);
   const atualizarExistente = novo ? null : upsert(pedido);
   const ok = await gravarPedidos(lista => {
-    if(pedido.codigo && lista.some(p => p.codigo === pedido.codigo && (novo || p.id !== pedido.id))) throw new Error("Já existe um pedido com este código. Abra o pedido existente para editar.");
+    if(pedidoPeloCodigo(pedido.codigo, novo ? lista : lista.filter(p => p.id !== pedido.id))) throw new Error("Já existe um pedido com este código. Abra o pedido existente para editar.");
     if(novo && lista.some(p => p.id === pedido.id)) pedido.id = proximoPedido(lista);
     return atualizarExistente ? atualizarExistente(lista) : [...lista,pedido];
   }, `${novo ? "Novo pedido" : "Atualiza pedido"} ${pedido.id}`);
   if(ok){
     const id = pedido.id;
     $("#dPed").close();
-    if(novo && ent) await apagarEntrada(ent, "Confirma pedido do site");
+    if(novo && ent && !await apagarEntrada(ent, "Confirma pedido do site")){
+      aviso(`Pedido ${id} salvo. Confira a entrada do site, que continua na caixa.`, true);
+      return pedido;
+    }
     avisoPedidoSalvo(pedido);
   }
   return ok ? pedido : null;
