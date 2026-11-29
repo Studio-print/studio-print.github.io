@@ -163,9 +163,10 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 .fil.off .in{color:var(--muted);text-decoration:line-through}
 .toggle{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
 .toggle input{width:18px;height:18px}
-.av{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}
-.av .alvo{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
-.av .alvo label{display:flex;align-items:center;gap:5px}
+.aviso-editor{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}
+.aviso-editor .alvo{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
+.aviso-editor .alvo label{display:flex;align-items:center;gap:5px}
+.aviso-editor textarea{width:100%;min-width:0;min-height:120px;line-height:1.5}
 .ct{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr) auto;gap:8px;align-items:center}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 .picker button{border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;background:#E4E7EC}
@@ -2525,7 +2526,7 @@ function renderSite(){
       <input class="in" value="${esc(f.nome)}" data-fnome="${k}" aria-label="Nome da cor">
       <label class="toggle"><input type="checkbox" data-fdisp="${k}" ${f.disponivel!==false?"checked":""}> Disponível</label>
       <button class="btn icon rm" type="button" data-frm="${k}" aria-label="Remover ${esc(f.nome)}"><svg><use href="#i-x"/></svg></button></div>`).join("");
-  $("#sAv").innerHTML = (site.avisos||[]).map((a,k) => `<div class="av">
+  $("#sAv").innerHTML = (site.avisos||[]).map((a,k) => `<div class="aviso-editor">
       <textarea class="in" data-avtxt="${k}" aria-label="Texto do aviso ${k+1}">${esc(a.texto)}</textarea>
       <div class="alvo"><span class="hint" style="margin:0">Mostrar em:</span>${ALVOS().map(([v,l]) => `<label><input type="checkbox" data-avk="${k}" value="${esc(v)}" ${(a.para||[]).includes(v)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
       <div style="display:flex;gap:6px">
