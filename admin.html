@@ -2756,6 +2756,8 @@ const linhaItem = i => `${i.qtd}x ${i.nome}${i.cor ? " (" + i.cor + ")" : ""}${i
 const resumoItens = p => (p.itens||[]).map(linhaItem).join(", ");
 
 let carregandoDadosPrivados = false, erroDadosPrivados = false;
+const custosValidos = v => v && typeof v === "object" && !Array.isArray(v) && (v.itens === undefined || (v.itens && typeof v.itens === "object" && !Array.isArray(v.itens)));
+const filamentoValido = v => v && typeof v === "object" && !Array.isArray(v) && (v.cores === undefined || (Array.isArray(v.cores) && v.cores.every(c => c && typeof c === "object" && typeof c.nome === "string"))) && (v.compras === undefined || (Array.isArray(v.compras) && v.compras.every(c => c && typeof c === "object" && typeof c.data === "string" && typeof c.cor === "string" && Number.isFinite(Number(c.gramas)) && Number(c.gramas) >= 0)));
 function lerDadosPrivados(arquivo, nome, valida){
   if(!arquivo) return null;
   let dado;
@@ -2786,9 +2788,9 @@ async function carregarPedidos(){
     const c = await api(`${PED_REPO}/contents/pedidos.json`).catch(e => { if(e.status === 404) return null; throw e; });
     const lista = lerDadosPrivados(c, "pedidos.json", Array.isArray) || [];
     const cc = await api(`${PED_REPO}/contents/custos.json`).catch(e => { if(e.status === 404) return null; throw e; });
-    const cv = lerDadosPrivados(cc, "custos.json", v => v && typeof v === "object" && !Array.isArray(v) && (v.itens === undefined || (v.itens && typeof v.itens === "object" && !Array.isArray(v.itens))));
+    const cv = lerDadosPrivados(cc, "custos.json", custosValidos);
     const fj = await api(`${PED_REPO}/contents/filamento.json`).catch(e => { if(e.status === 404) return null; throw e; });
-    const fv = lerDadosPrivados(fj, "filamento.json", v => v && typeof v === "object" && !Array.isArray(v) && (v.cores === undefined || Array.isArray(v.cores)) && (v.compras === undefined || Array.isArray(v.compras)));
+    const fv = lerDadosPrivados(fj, "filamento.json", filamentoValido);
     pedidos = lista; shaPed = c?.sha || null;
     custos = {itens:{}, taxaCartao:0.05, ...cv}; shaCustos = cc?.sha || null;
     fil = {cores:[], compras:[], alerta:200, ...fv}; shaFil = fj?.sha || null;
@@ -2819,7 +2821,7 @@ async function gravarCustos(novo){
     if(e.status === 409 || e.status === 422){
       try{
         const c = await api(`${PED_REPO}/contents/custos.json`);
-        const remoto = JSON.parse(textoDeB64(c.content));
+        const remoto = lerDadosPrivados(c, "custos.json", custosValidos);
         const campos = [...new Set([...Object.keys(base), ...Object.keys(novo)])].filter(k => JSON.stringify(base[k]) !== JSON.stringify(novo[k]));
         if(campos.some(k => JSON.stringify(base[k]) !== JSON.stringify(remoto[k]))){
           custos = remoto; shaCustos = c.sha; renderCustos();
@@ -3504,7 +3506,8 @@ async function gravarFil(novo, msg){
     catch(e){
       if(e.status !== 409 && e.status !== 422) throw e;
       const c = await api(`${PED_REPO}/contents/filamento.json`);
-      fil = JSON.parse(textoDeB64(c.content)); shaFil = c.sha; renderFil(); renderHoje();
+      const remoto = lerDadosPrivados(c, "filamento.json", filamentoValido);
+      fil = {cores:[], compras:[], alerta:200, ...remoto}; shaFil = c.sha; renderFil(); renderHoje();
       throw new Error("O filamento mudou em outro aparelho. Confira o saldo atualizado e repita a operação.");
     }
     fil = novo; shaFil = r.content.sha; renderFil(); renderHoje(); return true;
@@ -3524,7 +3527,7 @@ function corDoItem(nome){
 const gramasItem = i => { const c = i.produto && i.produto !== "__outro" ? custoDe(i.produto) : null; return c && c.gramas ? c.gramas * (Number(i.qtd) || 0) : 0; };
 function estadoFil(){
   const est = new Map(fil.cores.map(c => [c.nome, {cor:c, saldo:Number(c.saldo) || 0, usado:0, comprado:0, fila:0}]));
-  fil.compras.forEach(k => { const e = est.get(k.cor); if(e && k.data > (e.cor.desde || "")){ e.saldo += k.gramas; e.comprado += k.gramas; } });
+  fil.compras.forEach(k => { const e = est.get(k.cor); if(e && k.data > (e.cor.desde || "")){ e.saldo += Number(k.gramas); e.comprado += Number(k.gramas); } });
   const semCor = {};
   pedidos.forEach(p => {
     const quando = entrouProducao(p), naFila = !quando && (p.status === "novo" || p.status === "fila");
@@ -3550,7 +3553,7 @@ function renderFil(){
   pedidos.forEach(p => { const q = entrouProducao(p); if(!q || q.slice(0, 7) !== mes) return;
     (p.itens || []).forEach(i => { usadoMes += gramasItem(i); const pt = partesDoItem(i); if(pt && pt.filamento) custoMes += pt.filamento * (Number(i.qtd) || 0); }); });
   const nomeMes = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][+mes.slice(5, 7) - 1];
-  const gastoMes = comprasMes.reduce((s, k) => s + (Number(k.valor) || 0), 0), gMes = comprasMes.reduce((s, k) => s + k.gramas, 0);
+  const gastoMes = comprasMes.reduce((s, k) => s + (Number(k.valor) || 0), 0), gMes = comprasMes.reduce((s, k) => s + Number(k.gramas), 0);
   const sc = Object.entries(semCor).filter(([n]) => n !== "sem cor");
   $("#filResumo").innerHTML = (!temGramas ? alerta("warn", `<p>Importe a planilha de precificação em Ajustes > Custos dos produtos: é dela que vem o peso de cada peça.</p>`) : "")
     + (sc.length ? alerta("bad", `<p>Cores dos pedidos sem rolo cadastrado: ${sc.map(([n, g]) => `${esc(n)} (${fmtG(g)})`).join(", ")}. Adicione a cor com o mesmo nome usado no pedido.</p>`) : "")
