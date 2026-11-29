@@ -1025,7 +1025,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .tb-busca .btn{min-height:38px}
 .seletor-movel{display:none}
 @media (max-width:1100px){
-  #pedFiltros,#prodFiltros{display:none}
+  #pedFiltros,#prodFiltros,#cliFiltros{display:none}
   .seletor-filtros:not([hidden]){display:grid}
 }
 @media (max-width:900px){
@@ -1512,7 +1512,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
           <button class="btn" type="button" id="cAdd">Adicionar cor</button>
         </div>
       </fieldset>
-      <div class="err" id="edErr" role="alert"></div>
+      <div class="err" id="edErr" role="alert" tabindex="-1"></div>
     </div>
     <footer><span style="flex:1"></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar produto</button></footer>
   </form>
@@ -2190,13 +2190,23 @@ $("#fEd").addEventListener("submit", async e => {
     : preco > 5000 ? "Confira o preço: passou de R$ 5.000." : !edFotos.length ? "Adicione pelo menos uma foto." : "";
   const pzA = parseInt($("#ePzMin").value, 10), pzB = parseInt($("#ePzMax").value || $("#ePzMin").value, 10);
   const erroPz = !(pzA > 0 && pzB >= pzA && pzB <= 60) ? "Preencha a produção em dias úteis, por exemplo 2 a 3." : "";
-  if(erro || erroPz){ $("#edErr").textContent = erro || erroPz; return; }
+  if(erro || erroPz){
+    $("#edErr").textContent = erro || erroPz;
+    const alvo = !id || !/^[A-Z0-9-]+$/.test(id) || produtos.some((p,k) => p.id === id && k !== edIdx) ? "#eId"
+      : !nome ? "#eNome" : !cat ? "#eCat" : !Number.isFinite(preco) || preco <= 0 || preco > 5000 ? "#ePreco"
+      : !edFotos.length ? "#addFotoLbl" : "#ePzMin";
+    const campo = $(alvo);
+    campo.scrollIntoView({block:"center"});
+    if(alvo === "#addFotoLbl"){ campo.tabIndex = -1; }
+    campo.focus({preventScroll:true});
+    return;
+  }
   const p = {id, nome, categoria:cat, preco};
   const un = $("#eUn").value.trim(); if(un) p.unidade = un;
   p.status = $("#eStatus").value; p.personalizado = $("#ePers").checked; p.lancamento = $("#eLanc").checked;
   if($("#eMont").value === "kit"){
     const ex = $("#eMontExtra").value.trim() ? precoDe($("#eMontExtra").value) : 0;
-    if(isNaN(ex) || ex < 0 || ex > 1000){ $("#edErr").textContent = "Adicional para enviar montado: use só números, ex.: 5. Deixe vazio se não oferece montado."; return; }
+    if(isNaN(ex) || ex < 0 || ex > 1000){ $("#edErr").textContent = "Adicional para enviar montado: use só números, ex.: 5. Deixe vazio se não oferece montado."; $("#eMontExtra").focus(); return; }
     p.montagem = ex > 0 ? {extra: ex} : {};
   }
   const kr = kitDeTexto($("#eKit").value, preco);
@@ -3386,11 +3396,12 @@ function listaClientes(){
   pedidos.filter(p => p.status !== "cancelado").forEach(p => {
     const c = p.cliente || {}, chave = chaveCliente(c);
     if(!chave) return;
-    const a = mapa.get(chave) || {nome:"", whatsapp:"", cidade:"", endereco:"", pedidos:[], total:0, prods:{}};
+    const a = mapa.get(chave) || {nome:"", whatsapp:"", cidade:"", endereco:"", pedidos:[], total:0, fretePendente:false, prods:{}};
     const data = p.criado || "";
     if(!a.ultimoPedido || data > a.ult || (data === a.ult && p.id > a.ultimoPedido)){ a.ult = data; a.ultimoPedido = p.id; a.nome = c.nome || a.nome; a.whatsapp = c.whatsapp || a.whatsapp; a.cidade = c.cidade || a.cidade; a.endereco = c.endereco || a.endereco; }
     if(!a.prim || data < a.prim) a.prim = data;
     a.pedidos.push(p.id); a.total += totais(p).total;
+    a.fretePendente ||= !!p.entrega?.pendente;
     (p.itens || []).forEach(i => { const n = i.nome || ""; if(n) a.prods[n] = (a.prods[n] || 0) + (Number(i.qtd) || 0); });
     mapa.set(chave, a);
   });
@@ -3400,11 +3411,13 @@ function desenharClientes(){
   const box = $("#pedClientes"); if(!box) return;
   const hoje = hojeISO(), dias = iso => iso ? Math.round((new Date(hoje) - new Date(iso)) / 864e5) : null;
   const todos = listaClientes();
-  const filtros = {todos: () => true, voltaram: c => c.pedidos.length >= 2, sumidos: c => dias(c.ult) >= 60};
-  const nomes = {todos:"Todos", voltaram:"Compraram mais de uma vez", sumidos:"Sem comprar há 60 dias ou mais"};
-  const quando = d => d === 0 ? "hoje" : d === 1 ? "ontem" : `há ${d} dias`;
+  const filtros = {todos: () => true, voltaram: c => c.pedidos.length >= 2, sumidos: c => dias(c.ult) !== null && dias(c.ult) >= 60};
+  const nomes = {todos:"Todos", voltaram:"Mais de um pedido", sumidos:"Sem pedidos há 60 dias ou mais"};
+  const quando = d => d === null || !Number.isFinite(d) ? "Data não informada" : d < 0 ? "Data futura" : d === 0 ? "hoje" : d === 1 ? "ontem" : `há ${d} dias`;
   const prods = c => Object.entries(c.prods).sort((a, b) => b[1] - a[1]).map(([n, k]) => `${k}x ${n}`).join(", ");
-  box.innerHTML = `<div class="utabs" role="tablist" aria-label="Filtrar clientes">${Object.keys(nomes).map(k => `<button type="button" role="tab" class="utab" aria-selected="${cliFiltro === k}" data-cf="${k}">${nomes[k]}<span>${todos.filter(filtros[k]).length}</span></button>`).join("")}</div>`
+  const opcoes = Object.keys(nomes).map(k => [k, nomes[k], todos.filter(filtros[k]).length]);
+  box.innerHTML = `<div class="utabs" id="cliFiltros" role="tablist" aria-label="Filtrar clientes">${opcoes.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${cliFiltro === k}" data-cf="${k}">${l}<span>${n}</span></button>`).join("")}</div>
+    <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div>`
     + tabela("cli", {
       busca: "Buscar cliente, cidade ou WhatsApp",
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
@@ -3417,9 +3430,9 @@ function desenharClientes(){
         {k:"fone", t:"WhatsApp", cls:"m-esc", txt:c => fmtFone(c.whatsapp), html:c => `<span class="nw">${esc(fmtFone(c.whatsapp))}</span>`},
         {k:"cid", t:"Cidade", cls:"m-esc", txt:c => c.cidade || "", html:c => `<span class="el" style="max-width:170px">${esc(c.cidade || "")}</span>`},
         {k:"n", t:"Pedidos", num:true, txt:c => String(c.pedidos.length), ord:c => c.pedidos.length, html:c => `${c.pedidos.length}${c.pedidos.length >= 2 ? ` <span class="pill ok">voltou</span>` : ""}`},
-        {k:"tot", t:"Total comprado", num:true, txt:c => brl(c.total), ord:c => c.total, html:c => `<span class="nw">${brl(c.total)}</span>`},
-        {k:"ult", t:"Última compra", txt:c => dataBR(c.ult), ord:c => c.ult || "", html:c => `<span class="nw">${dataBR(c.ult)}</span><span class="sec">${quando(dias(c.ult))}</span>`},
-        {k:"prods", t:"Comprou", cls:"m-esc", txt:prods, html:c => `<span class="el it" title="${esc(prods(c))}">${esc(prods(c))}</span>`}
+        {k:"tot", t:"Total dos pedidos", num:true, txt:c => brl(c.total) + (c.fretePendente ? " + frete a cotar" : ""), ord:c => c.total, html:c => `<span>${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</span>`},
+        {k:"ult", t:"Último pedido", txt:c => dataBR(c.ult), ord:c => c.ult || "", html:c => `<span class="nw">${dataBR(c.ult) || "—"}</span><span class="sec">${quando(dias(c.ult))}</span>`},
+        {k:"prods", t:"Itens pedidos", cls:"m-esc", txt:prods, html:c => `<span class="el it" title="${esc(prods(c))}">${esc(prods(c))}</span>`}
       ]}, desenharClientes);
 }
 $("#pedClientes").addEventListener("click", e => {
@@ -3427,6 +3440,11 @@ $("#pedClientes").addEventListener("click", e => {
   const a = e.target.closest("[data-cped]"); if(a){ verPedido(a.dataset.cped); return; }
   const n = e.target.closest("[data-cnovo]");
   if(n){ const p = pedidos.find(x => x.id === n.dataset.cnovo); abrirPedido(null); if(p && p.cliente) preencherCliente(p.cliente, "deste cliente"); }
+});
+$("#pedClientes").addEventListener("change", e => {
+  if(e.target.id !== "cliSituacao") return;
+  cliFiltro = e.target.value; estadoTb("cli").pag = 1; desenharClientes();
+  $("#cliSituacao").focus({preventScroll:true});
 });
 
 /* ---------- filamento ---------- */
