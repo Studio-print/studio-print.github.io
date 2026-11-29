@@ -2780,14 +2780,27 @@ $("#pedRetry").addEventListener("click", carregarPedidos);
 let custos = {itens:{}, taxaCartao:0.05}, shaCustos = null;
 const custoDe = id => (custos.itens || {})[id] || null;
 async function gravarCustos(novo){
+  const base = JSON.parse(JSON.stringify(custos));
   const corpo = {message:"Atualiza os custos dos produtos", content:b64Texto(JSON.stringify(novo, null, 2) + "\n"), ...(shaCustos ? {sha:shaCustos} : {})};
   try{
     const r = await api(`${PED_REPO}/contents/custos.json`, {method:"PUT", body:JSON.stringify(corpo)});
     custos = novo; shaCustos = r.content.sha; renderCustos(); return true;
   }catch(e){
     if(e.status === 409 || e.status === 422){
-      const c = await api(`${PED_REPO}/contents/custos.json`).catch(() => null); shaCustos = c ? c.sha : null;
-      try{ const r = await api(`${PED_REPO}/contents/custos.json`, {method:"PUT", body:JSON.stringify({...corpo, ...(shaCustos ? {sha:shaCustos} : {sha:undefined})})}); custos = novo; shaCustos = r.content.sha; renderCustos(); return true; }
+      try{
+        const c = await api(`${PED_REPO}/contents/custos.json`);
+        const remoto = JSON.parse(textoDeB64(c.content));
+        const campos = [...new Set([...Object.keys(base), ...Object.keys(novo)])].filter(k => JSON.stringify(base[k]) !== JSON.stringify(novo[k]));
+        if(campos.some(k => JSON.stringify(base[k]) !== JSON.stringify(remoto[k]))){
+          custos = remoto; shaCustos = c.sha; renderCustos();
+          aviso("Os mesmos dados foram alterados em outro aparelho. Confira os valores atualizados e tente novamente.", true);
+          return false;
+        }
+        const atualizado = {...remoto};
+        campos.forEach(k => { if(Object.hasOwn(novo, k)) atualizado[k] = novo[k]; else delete atualizado[k]; });
+        const r = await api(`${PED_REPO}/contents/custos.json`, {method:"PUT", body:JSON.stringify({...corpo, content:b64Texto(JSON.stringify(atualizado, null, 2) + "\n"), sha:c.sha})});
+        custos = atualizado; shaCustos = r.content.sha; renderCustos(); return true;
+      }
       catch(e2){ aviso(erroAmigavel(e2), true); return false; }
     }
     aviso(erroAmigavel(e), true); return false;
@@ -3509,7 +3522,7 @@ function renderFil(){
   $("#filResumo").innerHTML = (!temGramas ? alerta("warn", `<p>Importe a planilha de precificação em Ajustes > Custos dos produtos: é dela que vem o peso de cada peça.</p>`) : "")
     + (sc.length ? alerta("bad", `<p>Cores dos pedidos sem rolo cadastrado: ${sc.map(([n, g]) => `${esc(n)} (${fmtG(g)})`).join(", ")}. Adicione a cor com o mesmo nome usado no pedido.</p>`) : "")
     + alerta("info", `<p><b>Em ${nomeMes}:</b> ${comprasMes.length ? `comprou ${fmtG(gMes)}${gastoMes ? ` por ${brl(gastoMes)}` : ""}` : "nenhuma compra registrada"}. As peças que entraram em produção usaram cerca de ${fmtG(usadoMes)}${custoMes ? ` (${brl(custoMes)} pela planilha de precificação)` : ""}.</p>
-      <p style="margin-top:4px;opacity:.85">O saldo desconta o peso das peças quando o pedido entra em produção. De vez em quando, pese os rolos e use "Pesei o rolo" para acertar.${semCor["sem cor"] ? ` Itens na fila sem cor escolhida: ${fmtG(semCor["sem cor"])} fora da conta.` : ""}</p>`);
+      <p style="margin-top:4px;opacity:.85">O saldo desconta o peso das peças quando o pedido entra em produção. De vez em quando, pese os rolos e use "Pesei o rolo" para acertar.${semCor["sem cor"] ? ` Pedidos na fila ou em produção sem cor informada: ${fmtG(semCor["sem cor"])} fora do cálculo por cor.` : ""}</p>`);
   const urg = e => e.fila - Math.max(0, e.saldo) > 0 ? 0 : e.saldo > 0 && e.saldo < alerta_ ? 1 : e.saldo > 0 ? 2 : 3;
   lista.sort((a, b) => urg(a) - urg(b));
   const sit = e => { const falta = e.fila - Math.max(0, e.saldo); return falta > 0 ? ["bad", "Falta para a fila", "falta"] : e.saldo <= 0 ? ["neutro", "Sem saldo", "zero"] : e.saldo < alerta_ ? ["warn", "Acabando", "baixo"] : ["ok", "Em dia", ""]; };
@@ -3535,9 +3548,11 @@ async function comprei(cor){
     <div class="g2"><div><label class="f" for="fcRolos">Rolos de 1 kg</label><input class="in" id="fcRolos" inputmode="numeric" value="1"></div>
     <div><label class="f" for="fcValor">Quanto pagou no total (R$)</label><input class="in" id="fcValor" inputmode="decimal" placeholder="opcional"></div></div>
     <p class="hint">Rolo de outro tamanho? Escreva os gramas, ex.: 500 g. O valor serve para comparar o gasto real com a planilha de precificação.</p>`, "Registrar compra", () => {
-      const t = $("#fcRolos").value.trim().toLowerCase(), g = /g\s*$/.test(t) ? parseInt(t, 10) : Math.round(num(t) * 1000), v = $("#fcValor").value.trim() ? num($("#fcValor").value) : 0;
+      const t = $("#fcRolos").value.trim().toLowerCase(), gramas = t.match(/^(\d+)\s*g$/);
+      const qtd = precoDe(t), g = gramas ? Number(gramas[1]) : Math.round(qtd * 1000);
+      const valor = $("#fcValor").value.trim(), v = valor ? precoDe(valor) : 0;
       if(!(g > 0 && g <= 50000)) return "Quantidade inválida. Use o número de rolos (ex.: 2) ou os gramas (ex.: 500 g).";
-      if(v < 0) return "Valor inválido.";
+      if(!Number.isFinite(v) || v < 0) return "Valor inválido. Informe um valor em reais.";
       return {cor: $("#fcCor").value, gramas: g, valor: v};
     });
   if(!r) return;
@@ -3550,7 +3565,7 @@ async function pesei(nome){
   const r = await formulario(`Pesei o rolo: ${nome}`, `
     <div><label class="f" for="fpG">Quanto filamento sobrou (g)</label><input class="in" id="fpG" inputmode="numeric" value="${Math.max(0, Math.round(atual))}"></div>
     <p class="hint">Some todos os rolos desta cor. Pese o rolo e tire o peso do carretel vazio (em geral, de 150 a 250 g). Rolo fechado de 1 kg: some 1000.</p>`, "Salvar peso", () => {
-      const g = parseInt($("#fpG").value.replace(/\D/g, ""), 10);
+      const t = $("#fpG").value.trim(), g = /^\d+$/.test(t) ? Number(t) : NaN;
       return g >= 0 && g <= 100000 ? g : "Use só números, em gramas. Ex.: 740.";
     });
   if(r === null) return;
@@ -3563,9 +3578,11 @@ async function novaCor(){
     <div><label class="f" for="fnHex">Cor</label><input class="in" id="fnHex" type="color" value="#D7262E" style="height:42px;padding:4px"></div></div>
     <div><label class="f" for="fnG">Quanto tem agora (g)</label><input class="in" id="fnG" inputmode="numeric" placeholder="Ex.: 1000"></div>
     <p class="hint">Use o mesmo nome que aparece nos pedidos (ex.: Azul royal), para o painel descontar certo.</p>`, "Adicionar cor", () => {
-      const nome = $("#fnNome").value.trim(), g = parseInt(($("#fnG").value || "0").replace(/\D/g, ""), 10) || 0;
+      const nome = $("#fnNome").value.trim(), quantidade = $("#fnG").value.trim();
+      const g = quantidade === "" ? 0 : /^\d+$/.test(quantidade) ? Number(quantidade) : NaN;
       if(!nome) return "Escreva o nome da cor.";
       if(fil.cores.some(c => semAcento(c.nome) === semAcento(nome))) return "Essa cor já está cadastrada.";
+      if(!Number.isSafeInteger(g) || g < 0 || g > 100000) return "Informe um saldo entre 0 e 100000 gramas, usando números inteiros.";
       return {nome, hex: $("#fnHex").value, saldo: g, desde: new Date().toISOString()};
     });
   if(!r) return;
@@ -3582,6 +3599,7 @@ async function coresDoCatalogo(){
   const vistas = new Map(); produtos.forEach(p => (p.cores || []).forEach(c => { const k = semAcento(c.nome); if(c.nome && !vistas.has(k)) vistas.set(k, {nome:c.nome, hex:c.hex || "#cccccc"}); }));
   if(!vistas.size){ aviso("Os produtos não têm cores cadastradas. Use Adicionar cor.", true); return; }
   const novas = [...vistas.values()].filter(c => !fil.cores.some(x => semAcento(x.nome) === semAcento(c.nome)));
+  if(!novas.length){ aviso("As cores usadas no catálogo já estão cadastradas."); return; }
   if(!(await confirmar("Usar as cores do catálogo?", `${novas.map(c => c.nome).join(", ")}.\n\nTodas começam com 0 g. Depois, em cada cor, use "Pesei o rolo" ou "Comprei" para colocar quanto você tem.`, "Adicionar cores"))) return;
   const agora = new Date().toISOString();
   if(await gravarFil({...fil, cores:[...fil.cores, ...novas.map(c => ({...c, saldo:0, desde:agora}))]}, "Filamento: cores do catálogo")) aviso(`${novas.length} cores adicionadas.`);
