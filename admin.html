@@ -2638,7 +2638,7 @@ const FECHADOS = ["entregue","cancelado"];
 const SEM_ATRASO = ["enviado","entregue","cancelado"];
 const ENTREGA = {retirada:"Retirada", abc:"Entrega própria", correios:"Correios", app:"App de entrega"};
 const PRAZO_PADRAO = 7;
-let pedidos = [], shaPed = null, pedFiltro = "abertos", pedPronto = false, edPed = null;
+let pedidos = [], shaPed = null, pedFiltro = "abertos", pedPronto = false, edPed = null, edOriginal = null;
 
 const hojeISO = (mais = 0) => { const d = new Date(); d.setDate(d.getDate() + mais); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 /* dias úteis: sem sábado, domingo e feriados (nacionais, Carnaval e 9 de julho em SP) */
@@ -2955,8 +2955,8 @@ async function gravarPedidos(mudar, msg){
     finally{ $("#pedSalvando").hidden = true; }
   });
 }
-const upsert = ped => {
-  const esperado = JSON.stringify(pedidos.find(x => x.id === ped.id));
+const upsert = (ped, original = pedidos.find(x => x.id === ped.id)) => {
+  const esperado = JSON.stringify(original);
   return lista => {
     const k = lista.findIndex(x => x.id === ped.id);
     if(esperado !== JSON.stringify(lista[k])) throw new Error("Este pedido mudou em outro aparelho. Reabra o pedido antes de gravar.");
@@ -4575,6 +4575,7 @@ $("#colCriar").addEventListener("click", () => {
 });
 function abrirPedido(id, repetirDe, deMensagem, deEntrada, passoEdicao = 5){
   const base = id ? pedidos.find(p => p.id === id) : null;
+  edOriginal = base ? JSON.parse(JSON.stringify(base)) : null;
   if(base) edPed = JSON.parse(JSON.stringify(base));
   else{
     edPed = novoPedidoBase();
@@ -5079,7 +5080,7 @@ async function gravarPedidoDoFormulario(jaConfirmado){
     const bloqueio = mudarStatus(pedido, status);
     if(bloqueio){ mostrarPasso(pedido.entrega.pendente ? 3 : 4); $("#pdErr").textContent = bloqueio; return null; }
   }
-  const anterior = ehNovo ? null : pedidos.find(p => p.id === pedido.id);
+  const anterior = ehNovo ? null : edOriginal;
   const novo = !anterior;
   if(!novo){
     const difs = diferencasPedido(anterior, pedido);
@@ -5089,7 +5090,7 @@ async function gravarPedidoDoFormulario(jaConfirmado){
   if(!pedido.historico?.length) pedido.historico = [{quando:new Date().toISOString(), status:pedido.status}];
   if(novo) pedido.itens.forEach(i => { const cu = custoItem(i); if(cu){ i.custo = cu.total; i.custoMaterial = cu.material; if(cu.partes) i.custoPartes = cu.partes; } });
   if(pedido.responsavel) lembrar("sp_resp", pedido.responsavel);
-  const atualizarExistente = novo ? null : upsert(pedido);
+  const atualizarExistente = novo ? null : upsert(pedido, anterior);
   const ok = await gravarPedidos(lista => {
     if(pedidoPeloCodigo(pedido.codigo, novo ? lista : lista.filter(p => p.id !== pedido.id))) throw new Error("Já existe um pedido com este código. Abra o pedido existente para editar.");
     if(novo && lista.some(p => p.id === pedido.id)) pedido.id = proximoPedido(lista);
