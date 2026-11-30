@@ -1085,7 +1085,13 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .prod-card-acoes .btn{flex:1;justify-content:center}
 @media(min-width:641px){#lista [data-tb="prod"] table{min-width:1080px} #lista [data-tb="prod"] td{padding-top:9px;padding-bottom:9px} #lista [data-tb="prod"] .prod{min-width:210px} #lista [data-tb="prod"] .mini{width:44px;height:44px;flex:none} #lista [data-tb="prod"] .sec{line-height:1.4}}
 /* A lista de pedidos ocupa o espaço disponível e se reorganiza antes de ficar apertada. */
-@media(min-width:1201px){#pedLista [data-tb="ped"] table{table-layout:fixed} #pedLista [data-tb="ped"] th,#pedLista [data-tb="ped"] td{overflow-wrap:anywhere} #pedLista [data-tb="ped"] .nw{white-space:normal} #pedLista [data-tb="ped"] .c-acoes{width:82px}}
+@media(min-width:1201px){#pedLista [data-tb="ped"] table{table-layout:auto} #pedLista [data-tb="ped"] th,#pedLista [data-tb="ped"] td{overflow-wrap:anywhere} #pedLista [data-tb="ped"] td[data-l="Itens"]{min-width:220px} #pedLista [data-tb="ped"] .nw{white-space:normal}}
+#pedLista [data-tb="ped"] tbody td{padding-top:8px;padding-bottom:8px}
+#pedLista [data-tb="ped"] .pedido-fotos{gap:4px}
+#pedLista [data-tb="ped"] .pedido-foto{width:34px;height:34px}
+#pedLista [data-tb="ped"] .pedido-itens-visual .el.it{white-space:normal;overflow-wrap:anywhere;line-height:1.35;max-width:300px}
+@media(max-width:1200px){#pedLista [data-tb="ped"] tbody td{padding:0} #pedLista [data-tb="ped"] tbody tr:not(.tr-vazio){gap:8px 14px;padding:12px 14px} #pedLista [data-tb="ped"] .pedido-itens-visual{flex-wrap:wrap} }
+
 @media(max-width:1200px){
   #pedLista [data-tb="ped"] .tb-rol{overflow-x:visible}
   #pedLista [data-tb="ped"] table,#pedLista [data-tb="ped"] tbody{display:block}
@@ -3442,7 +3448,6 @@ function desenharCrm(lista){
     buscaCurta: "Buscar por cliente, número ou item",
     linhas: lista, vazio: pedidos.length ? "Nenhum pedido nesta situação." : "Nenhum pedido cadastrado. Use Novo pedido ou importe do WhatsApp.",
     linha: p => `data-linha${FECHADOS.includes(p.status) ? ' class="fechado"' : ""}`,
-    acoes: p => acoesPedido(p),
     cols: [
       {k:"id", t:"Nº", txt:p => p.id + " " + (p.codigo || ""), ord:p => p.id, html:p => `<span class="nw"><button type="button" class="lk" data-sel="${esc(p.id)}" data-abre>${esc(p.id)}</button>${p.codigo ? ` <span class="pill site" title="Veio do site: ${esc(p.codigo)}">site</span>` : ""}</span>`},
       {k:"cli", t:"Cliente", txt:p => (p.cliente && p.cliente.nome) || "Sem nome", html:p => `<span class="el" style="max-width:220px">${esc((p.cliente && p.cliente.nome) || "Sem nome")}</span>`},
