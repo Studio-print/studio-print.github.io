@@ -1073,16 +1073,36 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 @media (max-width:900px){.top-l{min-width:36px;min-height:36px;justify-content:center}.top-user{min-height:36px}}
 @media (max-width:640px){.tam button,.pgs button{min-width:36px;height:36px;border-radius:18px}}
 
-.prod-modos{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.prod-modos{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .prod-modos .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 .prod-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;padding:14px}
 .prod-card{border:1px solid #dfe3e8;border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-width:0}
-.prod-card-foto{display:block;width:100%;border:0;padding:0;background:#f2f4f7;cursor:pointer;aspect-ratio:4/3}
-.prod-card-foto img{width:100%;height:100%;object-fit:contain;display:block}
-.prod-card-corpo{padding:14px;display:grid;gap:8px;flex:1;align-content:start}
+.prod-card-foto{display:block;position:relative;flex:0 0 auto;width:100%;border:0;padding:0;background:#f2f4f7;cursor:pointer;aspect-ratio:4/3;overflow:hidden}
+.prod-card-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.prod-card-corpo{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .prod-card-corpo h3{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
-.prod-card-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.prod-card-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .prod-card-acoes .btn{flex:1;justify-content:center}
+@media(min-width:641px){#lista [data-tb="prod"] table{min-width:1080px} #lista [data-tb="prod"] td{padding-top:9px;padding-bottom:9px} #lista [data-tb="prod"] .prod{min-width:210px} #lista [data-tb="prod"] .mini{width:44px;height:44px;flex:none} #lista [data-tb="prod"] .sec{line-height:1.4}}
+/* A lista de pedidos ocupa o espaço disponível e se reorganiza antes de ficar apertada. */
+@media(min-width:1201px){#pedLista [data-tb="ped"] table{table-layout:fixed} #pedLista [data-tb="ped"] th,#pedLista [data-tb="ped"] td{overflow-wrap:anywhere} #pedLista [data-tb="ped"] .nw{white-space:normal} #pedLista [data-tb="ped"] .c-acoes{width:82px}}
+@media(max-width:1200px){
+  #pedLista [data-tb="ped"] .tb-rol{overflow-x:visible}
+  #pedLista [data-tb="ped"] table,#pedLista [data-tb="ped"] tbody{display:block}
+  #pedLista [data-tb="ped"] thead tr:first-child{display:none}
+  #pedLista [data-tb="ped"] thead{display:block}
+  #pedLista [data-tb="ped"] .tr-f:not([hidden]){display:flex;flex-wrap:wrap;gap:4px}
+  #pedLista [data-tb="ped"] .tr-f td{display:block;flex:1 1 140px}
+  #pedLista [data-tb="ped"] tbody tr:not(.tr-vazio){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px;position:relative;border-bottom:1px solid var(--line)}
+  #pedLista [data-tb="ped"] tbody td{display:block;height:auto;padding:0;border:0;background:none!important;min-width:0}
+  #pedLista [data-tb="ped"] tbody td.c-acoes{position:static;transform:none;width:auto;order:10;margin-left:auto}
+  #pedLista [data-tb="ped"] tbody td.num{text-align:left}
+  #pedLista [data-tb="ped"] tbody td.ml::before{content:attr(data-l) ": ";color:var(--muted);font-size:12.5px}
+  #pedLista [data-tb="ped"] .el.it{max-width:min(55vw,400px)}
+}
+.ped-contexto{border:1px solid var(--borda);border-radius:10px;background:#fff;padding:16px;margin:0 0 14px;display:grid;gap:12px}
+.ped-contexto h2{font-size:1rem;margin:0}.ped-contexto p{margin:4px 0 0;color:var(--muted)}
+.ped-resumos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.ped-resumos > div{background:#f5f7fb;border-radius:8px;padding:10px}.ped-resumos strong,.ped-resumos span{display:block}.ped-resumos span{font-size:.85rem;color:var(--muted)}
 .prod-card-filtros{padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
 .pedido-itens-visual{display:flex;align-items:center;gap:8px;min-width:0}
 .pedido-fotos{display:flex;gap:4px;flex-shrink:0}
@@ -1234,6 +1254,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
       <div id="pedAvisoSite"></div>
       <div class="utabs" id="pedFiltros" role="tablist" aria-label="Situação dos pedidos"></div>
       <div class="seletor-movel seletor-filtros" id="pedFiltroMovel"><label for="pedSituacao">Situação</label><select class="in" id="pedSituacao"></select></div>
+      <div id="pedContexto" hidden></div>
       <div id="pedLista"></div>
     </div>
     <p class="count" id="pedMsg" role="status"></p>
@@ -3262,7 +3283,7 @@ function renderPedidos(){
   $("#pedSituacao").innerHTML = opcoesFiltro(filtros, pedFiltro);
   $("#pedHead").hidden = $("#pedFiltros").hidden = $("#pedFiltroMovel").hidden = $("#pedAvisoSite").hidden = !!sel;
   if(pagina === "tPedidos") trilha(sel ? "Pedido " + sel.id : "");
-  if(sel){ $("#pedLista").innerHTML = detalheCrm(sel); marcarSecoes(); return; }
+  if(sel){ $("#pedContexto").hidden = true; $("#pedLista").innerHTML = detalheCrm(sel); marcarSecoes(); return; }
   crmAberto = false;
   let lista = pedidos.filter(p => pedFiltro === "todos" || (pedFiltro === "abertos" ? !FECHADOS.includes(p.status) : pedFiltro === "atrasados" ? atrasado(p) : p.status === pedFiltro));
   lista.sort((a,b) => {
@@ -3271,7 +3292,22 @@ function renderPedidos(){
     if(!fa) return (a.prazo || "9999").localeCompare(b.prazo || "9999");
     return (b.criado || "").localeCompare(a.criado || "");
   });
+  desenharContextoPedidos(lista);
   desenharCrm(lista);
+}
+function desenharContextoPedidos(lista){
+  const box = $("#pedContexto");
+  if(!["abertos", "imprimindo"].includes(pedFiltro)){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const metrica = (rotulo, valor) => `<div><strong>${esc(valor)}</strong><span>${esc(rotulo)}</span></div>`;
+  if(pedFiltro === "abertos"){
+    const conta = st => lista.filter(p => p.status === st).length;
+    box.innerHTML = `<div><h2>Acompanhamento dos pedidos em aberto</h2><p>Todos os pedidos ainda não entregues ou cancelados, em qualquer etapa.</p></div><div class="ped-resumos">${metrica("Aguardando sinal", conta("novo"))}${metrica("Na fila", conta("fila"))}${metrica("Em produção", conta("imprimindo"))}${metrica("Prontos ou enviados", conta("pronto") + conta("enviado"))}</div>`;
+  }else{
+    const pecas = lista.reduce((total, p) => total + (p.itens || []).reduce((n, i) => n + (Number(i.qtd) || 0), 0), 0);
+    const datas = lista.map(p => p.prazo).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x || "")).sort();
+    box.innerHTML = `<div><h2>Acompanhamento da produção</h2><p>Somente pedidos marcados como em produção. Confira as peças e o próximo prazo antes de avançar cada pedido.</p></div><div class="ped-resumos">${metrica("Pedidos em produção", lista.length)}${metrica("Peças nos pedidos", pecas)}${metrica("Próximo prazo", datas.length ? dataBR(datas[0]) : "Sem prazo")}${metrica("Pedidos atrasados", lista.filter(atrasado).length)}</div>`;
+  }
 }
 function verPedido(id){
   if(!pedidos.find(p => p.id === id)) return;
