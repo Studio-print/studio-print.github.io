@@ -1115,20 +1115,27 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 /* Produção por produto, com acesso aos pedidos que compõem cada grupo. */
 #pedFiltroMovel:not([hidden]){display:grid;max-width:340px;margin-top:12px}
 .producao-intro{margin:4px 0 14px;color:var(--muted)}
-.producao-busca{display:block;max-width:420px;margin:0 0 16px}
-.producao-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
-.producao-card{background:#fff;border:1px solid var(--borda);border-radius:10px;overflow:hidden}
-.producao-capa{display:flex;gap:12px;align-items:center;padding:14px}
-.producao-capa .pedido-foto{width:72px;height:72px;flex:none}
+.producao-controles{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.producao-busca{display:block;flex:1 1 260px;max-width:420px}
+.producao-modos{display:flex;align-items:center;gap:8px;margin-left:auto}
+.producao-modos .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.producao-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:stretch}
+.producao-grade.lista{grid-template-columns:minmax(0,1fr)}
+.producao-card{background:#fff;border:1px solid var(--borda);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.producao-capa{display:flex;gap:16px;align-items:center;padding:18px;flex:1;min-height:148px;min-width:0}
+.producao-capa .pedido-foto{width:112px;height:112px;flex:none;object-fit:contain}
+.producao-capa > div{min-width:0}
+.producao-grade.lista .producao-capa{min-height:112px}
+.producao-grade.lista .producao-capa .pedido-foto{width:80px;height:80px}
 .producao-capa h3{font-size:1rem;line-height:1.3;margin:0 0 5px;overflow-wrap:anywhere}
-.producao-capa p{margin:0;color:var(--muted)}
-.producao-card details{border-top:1px solid var(--borda);padding:10px 14px}
+.producao-capa p{margin:0 0 8px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.producao-card details{border-top:1px solid var(--borda);padding:12px 18px}
 .producao-card summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
 .producao-origem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .producao-origem:first-of-type{margin-top:8px}
 .producao-origem span{display:block;overflow-wrap:anywhere}
 @media(max-width:900px){#pedFiltros{display:flex;overflow-x:auto}}
-@media(max-width:640px){#lista [data-tb="prod"] .tb-busca [data-tbad]{display:inline-flex} #lista .prod-card-filtros .tf{min-height:44px} .producao-grade{grid-template-columns:1fr}}
+@media(max-width:640px){#lista [data-tb="prod"] .tb-busca [data-tbad]{display:inline-flex} #lista .prod-card-filtros .tf{min-height:44px} .producao-grade{grid-template-columns:1fr}.producao-capa{min-height:124px;padding:14px}.producao-capa .pedido-foto{width:88px;height:88px}.producao-controles{align-items:stretch}.producao-modos{justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -3332,9 +3339,10 @@ function agruparProducao(lista){
 }
 function desenharProducao(lista){
   const estado = estadoTb("producao"); estado.re = renderPedidos;
+  const modo = lembrar("sp_producao_modo") === "lista" ? "lista" : "cards";
   const busca = semAcento(estado.q.trim());
   const grupos = agruparProducao(lista).filter(g => !busca || semAcento([g.item.nome,g.item.cor,g.item.nome_gravado,...g.origens.map(x => `${x.id} ${x.cliente}`)].join(" ")).includes(busca));
-  $("#pedLista").innerHTML = `<p class="producao-intro">Produtos dos pedidos em produção. Abra um produto para ver os pedidos e clientes.</p><label class="producao-busca"><span class="sr">Buscar produto ou cliente</span><input class="in" type="search" data-tbf="producao" data-k="geral" value="${esc(estado.q)}" placeholder="Buscar produto, cor, cliente ou pedido" aria-label="Buscar produto, cor, cliente ou pedido"></label><div class="producao-grade">${grupos.map(g => {
+  $("#pedLista").innerHTML = `<p class="producao-intro">Produtos dos pedidos em produção. Abra um produto para ver os pedidos e clientes.</p><div class="producao-controles"><label class="producao-busca"><span class="sr">Buscar produto ou cliente</span><input class="in" type="search" data-tbf="producao" data-k="geral" value="${esc(estado.q)}" placeholder="Buscar produto, cor, cliente ou pedido" aria-label="Buscar produto, cor, cliente ou pedido"></label><div class="producao-modos" role="group" aria-label="Visualização da produção"><span>Visualizar:</span><button class="btn sm" type="button" data-producao-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-producao-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div></div><div class="producao-grade${modo === "lista" ? " lista" : ""}">${grupos.map(g => {
     const i = g.item, detalhe = [i.cor ? `Cor: ${i.cor}` : "Cor não informada", i.nome_gravado ? `Nome: ${i.nome_gravado}` : "", i.montado === true ? "Montado" : i.montado === false ? "Para montar" : ""].filter(Boolean).join(" · ");
     return `<article class="producao-card"><div class="producao-capa">${fotoDoItem(i)}<div><h3>${esc(i.nome || "Item sem nome")}</h3><p>${esc(detalhe)}</p><strong>${esc(g.qtd)} ${g.qtd === 1 ? "peça" : "peças"}</strong></div></div><details><summary>Ver pedidos e clientes (${g.origens.length})</summary>${g.origens.map(o => `<div class="producao-origem"><div><strong>${esc(o.cliente)}</strong><span class="hint">${esc(o.qtd)} ${o.qtd === 1 ? "peça" : "peças"} · ${o.prazo ? `prazo ${esc(dataBR(o.prazo))}` : "sem prazo"}</span></div><button class="btn sm" type="button" data-sel="${esc(o.id)}">Pedido ${esc(o.id)}</button></div>`).join("")}</details></article>`;
   }).join("") || `<div class="painel"><p>${busca ? "Nenhum produto encontrado para essa busca." : "Nenhum pedido em produção no momento."}</p></div>`}</div>`;
@@ -3883,6 +3891,8 @@ $("#pedLista").addEventListener("change", async e => {
   if(await gravarPedidos(upsert(p), `Pedido ${p.id}: ${ST_LABEL[p.status]}`)) avisoPedidoSalvo(p);
 });
 $("#pedLista").addEventListener("click", async e => {
+  const modo = e.target.closest("[data-producao-modo]");
+  if(modo){ lembrar("sp_producao_modo", modo.dataset.producaoModo); renderPedidos(); $(`[data-producao-modo="${modo.dataset.producaoModo}"]`)?.focus(); return; }
   const sl = e.target.closest("[data-sel]");
   if(sl){ verPedido(sl.dataset.sel); return; }
   if(e.target.closest("[data-crmvoltar]")){ crmAberto = false; renderPedidos(); const r = $(`#pedLista [data-sel="${crmSel}"]`); if(r){ r.scrollIntoView({block:"center"}); r.focus(); } else window.scrollTo(0, 0); return; }
