@@ -1140,7 +1140,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 /* Padrão de lista e cartões para clientes e pedidos do site. */
 .crm-controles{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
 .crm-filtro{display:grid;gap:4px;min-width:200px;max-width:360px;flex:1}
-.crm-modos{display:flex;align-items:center;gap:8px;margin-left:auto}
+.crm-modos{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
 .crm-modos .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 :is(#pedCaixa,#pedClientes) .prod-grade{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:stretch}
 .crm-card{border:1px solid var(--borda);border-radius:10px;background:#fff;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -2480,7 +2480,7 @@ function tabela(id, cfg, redesenhar){
   const filtros = cfg.semFiltro ? "" : `<tr class="tr-f" id="filtros-${id}"${st.avancado ? "" : " hidden"}>${temA ? "<td class=\"c-acoes\"></td>" : ""}${cols.map(c => `<td class="${cl(c)}">${c.filtro === false ? "" : `<label class="tf">${ic("i-lupa")}<input type="search" data-tbf="${id}" data-k="${c.k}" value="${esc(st.f[c.k] || "")}" placeholder="Filtrar" aria-label="Filtrar ${esc(c.t)}"></label>`}</td>`).join("")}</tr>`;
   const rotulo = cfg.busca || "Buscar na lista";
   const placeholderBusca = cfg.buscaCurta || rotulo;
-  const busca = cfg.semFiltro ? "" : `<div class="tb-busca"><label class="tf">${ic("i-lupa")}<input type="search" data-tbf="${id}" data-k="geral" value="${esc(st.q)}" placeholder="${esc(placeholderBusca)}" aria-label="${esc(rotulo)}"></label><button class="btn sm" type="button" data-tbad="${id}" aria-controls="filtros-${id}" aria-expanded="${st.avancado}">Filtros por coluna${camposAtivos.length ? ` (${camposAtivos.length})` : ""}</button>${filtrando ? `<button class="btn sm" type="button" data-tblimpa="${id}">Limpar filtros</button>` : ""}</div>`;
+  const busca = cfg.semFiltro ? "" : `<div class="tb-busca"><label class="tf">${ic("i-lupa")}<input type="search" data-tbf="${id}" data-k="geral" value="${esc(st.q)}" placeholder="${esc(placeholderBusca)}" aria-label="${esc(rotulo)}"></label>${cfg.filtroNoTopo ? "" : `<button class="btn sm" type="button" data-tbad="${id}" aria-controls="filtros-${id}" aria-expanded="${st.avancado}">Filtros por coluna${camposAtivos.length ? ` (${camposAtivos.length})` : ""}</button>`}${filtrando ? `<button class="btn sm" type="button" data-tblimpa="${id}">Limpar filtros</button>` : ""}</div>`;
   const corpo = vis.length ? vis.map(r => `<tr${cfg.linha ? " " + cfg.linha(r) : ""}>${temA ? `<td class="c-acoes">${menuAcoes(cfg.acoes(r))}</td>` : ""}${cols.map(c => `<td class="${cl(c)}${c.ml || (c.num && c.ml !== false) ? " ml" : ""}" data-l="${esc(c.t)}">${c.html ? c.html(r) : esc(txt(c, r))}</td>`).join("")}</tr>`).join("")
     : `<tr class="tr-vazio"><td colspan="${ncol}">${filtrando ? "Nada encontrado com esse filtro." : cfg.vazio || "Nada por aqui ainda."}</td></tr>`;
   const ini = Math.max(1, Math.min(st.pag - 2, pags - 4)), nums = [];
@@ -3292,7 +3292,8 @@ function imprimirEtiqueta(id){
 }
 let caixaFiltro = "todos";
 function seletorVisao(chave, modo){
-  return `<div class="crm-modos" role="group" aria-label="Visualização"><span>Visualizar:</span><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div>`;
+  const st = estadoTb(chave), ativos = Object.values(st.f).filter(v => String(v || "").trim()).length;
+  return `<div class="crm-modos" role="group" aria-label="Filtros e visualização"><button class="btn sm" type="button" data-tbad="${esc(chave)}" aria-controls="filtros-${esc(chave)}" aria-expanded="${st.avancado}">Filtros por coluna${ativos ? ` (${ativos})` : ""}</button><span>Visualizar:</span><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-crm-modo]"); if(!b) return;
@@ -3326,6 +3327,7 @@ function renderCaixa(){
   box.innerHTML = estado + (avisos.length ? alerta("warn", `<p><b>Confira antes de confirmar:</b></p>${avisos.map(l => `<p>${esc(l.d.codigo)} (${esc(l.ped.cliente.nome || "sem nome")}): ${l.avisos.map(esc).join(" ")}</p>`).join("")}`) : "")
     + `<div class="crm-controles"><label class="crm-filtro" for="cxSituacao">Filtrar por situação<select class="in" id="cxSituacao">${opcoesFiltro(opcoesCx, caixaFiltro)}</select></label>${seletorVisao("cx", modo)}</div>`
     + tabela("cx", {
+      filtroNoTopo: true,
       busca: "Buscar pedido, cliente ou WhatsApp",
       cartao: modo === "cards" ? l => `<article class="crm-card"><h3>${esc(l.ped.cliente.nome || "Sem nome")}</h3><p class="hint">Pedido ${esc(l.d.codigo)} · ${esc(tempoAtras(l.d.recebido))}</p><p>${l.ja ? `<span class="pill neutro">Já confirmado</span>` : l.avisos.length ? `<span class="pill warn">Conferir</span>` : `<span class="pill info">Novo</span>`}</p><div>${itensVisuais(l.ped.itens)}</div><p><strong>${l.ped.entrega.pendente ? `${brl(l.somaHoje)} + frete a cotar` : brl(l.somaHoje + (l.ped.entrega.valor || 0))}</strong></p><p class="hint">${esc(rec(l.ped))}</p><div class="crm-card-acoes">${l.ja ? `<button class="btn primary" type="button" data-cxver="${esc(l.ja.id)}">Abrir pedido</button>` : `<button class="btn primary" type="button" data-cxok="${esc(l.x.path)}">Conferir pedido</button>`}<button class="btn" type="button" data-cxdesc="${esc(l.x.path)}">Descartar</button></div></article>` : null,
       linhas: linhas.filter(filtrosCx[caixaFiltro] || filtrosCx.todos), vazio: caixaFiltro === "todos" ? "Nenhum pedido novo do site. Quando um cliente enviar o pedido pelo catálogo, ele aparece aqui." : "Nenhum pedido nesta situação.",
@@ -3619,6 +3621,7 @@ function desenharClientes(){
   box.innerHTML = `<div class="utabs" id="cliFiltros" role="tablist" aria-label="Filtrar clientes">${opcoes.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${cliFiltro === k}" data-cf="${k}">${l}<span>${n}</span></button>`).join("")}</div>
     <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div><div class="crm-controles">${seletorVisao("cli", modo)}</div>`
     + tabela("cli", {
+      filtroNoTopo: true,
       busca: "Buscar cliente, cidade ou WhatsApp",
       cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button><button class="btn" type="button" data-cnovo="${esc(c.ultimoPedido)}">Novo pedido</button>${c.whatsapp ? `<a class="btn" href="https://wa.me/${esc(foneWa(c.whatsapp))}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></article>` : null,
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
