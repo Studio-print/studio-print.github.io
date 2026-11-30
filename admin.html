@@ -1136,6 +1136,34 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .producao-origem span{display:block;overflow-wrap:anywhere}
 @media(max-width:900px){#pedFiltros{display:flex;overflow-x:auto}}
 @media(max-width:640px){#lista [data-tb="prod"] .tb-busca [data-tbad]{display:inline-flex} #lista .prod-card-filtros .tf{min-height:44px} .producao-grade{grid-template-columns:1fr}.producao-capa{min-height:124px;padding:14px}.producao-capa .pedido-foto{width:88px;height:88px}.producao-controles{align-items:stretch}.producao-modos{justify-content:flex-end}}
+
+/* Padrão de lista e cartões para clientes e pedidos do site. */
+.crm-controles{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
+.crm-filtro{display:grid;gap:4px;min-width:200px;max-width:360px;flex:1}
+.crm-modos{display:flex;align-items:center;gap:8px;margin-left:auto}
+.crm-modos .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+:is(#pedCaixa,#pedClientes) .prod-grade{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:stretch}
+.crm-card{border:1px solid var(--borda);border-radius:10px;background:#fff;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.crm-card h3{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.crm-card p{margin:0;overflow-wrap:anywhere}.crm-card .hint{line-height:1.45}
+.crm-card .pedido-itens-visual{align-items:flex-start}.crm-card .pedido-itens-visual .el{white-space:normal;overflow-wrap:anywhere;max-width:none}
+.crm-card-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.crm-card-acoes .btn{justify-content:center}
+@media(max-width:640px){:is(#pedCaixa,#pedClientes) .prod-grade{grid-template-columns:1fr}:is(#pedCaixa,#pedClientes) .tb-busca [data-tbad]{display:inline-flex}.crm-modos{justify-content:flex-end}.crm-filtro{max-width:none}}
+@media(min-width:1201px){:is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) table{table-layout:fixed} :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) th,:is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) td{overflow-wrap:anywhere} :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .nw{white-space:normal} :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .c-acoes{width:82px}}
+@media(max-width:1200px){
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .tb-rol{overflow-x:visible}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) table,:is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody{display:block}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) thead tr:first-child{display:none}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) thead{display:block}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .tr-f:not([hidden]){display:flex;flex-wrap:wrap;gap:4px}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .tr-f td{display:block;flex:1 1 140px}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody tr:not(.tr-vazio){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px;position:relative;border-bottom:1px solid var(--line)}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody td{display:block;height:auto;padding:0;border:0;background:none!important;min-width:0}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody td.c-acoes{position:static;transform:none;width:auto;order:10;margin-left:auto}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody td.num{text-align:left}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) tbody td.ml::before{content:attr(data-l) ": ";color:var(--muted);font-size:12.5px}
+  :is(#pedCaixa [data-tb="cx"],#pedClientes [data-tb="cli"]) .el.it{max-width:min(55vw,400px)}
+}
 </style>
 </head>
 <body>
@@ -3262,6 +3290,21 @@ function imprimirEtiqueta(id){
   const d = fr.contentWindow.document; d.open(); d.write(html); d.close();
   setTimeout(() => { try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(err){ aviso("Não consegui abrir a impressão. Tente de novo.", true); } setTimeout(() => fr.remove(), 60000); }, 250);
 }
+let caixaFiltro = "todos";
+function seletorVisao(chave, modo){
+  return `<div class="crm-modos" role="group" aria-label="Visualização"><span>Visualizar:</span><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-crm-modo]"); if(!b) return;
+  if(!["cx","cli"].includes(b.dataset.crmModo) || !["lista","cards"].includes(b.dataset.modo)) return;
+  lembrar("sp_visao_" + b.dataset.crmModo, b.dataset.modo);
+  if(b.dataset.crmModo === "cx") renderCaixa(); else desenharClientes();
+  document.querySelector(`[data-crm-modo="${b.dataset.crmModo}"][data-modo="${b.dataset.modo}"]`)?.focus();
+});
+$("#pedCaixa").addEventListener("change", e => {
+  if(e.target.id !== "cxSituacao") return;
+  caixaFiltro = e.target.value; estadoTb("cx").pag = 1; renderCaixa(); $("#cxSituacao")?.focus({preventScroll:true});
+});
 function renderCaixa(){
   const box = $("#pedCaixa"); if(!box) return;
   const n = entradasPendentes().length;
@@ -3277,10 +3320,15 @@ function renderCaixa(){
   const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidoPeloCodigo(d.codigo)}; });
   const rec = ped => { const t = ped.entrega.tipo; return t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}` : "Correios"; };
   const avisos = linhas.filter(l => !l.ja && l.avisos.length);
+  const filtrosCx = {todos:() => true, novos:l => !l.ja && !l.avisos.length, conferir:l => !l.ja && !!l.avisos.length, confirmados:l => !!l.ja};
+  const opcoesCx = [["todos","Todos"],["novos","Novos"],["conferir","Precisam de conferência"],["confirmados","Já confirmados"]].map(([k,l]) => [k,l,linhas.filter(filtrosCx[k]).length]);
+  const modo = lembrar("sp_visao_cx") === "cards" ? "cards" : "lista";
   box.innerHTML = estado + (avisos.length ? alerta("warn", `<p><b>Confira antes de confirmar:</b></p>${avisos.map(l => `<p>${esc(l.d.codigo)} (${esc(l.ped.cliente.nome || "sem nome")}): ${l.avisos.map(esc).join(" ")}</p>`).join("")}`) : "")
+    + `<div class="crm-controles"><label class="crm-filtro" for="cxSituacao">Filtrar por situação<select class="in" id="cxSituacao">${opcoesFiltro(opcoesCx, caixaFiltro)}</select></label>${seletorVisao("cx", modo)}</div>`
     + tabela("cx", {
       busca: "Buscar pedido, cliente ou WhatsApp",
-      linhas, vazio: "Nenhum pedido novo do site. Quando um cliente enviar o pedido pelo catálogo, ele aparece aqui.",
+      cartao: modo === "cards" ? l => `<article class="crm-card"><h3>${esc(l.ped.cliente.nome || "Sem nome")}</h3><p class="hint">Pedido ${esc(l.d.codigo)} · ${esc(tempoAtras(l.d.recebido))}</p><p>${l.ja ? `<span class="pill neutro">Já confirmado</span>` : l.avisos.length ? `<span class="pill warn">Conferir</span>` : `<span class="pill info">Novo</span>`}</p><div>${itensVisuais(l.ped.itens)}</div><p><strong>${l.ped.entrega.pendente ? `${brl(l.somaHoje)} + frete a cotar` : brl(l.somaHoje + (l.ped.entrega.valor || 0))}</strong></p><p class="hint">${esc(rec(l.ped))}</p><div class="crm-card-acoes">${l.ja ? `<button class="btn primary" type="button" data-cxver="${esc(l.ja.id)}">Abrir pedido</button>` : `<button class="btn primary" type="button" data-cxok="${esc(l.x.path)}">Conferir pedido</button>`}<button class="btn" type="button" data-cxdesc="${esc(l.x.path)}">Descartar</button></div></article>` : null,
+      linhas: linhas.filter(filtrosCx[caixaFiltro] || filtrosCx.todos), vazio: caixaFiltro === "todos" ? "Nenhum pedido novo do site. Quando um cliente enviar o pedido pelo catálogo, ele aparece aqui." : "Nenhum pedido nesta situação.",
       linha: () => "data-linha",
       acoes: l => [l.ja ? mi(`Abrir pedido ${l.ja.id}`, `data-cxver="${esc(l.ja.id)}"`) : mi("Conferir e confirmar", `data-cxok="${esc(l.x.path)}"`),
         l.ped.cliente.whatsapp ? miLink("WhatsApp do cliente", `https://wa.me/55${l.ped.cliente.whatsapp.replace(/^55(?=\d{10,11}$)/, "")}`) : "", "<hr>",
@@ -3567,10 +3615,12 @@ function desenharClientes(){
   const quando = d => d === null || !Number.isFinite(d) ? "Data não informada" : d < 0 ? "Data futura" : d === 0 ? "hoje" : d === 1 ? "ontem" : `há ${d} dias`;
   const prods = c => Object.entries(c.prods).sort((a, b) => b[1] - a[1]).map(([n, k]) => `${k}x ${n}`).join(", ");
   const opcoes = Object.keys(nomes).map(k => [k, nomes[k], todos.filter(filtros[k]).length]);
+  const modo = lembrar("sp_visao_cli") === "cards" ? "cards" : "lista";
   box.innerHTML = `<div class="utabs" id="cliFiltros" role="tablist" aria-label="Filtrar clientes">${opcoes.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${cliFiltro === k}" data-cf="${k}">${l}<span>${n}</span></button>`).join("")}</div>
-    <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div>`
+    <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div><div class="crm-controles">${seletorVisao("cli", modo)}</div>`
     + tabela("cli", {
       busca: "Buscar cliente, cidade ou WhatsApp",
+      cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button><button class="btn" type="button" data-cnovo="${esc(c.ultimoPedido)}">Novo pedido</button>${c.whatsapp ? `<a class="btn" href="https://wa.me/${esc(foneWa(c.whatsapp))}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></article>` : null,
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
       linha: () => "data-linha",
       acoes: c => { const ult = c.ultimoPedido;
