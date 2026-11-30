@@ -1111,6 +1111,24 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .it-produto{display:flex;align-items:center;gap:10px;min-width:0}
 .it-produto > span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:640px){.prod-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.prod-card-corpo{padding:10px}.prod-card-acoes .btn{min-width:100%}}
+
+/* Produção por produto, com acesso aos pedidos que compõem cada grupo. */
+#pedFiltroMovel:not([hidden]){display:grid;max-width:340px;margin-top:12px}
+.producao-intro{margin:4px 0 14px;color:var(--muted)}
+.producao-busca{display:block;max-width:420px;margin:0 0 16px}
+.producao-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.producao-card{background:#fff;border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+.producao-capa{display:flex;gap:12px;align-items:center;padding:14px}
+.producao-capa .pedido-foto{width:72px;height:72px;flex:none}
+.producao-capa h3{font-size:1rem;line-height:1.3;margin:0 0 5px;overflow-wrap:anywhere}
+.producao-capa p{margin:0;color:var(--muted)}
+.producao-card details{border-top:1px solid var(--borda);padding:10px 14px}
+.producao-card summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+.producao-origem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.producao-origem:first-of-type{margin-top:8px}
+.producao-origem span{display:block;overflow-wrap:anywhere}
+@media(max-width:900px){#pedFiltros{display:flex;overflow-x:auto}}
+@media(max-width:640px){#lista [data-tb="prod"] .tb-busca [data-tbad]{display:inline-flex} #lista .prod-card-filtros .tf{min-height:44px} .producao-grade{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1253,7 +1271,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
     <div id="pedApp" hidden>
       <div id="pedAvisoSite"></div>
       <div class="utabs" id="pedFiltros" role="tablist" aria-label="Situação dos pedidos"></div>
-      <div class="seletor-movel seletor-filtros" id="pedFiltroMovel"><label for="pedSituacao">Situação</label><select class="in" id="pedSituacao"></select></div>
+      <div class="seletor-movel seletor-filtros" id="pedFiltroMovel"><label for="pedSituacao">Filtrar</label><select class="in" id="pedSituacao"></select></div>
       <div id="pedContexto" hidden></div>
       <div id="pedLista"></div>
     </div>
@@ -2034,13 +2052,13 @@ function render(){
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
   $("#lista").innerHTML = tabela("prod", {
     busca: "Buscar produto, código ou categoria",
-    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${brl(p.preco)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span><span class="hint">${esc(noSite(p))}</span>${badgeMargem(p)}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar produto</button><button class="btn sm" type="button" data-dup="${i}">Duplicar</button>${menuAcoes([mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Mais ações", "btn")}</div></div></article>` : null,
+    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${brl(p.preco)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span><span class="hint">${esc(noSite(p))}</span>${badgeMargem(p)}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar produto</button><button class="btn sm" type="button" data-dup="${i}">Duplicar</button>${menuAcoes([mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Mais ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
     acoes: ({p, i}) => [mi("Editar", `data-edit="${i}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)],
     cols: [
       {k:"nome", t:"Produto", txt:({p}) => p.nome + " " + p.id, ord:({p}) => p.nome,
-        html:({p, i}) => `<span class="prod"><img class="mini" src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy"><span style="min-width:0"><button type="button" class="lk el" data-edit="${i}" data-abre>${esc(p.nome)}</button><span class="sec">${esc(p.id)}${p.personalizado ? " · com nome" : ""}${p.montagem ? " · para montar" : ""}</span></span></span>`},
+        html:({p, i}) => `<span class="prod">${p.fotos?.[0] ? `<img class="mini" src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="mini pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}<span style="min-width:0"><button type="button" class="lk el" data-edit="${i}" data-abre>${esc(p.nome)}</button><span class="sec">${esc(p.id)}${p.personalizado ? " · com nome" : ""}${p.montagem ? " · para montar" : ""}</span></span></span>`},
       {k:"cat", t:"Categoria", cls:"m-esc", txt:({p}) => p.categoria},
       {k:"preco", t:"Preço", num:true, txt:({p}) => brl(p.preco), ord:({p}) => Number(p.preco) || 0,
         html:({p}) => `<span class="nw">${brl(p.preco)}${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`},
@@ -3273,41 +3291,53 @@ function renderCaixa(){
       ]}, renderCaixa);
 }
 
+function abaDePedido(filtro){
+  return filtro === "imprimindo" ? "imprimindo" : ["historico","entregue","cancelado","todos"].includes(filtro) ? "historico" : "abertos";
+}
 function renderPedidos(){
   if(!pedPronto) return;
   renderHoje(); renderCaixa(); desenharClientes();
   const abertos = pedidos.filter(p => !FECHADOS.includes(p.status)), atrasados = pedidos.filter(atrasado);
-  const filtros = [["abertos","Em aberto", abertos.length], ["atrasados","Atrasados", atrasados.length], ...ST_PED.map(([k,l]) => [k, l, pedidos.filter(p => p.status === k).length]), ["todos","Todos", pedidos.length]];
-  $("#pedFiltros").innerHTML = filtros.map(([k,l,n]) => `<button type="button" role="tab" class="ptab${k === "atrasados" && n ? " bad" : ""}" aria-selected="${pedFiltro === k}" data-pf="${k}">${l}<span>${n}</span></button>`).join("");
+  const aba = abaDePedido(pedFiltro);
+  const abas = [["abertos","Em aberto",abertos.length],["imprimindo","Produção",pedidos.filter(p => p.status === "imprimindo").length],["historico","Histórico",pedidos.filter(p => FECHADOS.includes(p.status)).length]];
+  $("#pedFiltros").innerHTML = abas.map(([k,l,n]) => `<button type="button" role="tab" class="ptab" aria-selected="${aba === k}" data-pf="${k}">${l}<span>${n}</span></button>`).join("");
   const sel = crmAberto && pedidos.find(p => p.id === crmSel);
+  const filtros = aba === "historico" ? [["historico","Entregues e cancelados",pedidos.filter(p => FECHADOS.includes(p.status)).length],...["entregue","cancelado"].map(k => [k,ST_LABEL[k],pedidos.filter(p => p.status === k).length]),["todos","Todos os pedidos",pedidos.length]] : [["abertos","Todos em aberto",abertos.length],["atrasados","Atrasados",atrasados.length],...ST_PED.filter(([k]) => !FECHADOS.includes(k)).map(([k,l]) => [k,l,pedidos.filter(p => p.status === k).length])];
   $("#pedSituacao").innerHTML = opcoesFiltro(filtros, pedFiltro);
-  $("#pedHead").hidden = $("#pedFiltros").hidden = $("#pedFiltroMovel").hidden = $("#pedAvisoSite").hidden = !!sel;
+  $("#pedHead").hidden = $("#pedFiltros").hidden = $("#pedAvisoSite").hidden = !!sel;
+  $("#pedFiltroMovel").hidden = !!sel || aba === "imprimindo";
+  $("#pedContexto").hidden = true;
   if(pagina === "tPedidos") trilha(sel ? "Pedido " + sel.id : "");
-  if(sel){ $("#pedContexto").hidden = true; $("#pedLista").innerHTML = detalheCrm(sel); marcarSecoes(); return; }
+  if(sel){ $("#pedLista").innerHTML = detalheCrm(sel); marcarSecoes(); return; }
   crmAberto = false;
-  let lista = pedidos.filter(p => pedFiltro === "todos" || (pedFiltro === "abertos" ? !FECHADOS.includes(p.status) : pedFiltro === "atrasados" ? atrasado(p) : p.status === pedFiltro));
+  let lista = pedidos.filter(p => pedFiltro === "todos" || (pedFiltro === "historico" ? FECHADOS.includes(p.status) : pedFiltro === "abertos" ? !FECHADOS.includes(p.status) : pedFiltro === "atrasados" ? atrasado(p) : p.status === pedFiltro));
   lista.sort((a,b) => {
     const fa = FECHADOS.includes(a.status), fb = FECHADOS.includes(b.status);
     if(fa !== fb) return fa ? 1 : -1;
     if(!fa) return (a.prazo || "9999").localeCompare(b.prazo || "9999");
     return (b.criado || "").localeCompare(a.criado || "");
   });
-  desenharContextoPedidos(lista);
-  desenharCrm(lista);
+  if(aba === "imprimindo") desenharProducao(lista); else desenharCrm(lista);
 }
-function desenharContextoPedidos(lista){
-  const box = $("#pedContexto");
-  if(!["abertos", "imprimindo"].includes(pedFiltro)){ box.hidden = true; box.innerHTML = ""; return; }
-  box.hidden = false;
-  const metrica = (rotulo, valor) => `<div><strong>${esc(valor)}</strong><span>${esc(rotulo)}</span></div>`;
-  if(pedFiltro === "abertos"){
-    const conta = st => lista.filter(p => p.status === st).length;
-    box.innerHTML = `<div><h2>Acompanhamento dos pedidos em aberto</h2><p>Todos os pedidos ainda não entregues ou cancelados, em qualquer etapa.</p></div><div class="ped-resumos">${metrica("Aguardando sinal", conta("novo"))}${metrica("Na fila", conta("fila"))}${metrica("Em produção", conta("imprimindo"))}${metrica("Prontos ou enviados", conta("pronto") + conta("enviado"))}</div>`;
-  }else{
-    const pecas = lista.reduce((total, p) => total + (p.itens || []).reduce((n, i) => n + (Number(i.qtd) || 0), 0), 0);
-    const datas = lista.map(p => p.prazo).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x || "")).sort();
-    box.innerHTML = `<div><h2>Acompanhamento da produção</h2><p>Somente pedidos marcados como em produção. Confira as peças e o próximo prazo antes de avançar cada pedido.</p></div><div class="ped-resumos">${metrica("Pedidos em produção", lista.length)}${metrica("Peças nos pedidos", pecas)}${metrica("Próximo prazo", datas.length ? dataBR(datas[0]) : "Sem prazo")}${metrica("Pedidos atrasados", lista.filter(atrasado).length)}</div>`;
-  }
+function agruparProducao(lista){
+  const grupos = new Map();
+  lista.forEach(p => (p.itens || []).forEach((i, indice) => {
+    const identidadeIncerta = !i.cor || !i.produto || i.produto === "__outro" ? `${p.id}:${indice}` : "";
+    const chave = JSON.stringify([i.produto || "", i.nome || "", i.cor || "", i.nome_gravado || "", i.montado === true ? "montado" : i.montado === false ? "kit" : "nao-informado", identidadeIncerta]);
+    if(!grupos.has(chave)) grupos.set(chave,{item:i, qtd:0, origens:[]});
+    const g = grupos.get(chave), qtd = Number(i.qtd) || 0;
+    g.qtd += qtd; g.origens.push({id:p.id, cliente:p.cliente?.nome || "Sem nome", prazo:p.prazo || "", qtd});
+  }));
+  return [...grupos.values()].sort((a,b) => (a.origens.map(x => x.prazo || "9999").sort()[0] || "9999").localeCompare(b.origens.map(x => x.prazo || "9999").sort()[0] || "9999") || String(a.item.nome || "").localeCompare(String(b.item.nome || ""), "pt-BR"));
+}
+function desenharProducao(lista){
+  const estado = estadoTb("producao"); estado.re = renderPedidos;
+  const busca = semAcento(estado.q.trim());
+  const grupos = agruparProducao(lista).filter(g => !busca || semAcento([g.item.nome,g.item.cor,g.item.nome_gravado,...g.origens.map(x => `${x.id} ${x.cliente}`)].join(" ")).includes(busca));
+  $("#pedLista").innerHTML = `<p class="producao-intro">Produtos dos pedidos em produção. Abra um produto para ver os pedidos e clientes.</p><label class="producao-busca"><span class="sr">Buscar produto ou cliente</span><input class="in" type="search" data-tbf="producao" data-k="geral" value="${esc(estado.q)}" placeholder="Buscar produto, cor, cliente ou pedido" aria-label="Buscar produto, cor, cliente ou pedido"></label><div class="producao-grade">${grupos.map(g => {
+    const i = g.item, detalhe = [i.cor ? `Cor: ${i.cor}` : "Cor não informada", i.nome_gravado ? `Nome: ${i.nome_gravado}` : "", i.montado === true ? "Montado" : i.montado === false ? "Para montar" : ""].filter(Boolean).join(" · ");
+    return `<article class="producao-card"><div class="producao-capa">${fotoDoItem(i)}<div><h3>${esc(i.nome || "Item sem nome")}</h3><p>${esc(detalhe)}</p><strong>${esc(g.qtd)} ${g.qtd === 1 ? "peça" : "peças"}</strong></div></div><details><summary>Ver pedidos e clientes (${g.origens.length})</summary>${g.origens.map(o => `<div class="producao-origem"><div><strong>${esc(o.cliente)}</strong><span class="hint">${esc(o.qtd)} ${o.qtd === 1 ? "peça" : "peças"} · ${o.prazo ? `prazo ${esc(dataBR(o.prazo))}` : "sem prazo"}</span></div><button class="btn sm" type="button" data-sel="${esc(o.id)}">Pedido ${esc(o.id)}</button></div>`).join("")}</details></article>`;
+  }).join("") || `<div class="painel"><p>${busca ? "Nenhum produto encontrado para essa busca." : "Nenhum pedido em produção no momento."}</p></div>`}</div>`;
 }
 function verPedido(id){
   if(!pedidos.find(p => p.id === id)) return;
@@ -4875,7 +4905,7 @@ function desenharCatalogo(){
   const LIM = matchMedia("(max-width:640px)").matches ? 6 : 12;
   const lista = todos.slice(0, LIM);
   $("#pdCatalogo").innerHTML = lista.map(p => `<button type="button" class="pick" data-add="${esc(p.id)}">
-      <img src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy"><span class="pn">${esc(p.nome)}</span><span class="pp">${brl(p.preco)}${p.unidade ? " " + esc(p.unidade) : ""}${p.oculto ? " (fora do site)" : ""}</span></button>`).join("")
+      ${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="pedido-foto pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}<span class="pn">${esc(p.nome)}</span><span class="pp">${brl(p.preco)}${p.unidade ? " " + esc(p.unidade) : ""}${p.oculto ? " (fora do site)" : ""}</span></button>`).join("")
     + (todos.length > LIM ? `<p class="hint mais">Mostrando ${LIM} de ${todos.length}. Digite o nome ou o código para achar os outros.</p>` : "")
     || `<p class="hint">Nenhum produto encontrado. Use "Item avulso".</p>`;
 }
@@ -4900,7 +4930,7 @@ function desenharItens(){
     const cores = prod ? (prod.cores||[]).filter(c => !falta.has(c.nome.toLowerCase())) : [];
     return `<div class="item">
       <div class="ih">
-        ${prod ? `<img src="${esc(thumb(prod.fotos[0]))}" alt="">` : ""}
+        ${prod?.fotos?.[0] ? `<img src="${esc(thumb(prod.fotos[0]))}" alt="">` : `<span class="pedido-foto pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}
         ${prod ? `<b>${esc(it.nome)}</b>` : `<input class="in" data-ik="${k}" data-f="nome" value="${esc(it.nome)}" placeholder="Descrição do item avulso" aria-label="Descrição do item">`}
         <button class="btn icon" type="button" data-irm="${k}" aria-label="Remover item"><svg><use href="#i-x"/></svg></button>
       </div>
