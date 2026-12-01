@@ -487,6 +487,39 @@
     "cores": []
   },
   {
+    "id": "P-11",
+    "nome": "Boneco Articulado  Miles Morales – Action Figure",
+    "categoria": "Personagens",
+    "preco": 39.9,
+    "unidade": "cada",
+    "status": "encomenda",
+    "personalizado": false,
+    "lancamento": true,
+    "destaque": "novo",
+    "descricao": "Boneco Articulado  Miles Morales – Action Figure Totalmente articulado para fazer dezenas de poses diferentes! Perfeito para decorar o setup, colecionar, brincar ou usar como referência para desenhos e fotos.",
+    "prazo": [
+      3,
+      4
+    ],
+    "medidas": "Cerca de 19 cm de altura.",
+    "fotos": [
+      "fmx50opbvmyih",
+      "fmx50op778t9e",
+      "fmx50qgb98ss1"
+    ],
+    "fotoInteira": true,
+    "cores": [
+      {
+        "nome": "Preto",
+        "hex": "#2A2A2A"
+      },
+      {
+        "nome": "Vermelho",
+        "hex": "#D7262E"
+      }
+    ]
+  },
+  {
     "id": "P-02",
     "nome": "Capitão América articulado",
     "categoria": "Personagens",
@@ -526,27 +559,6 @@
       "18",
       "19",
       "17"
-    ],
-    "cores": []
-  },
-  {
-    "id": "P-04",
-    "nome": "Hulk articulado",
-    "categoria": "Personagens",
-    "preco": 45.9,
-    "status": "encomenda",
-    "personalizado": false,
-    "lancamento": true,
-    "montagem": {},
-    "descricao": "Hulk de punhos grandes e calção roxo, com braços, pernas e cabeça articulados.",
-    "prazo": [
-      3,
-      4
-    ],
-    "medidas": "Cerca de 19 cm de altura.",
-    "fotos": [
-      "16",
-      "15"
     ],
     "cores": []
   },
