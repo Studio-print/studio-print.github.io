@@ -1080,7 +1080,7 @@ dialog.pagina,#dPed.pagina .ed,dialog.pagina .ed{height:100dvh;max-height:none}
 .prod-card-corpo h3{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
 .prod-card-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .prod-card-acoes .btn{flex:1;justify-content:center}
-@media(min-width:641px){#lista [data-tb="prod"] table{min-width:1080px} #lista [data-tb="prod"] td{padding-top:9px;padding-bottom:9px} #lista [data-tb="prod"] .prod{min-width:210px} #lista [data-tb="prod"] .mini{width:44px;height:44px;flex:none} #lista [data-tb="prod"] .sec{line-height:1.4}}
+@media(min-width:641px){#lista [data-tb="prod"] table{min-width:0} #lista [data-tb="prod"] td{padding-top:9px;padding-bottom:9px} #lista [data-tb="prod"] .prod{min-width:210px} #lista [data-tb="prod"] .mini{width:44px;height:44px;flex:none} #lista [data-tb="prod"] .sec{line-height:1.4}}
 /* A lista de pedidos ocupa o espaço disponível e se reorganiza antes de ficar apertada. */
 @media(min-width:1201px){#pedLista [data-tb="ped"] table{table-layout:auto} #pedLista [data-tb="ped"] th,#pedLista [data-tb="ped"] td{overflow-wrap:anywhere} #pedLista [data-tb="ped"] td[data-l="Itens"]{min-width:220px} #pedLista [data-tb="ped"] .nw{white-space:normal}}
 #pedLista [data-tb="ped"] tbody td{padding-top:8px;padding-bottom:8px}
@@ -1365,10 +1365,6 @@ body :is(.btn,.ib,.th-b,.tb-pe button):focus-visible{outline:2px solid var(--acc
 .it-rol{border:1px solid var(--borda);border-radius:8px;overflow-x:auto}
 .it-tb tfoot td{height:auto;padding:8px var(--table-px)}
 .it-tb tfoot tr:first-child td{padding-top:12px;border-top:1px solid var(--borda)}
-.preco-alerta{display:inline-flex;align-items:center;gap:8px}
-body .margem-alerta{display:inline-grid;place-items:center;vertical-align:middle;margin:0;background:var(--card);border:1px solid var(--in-b);color:var(--accent)}
-body .margem-alerta.ruim{color:var(--danger)}
-body .margem-alerta:hover{background:var(--paper);border-color:currentColor}
 #dMargem{width:min(580px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);margin:auto;inset:0;padding:0;border:1px solid var(--borda);border-radius:10px;overflow:auto}
 #dMargem .ed{height:auto;min-height:0;max-height:none}
 #dMargem .ed > header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
@@ -1419,6 +1415,51 @@ body .margem-alerta:hover{background:var(--paper);border-color:currentColor}
   .it-tb th:first-child,.it-tb td:first-child{min-width:150px}
   #dMargem .margem-corpo{padding:16px}
   #dMargem .margem-valores > div{gap:10px}
+}
+
+/* Preço em revisão: contorno no valor, detalhes no menu Ações. */
+.preco-valor{display:inline-block;padding:3px 6px;border:1px solid transparent;border-radius:4px;font-variant-numeric:tabular-nums}
+.preco-valor.preco-revisar{border-color:var(--accent);color:var(--ink);background:transparent}
+.prod-filtros{align-items:flex-start}
+.prod-filtros-extra{position:relative;flex:0 1 100%;min-width:0;border:1px solid var(--borda);border-radius:8px;background:var(--card)}
+.prod-filtros-extra > summary{padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent)}
+.prod-filtros-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px;border-top:1px solid var(--line)}
+.prod-filtros-campos label{font-size:12px;color:var(--muted);display:grid;gap:6px}
+.prod-filtros .btn{margin-left:auto}
+#lista [data-tb="prod"] table{min-width:0}
+#lista [data-tb="prod"] td[data-l="Preço"]{min-width:130px}
+#lista [data-tb="prod"] td[data-l="Preço"] .sec{white-space:normal;max-width:24ch}
+/* A célula fixa cria um contexto de empilhamento; o menu aberto deve ficar acima das outras linhas. */
+@media(min-width:1201px){
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao td.c-acoes:has(.dd-b[aria-expanded="true"]){z-index:100}
+}
+#dOrdem{width:min(700px,calc(100vw - 24px));height:auto;margin:auto;inset:0;max-height:calc(100dvh - 24px)}
+#dOrdem .ed{height:auto;max-height:calc(100dvh - 24px)}
+#dOrdem .ed > header,#dOrdem .ed > footer{flex:none}
+#dOrdem .ordem-corpo{padding:18px 20px;overflow:auto;min-height:0;font-size:13px}
+.ordem-opcoes{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.ordem-opcoes label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.ordem-posicao{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:end;margin-top:16px}
+.ordem-posicao label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.ordem-lista{padding:0;margin:14px 0 0;list-style:none;border:1px solid var(--borda);border-radius:8px;max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.ordem-linha{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 4px;min-height:58px;border-bottom:1px solid var(--line);background:var(--card);user-select:none}
+.ordem-linha:last-child{border-bottom:0}
+.ordem-linha:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ordem-alca{display:grid;place-items:center;width:38px;min-height:44px;flex:none;touch-action:none;cursor:grab;color:var(--muted)}
+.ordem-alca svg{width:18px;height:18px;pointer-events:none}
+.ordem-num{min-width:22px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.ordem-nome{min-width:0;overflow-wrap:anywhere}
+.ordem-nome small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ordem-linha.arrastando{background:#EEF3FF;box-shadow:inset 3px 0 var(--accent)}
+#ordemEstado{min-height:20px;margin:10px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:640px){
+  .prod-filtros-extra{margin-top:10px}
+  .prod-filtros-campos{grid-template-columns:minmax(0,1fr)}
+  .prod-filtros > .btn{margin-top:10px}
+  .ordem-posicao{grid-template-columns:minmax(0,1fr) 80px}
+  .ordem-posicao > .btn{grid-column:1/-1;justify-self:end}
+  #dOrdem .ordem-corpo{padding:14px}
+  .ordem-alca{width:44px}
 }
 
 </style>
@@ -1584,9 +1625,9 @@ body .margem-alerta:hover{background:var(--paper);border-color:currentColor}
   <section id="tProdutos" data-pg hidden>
     <div class="pg-head"><h1>Produtos</h1><div class="acts">
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
-      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
+      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bOrganizar">Organizar produtos</button><hr><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
     </div></div>
-    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><label class="prod-filtro-extra"><span class="sr">Outros filtros de produtos</span><select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label></div>
+    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><button class="btn sm" id="prodLimpar" type="button" hidden>Limpar filtros</button><details class="prod-filtros-extra" id="prodFiltrosExtra"><summary id="prodFiltrosResumo">Filtros e ordenação</summary><div class="prod-filtros-campos"><label for="prodCategoria">Categoria<select class="in" id="prodCategoria"></select></label><label for="prodSituacao">Condição<select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label><label for="prodOrdenacao">Ordenar visualização<select class="in" id="prodOrdenacao"><option value="catalogo">Ordem do catálogo</option><option value="nome:asc">Nome: A–Z</option><option value="nome:desc">Nome: Z–A</option><option value="preco:asc">Menor preço</option><option value="preco:desc">Maior preço</option></select></label></div></details></div>
     <div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div>
     <div id="lista"></div>
   </section>
@@ -2042,6 +2083,22 @@ body .margem-alerta:hover{background:var(--paper);border-color:currentColor}
   </form>
 </dialog>
 
+<!-- Organização do catálogo por categoria. -->
+<dialog id="dOrdem" aria-labelledby="ordemTit">
+  <div class="ed">
+    <header><h2 id="ordemTit">Organizar produtos</h2><button class="btn icon" type="button" data-ordem-fechar aria-label="Fechar organização"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+    <div class="ordem-corpo">
+      <div class="ordem-opcoes"><label for="ordemCategoria">Categoria<select class="in" id="ordemCategoria"></select></label></div>
+      <p class="hint" id="ordemAjuda">Arraste pelos pontos à esquerda para mudar a ordem. Pelo teclado, foque um produto e use Alt + ↑ ou ↓. Para ir ao início ou fim, use Alt + Home ou End.</p>
+      <ol class="ordem-lista" id="ordemLista" aria-label="Produtos na ordem do catálogo"></ol>
+      <details class="aj-extra"><summary>Escolher uma posição exata</summary><div class="ordem-posicao"><label for="ordemProduto">Produto<select class="in" id="ordemProduto"></select></label><label for="ordemPosicao">Posição<input class="in" id="ordemPosicao" type="number" inputmode="numeric" min="1" step="1" required></label><button class="btn" type="button" id="ordemMover">Mover</button></div></details>
+      <p id="ordemEstado" role="status" aria-live="polite"></p>
+      <p class="hint">Aplique a organização e depois publique para atualizar a ordem no catálogo.</p>
+    </div>
+    <footer><button class="btn" type="button" data-ordem-fechar>Cancelar</button><button class="btn primary" type="button" id="ordemAplicar" disabled>Aplicar ordem</button></footer>
+  </div>
+</dialog>
+
 <!-- Análise de preço e margem, sem alterar os dados do produto. -->
 <dialog id="dMargem" aria-labelledby="margemTit" aria-describedby="margemResumo">
   <div class="ed">
@@ -2368,7 +2425,7 @@ function categorias(){
 
 /* ---------- lista ---------- */
 function thumb(n){ return n ? (pendentes.get(n)?.url || foto(n, true)) : ""; }
-let prodFiltro = "", prodModo = null;
+let prodFiltro = "", prodModo = null, prodCategoria = "", prodCondicao = "";
 const FILTROS_PROD = [["", "Todos"], ["mudou", "Não publicados"], ["fora", "Fora do site"], ["pronta", "Pronta entrega"], ["margem", "Lucro baixo"], ["destaque", "Em destaque"]];
 function passaProd(p, fil){
   return !fil || (fil === "mudou" ? origMap[p.id] !== JSON.stringify(p) : fil === "fora" ? !!p.oculto : fil === "pronta" ? p.estoque > 0
@@ -2377,36 +2434,38 @@ function passaProd(p, fil){
 function render(){
   if(prodModo === null) prodModo = lembrar("sp_prod_modo") === "cards" ? "cards" : "lista";
   const cats = categorias();
-  const filtros = FILTROS_PROD.map(([k,l]) => [k,l,produtos.filter(p => passaProd(p, k)).length]);
+  const filtros = FILTROS_PROD.map(([k,l]) => [k,l,produtos.filter(p => passaFiltrosProduto(p) && passaProd(p, k)).length]);
   $("#prodFiltros").innerHTML = filtros.filter(([k]) => ["", "mudou", "fora"].includes(k)).map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${n}</span></button>`).join("");
-  $("#prodSituacao").innerHTML = `<option value="">Mais filtros</option>` + opcoesFiltro(filtros.filter(([k]) => ["pronta", "margem", "destaque"].includes(k)), prodFiltro);
+  $("#prodSituacao").innerHTML = `<option value="">Todas as condições</option>` + opcoesFiltro(FILTROS_PROD.filter(([k]) => ["pronta", "margem", "destaque"].includes(k)).map(([k,l]) => [k,l,produtos.filter(p => (!prodCategoria || String(p.categoria || "") === prodCategoria) && passaProd(p, prodFiltro) && passaProd(p,k)).length]), prodCondicao);
+  $("#prodCategoria").innerHTML = `<option value="">Todas as categorias</option>` + cats.filter(Boolean).map(c => `<option value="${esc(c)}"${c === prodCategoria ? " selected" : ""}>${esc(c)}</option>`).join("");
+  const st = estadoTb("prod"), extras = Number(!!prodCategoria) + Number(!!prodCondicao);
+  $("#prodOrdenacao").value = ["nome", "preco"].includes(st.ord) ? st.ord + ":" + (st.dir === -1 ? "desc" : "asc") : "catalogo";
+  $("#prodFiltrosResumo").textContent = "Filtros e ordenação" + (extras ? ` · ${extras} ${extras === 1 ? "filtro" : "filtros"}` : "");
+  $("#prodLimpar").hidden = !(extras || prodFiltro || st.q || st.ord);
   $("#prodModoLista").setAttribute("aria-pressed", String(prodModo === "lista"));
   $("#prodModoCards").setAttribute("aria-pressed", String(prodModo === "cards"));
-  const linhas = produtos.map((p, i) => ({p, i})).filter(({p}) => passaProd(p, prodFiltro))
+  const linhas = produtos.map((p, i) => ({p, i})).filter(({p}) => passaFiltrosProduto(p) && passaProd(p, prodFiltro))
     .sort((a, b) => { const ca = cats.indexOf(a.p.categoria), cb = cats.indexOf(b.p.categoria); return ca - cb || a.i - b.i; });
-  const st = estadoTb("prod"), travar = !!(prodFiltro || st.ord || st.q.trim());
   const kitTxt = p => kitLimpo(p.kit).length ? (f => `${f[0]} por ${brl(cent(f[0] * f[1]))}`)(kitLimpo(p.kit).slice(-1)[0]) : "";
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
   $("#lista").innerHTML = tabela("prod", {
-    busca: "Buscar produto, código ou categoria",
-    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><span class="preco-alerta"><strong>${brl(p.preco)}</strong>${badgeMargem(p)}</span><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes([mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Ações", "btn")}</div></div></article>` : null,
+    busca: "Buscar produto, código ou categoria", buscaExtra:({p}) => kitTxt(p) + " " + (grupoKit(p) || ""),
+    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${precoProduto(p)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes(acoesProduto(p, i, true), "Ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
-    acoes: ({p, i}) => [mi("Editar", `data-edit="${i}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)],
+    acoes: ({p, i}) => acoesProduto(p, i),
     cols: [
       {k:"nome", t:"Produto", txt:({p}) => p.nome + " " + p.id, ord:({p}) => p.nome,
         html:({p, i}) => `<span class="prod">${p.fotos?.[0] ? `<img class="mini" src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="mini pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}<span style="min-width:0"><button type="button" class="lk el" data-edit="${i}" data-abre>${esc(p.nome)}</button><span class="sec">${esc(p.id)}${p.personalizado ? " · com nome" : ""}${p.montagem ? " · para montar" : ""}</span></span></span>`},
       {k:"cat", t:"Categoria", cls:"m-esc", txt:({p}) => p.categoria},
       {k:"preco", t:"Preço", num:true, txt:({p}) => brl(p.preco), ord:({p}) => Number(p.preco) || 0,
-        html:({p}) => `<span class="preco-alerta"><span class="nw">${brl(p.preco)}${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>${badgeMargem(p)}</span>`},
-      {k:"kit", t:"Kit", cls:"m-esc", txt:({p}) => kitTxt(p), html:({p}) => kitTxt(p) ? `<span class="nw">${esc(kitTxt(p))}</span>${grupoKit(p) ? `<span class="sec">junto com ${esc(grupoKit(p))}</span>` : ""}` : `<span class="hint">-</span>`},
+        html:({p}) => `${precoProduto(p)}${kitTxt(p) ? `<span class="sec">Kit: ${esc(kitTxt(p))}${grupoKit(p) ? ` · ${esc(grupoKit(p))}` : ""}</span>` : ""}`},
+
       {k:"sit", t:"Situação", txt:({p}) => STATUS[p.status] || p.status,
         html:({p}) => `<span class="pill ${p.status === "disponivel" ? "ok" : p.status === "esgotado" ? "bad" : "neutro"}">${esc(STATUS[p.status] || p.status)}${p.estoque > 0 ? ` (${p.estoque} un.)` : ""}</span>${p.destaque ? `<span class="pill info">${DESTAQUE[p.destaque]}</span>` : ""}`},
       {k:"site", t:"Publicação", txt:({p}) => noSite(p) + " " + (alertaMargem(p) ? "lucro baixo" : ""),
         html:({p}) => { const t = noSite(p); return `<span class="pill ${t === "No site" ? "ok" : t === "Fora do site" ? "neutro" : "warn"}">${t}</span>`; }},
-      {k:"ordem", t:"Ordem", cls:"m-esc", filtro:false, ordenar:false, html:({p, i}) => {
-        const pos = produtos.filter(x => x.categoria === p.categoria), k = pos.indexOf(p);
-        return `<span class="ord"><button class="ib" type="button" data-up="${i}" title="Subir no catálogo" aria-label="Subir ${esc(p.nome)} no catálogo" ${k === 0 || travar ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" data-down="${i}" title="Descer no catálogo" aria-label="Descer ${esc(p.nome)} no catálogo" ${k === pos.length - 1 || travar ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-down"/></svg></button></span>`; }}
+
     ]}, render);
   barra();
 }
@@ -2425,17 +2484,127 @@ $("#prodFiltros").addEventListener("click", e => {
   filtrarProdutos(b.dataset.prodf);
   $(`#prodFiltros [data-prodf="${prodFiltro}"]`)?.focus();
 });
-$("#prodSituacao").addEventListener("change", e => filtrarProdutos(e.target.value));
-function moverNaCategoria(i, dir){
-  const p = produtos[i]; const mesmos = produtos.map((x,j) => [x,j]).filter(([x]) => x.categoria === p.categoria);
-  const k = mesmos.findIndex(([,j]) => j === i); const alvo = mesmos[k + dir]; if(!alvo) return;
-  const j = alvo[1]; [produtos[i], produtos[j]] = [produtos[j], produtos[i]]; render();
+$("#prodSituacao").addEventListener("change", e => { prodCondicao = e.target.value; estadoTb("prod").pag = 1; render(); });
+/* Organização por categoria: rascunho local até Aplicar e publicação pelo fluxo existente. */
+let ordemRascunho = new Map(), ordemBase = "", ordemArrasto = null;
+const categoriaOrdem = p => p.categoria || "";
+function moverIdOrdem(ids, id, posicao){
+  const de = ids.indexOf(id), para = Number(posicao) - 1;
+  if(de < 0 || !Number.isInteger(para) || para < 0 || para >= ids.length) return null;
+  const novos = [...ids]; novos.splice(de, 1); novos.splice(para, 0, id); return novos;
 }
+function aplicarOrdemProdutos(lista, ordens){
+  for(const [cat, ids] of ordens){
+    const atuais = lista.filter(p => categoriaOrdem(p) === cat).map(p => p.id);
+    if(ids.length !== atuais.length || new Set(ids).size !== ids.length || atuais.some(id => !ids.includes(id))) return null;
+  }
+  const porId = new Map(lista.map(p => [p.id, p])), cursores = new Map();
+  return lista.map(p => {
+    const cat = categoriaOrdem(p), ids = ordens.get(cat); if(!ids) return p;
+    const i = cursores.get(cat) || 0; cursores.set(cat, i + 1); return porId.get(ids[i]);
+  });
+}
+function ordemAlterada(){ return JSON.stringify([...ordemRascunho]) !== ordemBase; }
+function atualizarPosicaoOrdem(){
+  const ids = ordemRascunho.get($("#ordemCategoria").value) || [];
+  const atual = ids.indexOf($("#ordemProduto").value);
+  $("#ordemPosicao").max = ids.length || 1;
+  $("#ordemPosicao").value = atual < 0 ? "" : atual + 1;
+  $("#ordemAplicar").disabled = !ordemAlterada();
+}
+function renderOrdem(idFoco){
+  const ids = ordemRascunho.get($("#ordemCategoria").value) || [], mapa = new Map(produtos.map(p => [p.id, p]));
+  const selecionado = idFoco || $("#ordemProduto").value;
+  $("#ordemProduto").innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(mapa.get(id)?.nome || id)}</option>`).join("");
+  if(ids.includes(selecionado)) $("#ordemProduto").value = selecionado;
+  $("#ordemLista").innerHTML = ids.map((id, i) => { const p = mapa.get(id); return `<li class="ordem-linha" data-ordem-id="${esc(id)}" tabindex="0" aria-label="${esc(p?.nome || id)}, posição ${i + 1} de ${ids.length}" aria-describedby="ordemAjuda"><span class="ordem-alca" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4h3v3H7zm7 0h3v3h-3zM7 10h3v3H7zm7 0h3v3h-3zM7 16h3v3H7zm7 0h3v3h-3z"/></svg></span><span class="ordem-num" aria-hidden="true">${i + 1}</span><span class="ordem-nome">${esc(p?.nome || id)}<small>${esc(id)}${p?.oculto ? " · Fora do site" : ""}</small></span></li>`; }).join("") || `<li class="hint">Nenhum produto nesta categoria.</li>`;
+  $("#ordemMover").disabled = ids.length < 2;
+  atualizarPosicaoOrdem();
+  if(idFoco) [...$("#ordemLista").children].find(e => e.dataset.ordemId === idFoco)?.focus({preventScroll:true});
+}
+function abrirOrdem(id){
+  ordemRascunho = new Map();
+  for(const p of produtos){ const cat = categoriaOrdem(p); if(!ordemRascunho.has(cat)) ordemRascunho.set(cat, []); ordemRascunho.get(cat).push(p.id); }
+  ordemBase = JSON.stringify([...ordemRascunho]); ordemArrasto = null;
+  const cats = [...ordemRascunho.keys()];
+  $("#ordemCategoria").innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c || "Sem categoria")}</option>`).join("");
+  const p = produtos.find(p => p.id === id);
+  $("#ordemCategoria").value = p ? categoriaOrdem(p) : cats[0] ?? "";
+  $("#ordemEstado").textContent = "";
+  renderOrdem(); $("#dOrdem").showModal();
+  if(p){ $("#ordemProduto").value = id; atualizarPosicaoOrdem(); renderOrdem(id); }
+}
+async function fecharOrdem(){
+  if(ordemAlterada() && !await confirmar("Descartar organização?", "A nova ordem ainda não foi aplicada. Descartar essas alterações?", "Descartar", "Continuar organizando")) return;
+  $("#dOrdem").close(); ordemRascunho = new Map(); ordemBase = "[]";
+}
+function moverProdutoOrdem(id, posicao){
+  const cat = $("#ordemCategoria").value, ids = ordemRascunho.get(cat) || [];
+  const novos = moverIdOrdem(ids, id, posicao); if(!novos) return false;
+  ordemRascunho.set(cat, novos); renderOrdem(id);
+  $("#ordemEstado").textContent = `Produto movido para a posição ${posicao}. Aplique para concluir.`; return true;
+}
+function concluirOrdem(){
+  const novos = aplicarOrdemProdutos(produtos, ordemRascunho);
+  if(!novos){ aviso("O catálogo mudou. Feche e abra Organizar produtos novamente.", true); return; }
+  produtos = novos; $("#dOrdem").close(); ordemRascunho = new Map(); ordemBase = "[]";
+  const st = estadoTb("prod"); st.ord = null; st.dir = 1; st.pag = 1;
+  render(); aviso("Ordem atualizada no painel. Publique para aplicar no catálogo.");
+}
+$("#bOrganizar").addEventListener("click", () => abrirOrdem());
+$("#ordemCategoria").addEventListener("change", () => renderOrdem());
+$("#ordemProduto").addEventListener("change", atualizarPosicaoOrdem);
+$("#ordemMover").addEventListener("click", () => {
+  if(!$("#ordemPosicao").reportValidity()) return;
+  moverProdutoOrdem($("#ordemProduto").value, Number($("#ordemPosicao").value));
+});
+$("#ordemAplicar").addEventListener("click", concluirOrdem);
+$("#dOrdem").addEventListener("click", e => { if(e.target.closest("[data-ordem-fechar]")) fecharOrdem(); });
+$("#dOrdem").addEventListener("cancel", e => { e.preventDefault(); fecharOrdem(); });
+$("#ordemLista").addEventListener("keydown", e => {
+  const li = e.target.closest("[data-ordem-id]"); if(!li || !e.altKey || !["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  const ids = ordemRascunho.get($("#ordemCategoria").value) || [], atual = ids.indexOf(li.dataset.ordemId);
+  const pos = e.key === "Home" ? 1 : e.key === "End" ? ids.length : atual + 1 + (e.key === "ArrowUp" ? -1 : 1);
+  moverProdutoOrdem(li.dataset.ordemId, pos);
+});
+$("#ordemLista").addEventListener("pointerdown", e => {
+  const alca = e.target.closest(".ordem-alca"), li = alca?.closest("[data-ordem-id]");
+  if(!li || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+  e.preventDefault();
+  const cat = $("#ordemCategoria").value;
+  ordemArrasto = {li, id:li.dataset.ordemId, cat, pointer:e.pointerId, y:e.clientY, ativo:false, antes:[...ordemRascunho.get(cat)]};
+  li.setPointerCapture(e.pointerId);
+});
+$("#ordemLista").addEventListener("pointermove", e => {
+  const a = ordemArrasto; if(!a || a.pointer !== e.pointerId) return;
+  if(!a.ativo && Math.abs(e.clientY - a.y) < 5) return;
+  a.ativo = true; a.li.classList.add("arrastando");
+  const lista = $("#ordemLista"), r = lista.getBoundingClientRect();
+  if(e.clientY < r.top + 40) lista.scrollTop -= 14; else if(e.clientY > r.bottom - 40) lista.scrollTop += 14;
+  const alvo = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-ordem-id]");
+  if(!alvo || alvo === a.li || alvo.parentElement !== lista) return;
+  const b = alvo.getBoundingClientRect(), depois = e.clientY > b.top + b.height / 2;
+  lista.insertBefore(a.li, depois ? alvo.nextSibling : alvo);
+  const itens = [...lista.querySelectorAll("[data-ordem-id]")];
+  ordemRascunho.set(a.cat, itens.map(li => li.dataset.ordemId));
+  itens.forEach((li, i) => { li.querySelector(".ordem-num").textContent = i + 1; });
+  atualizarPosicaoOrdem();
+});
+function terminarArrastoOrdem(e){
+  const a = ordemArrasto; if(!a || a.pointer !== e.pointerId) return;
+  ordemArrasto = null;
+  if(e.type === "pointercancel") ordemRascunho.set(a.cat, a.antes);
+  if(a.li.hasPointerCapture(e.pointerId)) a.li.releasePointerCapture(e.pointerId);
+  if(a.ativo){ renderOrdem(a.id); $("#ordemEstado").textContent = e.type === "pointercancel" ? "Movimento cancelado." : "Nova posição definida. Aplique para concluir."; }
+}
+$("#ordemLista").addEventListener("pointerup", terminarArrastoOrdem);
+$("#ordemLista").addEventListener("pointercancel", terminarArrastoOrdem);
 $("#lista").addEventListener("click", async e => {
   const b = e.target.closest("button, [data-edit]"); if(!b) return;
   if(b.dataset.margem) abrirMargem(b.dataset.margem);
-  else if(b.dataset.up) moverNaCategoria(+b.dataset.up, -1);
-  else if(b.dataset.down) moverNaCategoria(+b.dataset.down, 1);
+  else if(b.dataset.organizar) abrirOrdem(b.dataset.organizar);
+  else if(b.dataset.preco) abrirPrecoProduto(b.dataset.preco);
   else if(b.dataset.edit) abrirEditor(+b.dataset.edit);
   else if(b.dataset.vis){
     const p = produtos[+b.dataset.vis];
@@ -3834,11 +4003,31 @@ function alertaMargem(p){
   const m = margemDe(p.id, Number(p.preco));
   return m && (m.lucro < 0 || m.margem < m.meta - 0.005) ? m : null;
 }
-function badgeMargem(p){
-  const m = alertaMargem(p); if(!m) return "";
-  const titulo = m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta";
-  return `<button class="ib margem-alerta${m.lucro < 0 ? " ruim" : ""}" type="button" data-margem="${esc(p.id)}" aria-label="${titulo}: revisar ${esc(p.nome)}" title="${titulo}. Ver análise e orientações" aria-haspopup="dialog" aria-controls="dMargem">${ic("i-alerta")}</button>`;
+function precoProduto(p){
+  const m = alertaMargem(p), rotulo = m ? (m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta") : "";
+  return `<span class="nw"><span class="preco-valor${m ? " preco-revisar" : ""}"${m ? ` title="${rotulo}. Acesse Ações > Revisar preço" aria-label="${esc(brl(p.preco))}: ${rotulo}. Acesse Ações, Revisar preço."` : ""}>${brl(p.preco)}</span>${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`;
 }
+function acoesProduto(p, i, cartao = false){
+  return [!cartao ? mi("Editar", `data-edit="${i}"`) : "", alertaMargem(p) ? mi("Revisar preço", `data-margem="${esc(p.id)}"`) : mi("Alterar preço", `data-preco="${esc(p.id)}"`), mi("Alterar posição", `data-organizar="${esc(p.id)}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)];
+}
+function abrirPrecoProduto(id){
+  const i = produtos.findIndex(p => p.id === id); if(i < 0) return;
+  abrirEditor(i); mostrarParte($("#dEd .secoes [data-sec=edS2]")); $("#ePreco").focus();
+}
+function passaFiltrosProduto(p){
+  return (!prodCategoria || String(p.categoria || "") === prodCategoria) && passaProd(p, prodCondicao);
+}
+function ordenarVisualizacaoProdutos(valor){
+  const st = estadoTb("prod"), [chave, direcao] = valor.split(":");
+  st.ord = ["nome", "preco"].includes(chave) ? chave : null; st.dir = direcao === "desc" ? -1 : 1; st.pag = 1; render();
+}
+function limparFiltrosProdutos(){
+  prodCategoria = ""; prodCondicao = ""; prodFiltro = "";
+  const st = estadoTb("prod"); st.q = ""; st.ord = null; st.dir = 1; st.pag = 1; render();
+}
+$("#prodCategoria").addEventListener("change", e => { prodCategoria = e.target.value; estadoTb("prod").pag = 1; render(); });
+$("#prodOrdenacao").addEventListener("change", e => ordenarVisualizacaoProdutos(e.target.value));
+$("#prodLimpar").addEventListener("click", limparFiltrosProdutos);
 function conteudoMargem(p, m){
   const preco = Number(p.preco), taxa = Number(custos.taxaCartao) || 0;
   const arredondarAcima = v => Math.ceil(Math.round(v * 1e8) / 1e6) / 100;
@@ -5742,7 +5931,7 @@ async function publicar(){
   }catch(e){ aviso(erroAmigavel(e), true); }
   finally{ b.disabled = false; $("#bDescartar").disabled = false; b.textContent = "Publicar no site"; }
 }
-window.addEventListener("beforeunload", e => { if((token && mudou()) || formularioAlterado("dEd") || formularioAlterado("dPed")){ e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if((token && mudou()) || formularioAlterado("dEd") || formularioAlterado("dPed") || ($("#dOrdem").open && ordemAlterada())){ e.preventDefault(); e.returnValue = ""; } });
 
 
 function resumoAviso(k){
@@ -5770,4 +5959,5 @@ for(const id of ["dEd", "dPed"]){
 </script>
 </body>
 </html>
+
 
