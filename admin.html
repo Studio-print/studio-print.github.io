@@ -1290,6 +1290,52 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto !important;transition:none !important}
 }
+
+/* Interface enxuta: ações frequentes à vista, detalhes sob demanda. */
+.prod-filtros{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.prod-filtros #prodFiltros{display:flex;flex:1 1 auto;margin:0;min-width:0}
+.prod-filtro-extra{flex:0 1 200px;min-width:150px}
+.prod-card-acoes{flex-wrap:nowrap;gap:8px}
+.prod-card-acoes > .btn,.prod-card-acoes > .dd{flex:1 1 0;min-width:0}
+.prod-card-acoes > .dd > .btn{width:100%}
+.prod-card-acoes .btn{min-height:38px}
+.opcoes-avancadas,.config-bloco,.ajuda-painel{border:1px solid var(--borda);border-radius:8px;padding:12px 14px;min-width:0}
+.opcoes-avancadas summary,.config-bloco > summary,.ajuda-painel > summary{cursor:pointer;font-weight:600;color:var(--accent);line-height:1.5}
+.opcoes-avancadas .det-corpo{display:grid;gap:12px;margin-top:14px}
+.config-bloco[open] > div,.config-bloco[open] > p,.config-bloco[open] > details{margin-top:12px}
+.ajuda-painel{grid-column:1/-1;align-self:start}
+.ajuda-painel[open] > .card{margin-top:14px;margin-bottom:0}
+.aviso-editor{padding:0;border:1px solid var(--borda);border-radius:8px;min-width:0;background:#fff}
+.aviso-editor > summary{display:flex;align-items:center;gap:16px;cursor:pointer;padding:14px 16px;list-style:none}
+.aviso-editor > summary::-webkit-details-marker{display:none}
+.aviso-editor > summary > span:first-child{flex:1;min-width:0}
+.av-titulo{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;line-height:1.5}
+.av-destino{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.av-editar{color:var(--accent);font-size:13px;font-weight:600;flex:none}
+.aviso-editor[open] > summary{border-bottom:1px solid var(--borda)}
+.av-corpo{display:grid;gap:12px;padding:16px}
+.estado-vazio{border:1px solid var(--borda);border-radius:8px;padding:24px;background:#fff}
+.estado-vazio h2{font-size:16px;margin:0 0 6px}
+.estado-vazio p{font-size:13.5px;color:var(--muted);margin:0;line-height:1.6}
+.estado-vazio.compacto{padding:16px 20px}
+.rd-g2:empty{display:none}
+.rd-g2:not(:empty){margin-bottom:16px}
+.vazio-bx{padding:14px 8px}
+.fil-resumo{border:1px solid var(--borda);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13.5px}
+.fil-resumo > p{margin:0}
+.fil-resumo .aj-extra{margin-top:10px}
+.fil-resumo .aviso-cor{margin-top:10px;color:var(--danger);font-weight:600}
+@media(max-width:640px){
+  .prod-filtros{display:block}
+  .prod-filtros #prodFiltros{margin-bottom:10px}
+  .prod-filtros .utab{padding-left:8px;padding-right:8px;font-size:13px}
+  .prod-filtro-extra{display:block}
+  .prod-card-acoes > .btn,.prod-card-acoes > .dd{min-width:0;flex:1 1 0}
+  .prod-card-acoes .btn{min-height:44px}
+  .aviso-editor > summary{padding:12px;gap:10px}
+  .av-corpo{padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -1391,7 +1437,6 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
     <p class="side-g">Sistema</p>
     <button type="button" data-tab="tAjustes" title="Ajustes"><svg aria-hidden="true"><use href="#i-engr"/></svg><span>Ajustes</span></button>
   </nav>
-  <div class="side-pe"><a href="./" target="_blank" rel="noopener" title="Ver catálogo"><svg aria-hidden="true"><use href="#i-ext"/></svg><span>Ver catálogo</span></a></div>
 </aside>
 <div class="main">
   <header class="topbar">
@@ -1412,7 +1457,7 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   <section id="tPedidos" data-pg hidden>
     <div class="pg-head" id="pedHead"><h1>Pedidos</h1><div class="acts">
       <span class="count" id="pedSalvando" hidden><span class="busy"><span class="spin"></span>Salvando…</span></span>
-      <button class="btn" type="button" id="pedColar">Importar do WhatsApp</button>
+      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="pedColar">Importar do WhatsApp</button></div></div>
       <button class="btn primary" type="button" id="pedNovo">Novo pedido<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
       <button type="button" id="pedCsv" hidden>Baixar pedidos em planilha</button>
     </div></div>
@@ -1447,7 +1492,7 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   </section>
 
   <section id="tClientes" data-pg hidden>
-    <div class="pg-head"><div><h1>Clientes</h1><p class="sub">Montada a partir dos pedidos: cada WhatsApp é um cliente.</p></div><div class="acts"><button class="btn primary" type="button" data-clk="pedNovo">Novo pedido<svg aria-hidden="true"><use href="#i-mais"/></svg></button></div></div>
+    <div class="pg-head"><div><h1>Clientes</h1><p class="sub">Clientes identificados pelo WhatsApp ou, quando não informado, pelo nome.</p></div><div class="acts"><button class="btn primary" type="button" data-clk="pedNovo">Novo pedido<svg aria-hidden="true"><use href="#i-mais"/></svg></button></div></div>
     <div id="pedClientes"><p class="count">Carregando pedidos…</p></div>
   </section>
 
@@ -1456,9 +1501,8 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
       <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
     </div></div>
-    <div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div>
-    <div class="seletor-movel seletor-filtros"><label for="prodSituacao">Mostrar</label><select class="in" id="prodSituacao"></select></div>
-    <div class="prod-modos" role="group" aria-label="Visualização dos produtos"><span>Visualizar:</span><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div>
+    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><label class="prod-filtro-extra"><span class="sr">Outros filtros de produtos</span><select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label></div>
+    <div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div>
     <div id="lista"></div>
   </section>
 
@@ -1467,11 +1511,11 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
       <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="filNova">Adicionar cor</button><button type="button" role="menuitem" data-fildocat>Usar as cores do catálogo</button></div></div>
       <button class="btn primary" type="button" id="filComprei">Comprei filamento<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
     </div></div>
-    <div id="filResumo"></div>
-    <div id="filLista"></div>
-    <div class="card" id="sCoresCatalogo">
+    <div class="secoes-aba"><div class="subtabs" role="group" aria-label="Áreas de filamento"><button type="button" data-sub="estoque" aria-pressed="true">Estoque</button><button type="button" data-sub="cores" aria-pressed="false">Cores do catálogo</button></div><div class="seletor-movel"><label for="filSecao">Seção</label><select class="in" id="filSecao"></select></div></div>
+    <div data-painel="estoque"><div id="filResumo"></div><div id="filLista"></div></div>
+    <div class="card" id="sCoresCatalogo" data-painel="cores" hidden>
       <h3>Disponibilidade das cores no catálogo</h3>
-      <p class="hint">Cadastre a cor em Mais ações. O saldo do rolo fica na tabela acima. A opção Disponível controla se a cor aparece no catálogo depois de publicar.</p>
+      <p class="hint">Marque as cores oferecidas no catálogo e publique para aplicar. Consulte o saldo dos rolos na seção Estoque.</p>
       <div id="sFil" style="display:grid;gap:8px"></div>
     </div>
   </section>
@@ -1596,27 +1640,31 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
       <div class="card aj">
         <h2>Contador de visitas</h2>
         <p>Acompanhe visitas ao catálogo pelo Cloudflare Web Analytics.</p>
-        <div><label class="f" for="sVisitas">Código do Cloudflare</label>
-        <textarea class="in" id="sVisitas" rows="2" spellcheck="false" autocomplete="off" aria-describedby="sVisitasOk" placeholder="Cole o código ou token do Web Analytics"></textarea></div>
         <p class="hint aj-status" id="sVisitasOk" role="status"></p>
         <div class="aj-acts"><a class="btn" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Ver visitas no Cloudflare</a></div>
-        <details class="aj-extra"><summary>Como configurar</summary>
-          <ol class="aj-lista">
-            <li>No Cloudflare, abra <b>Web Analytics</b> e clique em <b>Add a site</b>.</li>
-            <li>Digite <b>studio-print.github.io</b> e clique em <b>Done</b>.</li>
-            <li>Em <b>Manage site</b>, copie o código e cole no campo acima.</li>
-            <li>Clique em <b>Publicar no site</b>.</li>
-          </ol>
+        <details class="config-bloco"><summary>Configurar contador de visitas</summary>
+          <div><label class="f" for="sVisitas">Código do Cloudflare</label>
+          <textarea class="in" id="sVisitas" rows="2" spellcheck="false" autocomplete="off" aria-describedby="sVisitasOk" placeholder="Cole o código ou token do Web Analytics"></textarea></div>
+          <details class="aj-extra"><summary>Como configurar</summary>
+            <ol class="aj-lista">
+              <li>No Cloudflare, abra <b>Web Analytics</b> e clique em <b>Add a site</b>.</li>
+              <li>Digite <b>studio-print.github.io</b> e clique em <b>Done</b>.</li>
+              <li>Em <b>Manage site</b>, copie o código e cole no campo acima.</li>
+              <li>Clique em <b>Publicar no site</b>.</li>
+            </ol>
+          </details>
         </details>
       </div>
       <div class="card aj">
         <h2>Pedidos automáticos do site</h2>
         <p>Receba pedidos do catálogo na aba <b>Pedidos do site</b>.</p>
-        <div><label class="f" for="sPedApi">Endereço do Cloudflare Worker</label>
-        <input class="in" id="sPedApi" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="sPedApiOk" placeholder="https://meu-recebedor.workers.dev"></div>
         <p class="hint aj-status" id="sPedApiOk" role="status"></p>
-        <div class="aj-acts"><button class="btn" type="button" id="sPedTeste">Testar recebedor</button></div>
-        <p class="hint aj-status" id="sPedTesteMsg" role="status"></p>
+        <details class="config-bloco"><summary>Configurar recebedor de pedidos</summary>
+          <div><label class="f" for="sPedApi">Endereço do Cloudflare Worker</label>
+          <input class="in" id="sPedApi" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="sPedApiOk" placeholder="https://meu-recebedor.workers.dev"></div>
+          <div class="aj-acts"><button class="btn" type="button" id="sPedTeste">Testar recebedor</button></div>
+          <p class="hint aj-status" id="sPedTesteMsg" role="status"></p>
+        </details>
       </div>
       <div class="card aj">
         <h2>Versões do catálogo</h2>
@@ -1631,6 +1679,7 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
         <div class="aj-acts"><button class="btn" type="button" id="bSenha">Trocar senha</button></div>
         <p class="hint">Para sair deste aparelho, use o ícone de conta no topo.</p>
       </div>
+      <details class="ajuda-painel"><summary>Ajuda: celular e atalhos</summary>
       <div class="card aj">
         <h2>Painel no celular</h2>
         <p>Adicione um atalho para o painel à tela inicial.</p>
@@ -1648,6 +1697,7 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
           <li><b>Enter</b> adiciona o primeiro produto encontrado na busca do cadastro.</li>
         </ul>
       </div>
+      </details>
     </div>
   </section>
   </main>
@@ -1694,12 +1744,12 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
           <div><label class="f" for="eEst">Peças prontas em estoque</label><input class="in" id="eEst" inputmode="numeric" placeholder="0"></div>
         </div>
         <div class="hint" style="margin-top:-6px">Com 1 ou mais peças em estoque, o produto aparece como Pronta entrega. Quando zerar, volta sozinho para Sob encomenda.</div>
-        <div class="g2">
+        <details class="opcoes-avancadas" id="eVendaOpcoes"><summary>Destaque e lançamento</summary><div class="det-corpo"><div class="g2">
           <div><label class="f" for="eDest">Destaque no catálogo</label>
             <select class="in" id="eDest"><option value="">Nenhum</option><option value="mais-vendido">Mais vendido</option><option value="novo">Novo</option></select>
             <div class="hint">Com destaque, aparece primeiro e com selo.</div></div>
           <div style="align-self:center"><label class="check"><input type="checkbox" id="eLanc"> Mostrar "Preço de lançamento"</label></div>
-        </div>
+        </div></div></details>
       </fieldset>
       <fieldset id="edS3">
         <legend>Produção</legend>
@@ -1713,10 +1763,10 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
           <div><label class="f" for="eMont">Montagem</label><select class="in" id="eMont"><option value="">Não se aplica (vai pronto)</option><option value="kit">Vai em peças para o cliente montar</option></select></div>
           <div id="eMontExtraBox" hidden><label class="f" for="eMontExtra">Adicional para enviar montado (R$)</label><input class="in" id="eMontExtra" inputmode="decimal" placeholder="Vazio: só para montar"></div>
         </div>
-        <div><label class="f" for="eKit">Preço de kit (opcional)</label><input class="in" id="eKit" placeholder="Ex.: 2 por 49,90; 3 por 63,90; 6 por 99,90" autocomplete="off">
+        <details class="opcoes-avancadas" id="eKitOpcoes"><summary>Preços de kit</summary><div class="det-corpo"><div><label class="f" for="eKit">Preço de kit (opcional)</label><input class="in" id="eKit" placeholder="Ex.: 2 por 49,90; 3 por 63,90; 6 por 99,90" autocomplete="off">
           <p class="hint" id="eKitInfo">O preço de cada peça cai conforme a quantidade deste produto no pedido. Conta todas as peças, mesmo com nomes e cores diferentes.</p></div>
         <div id="eKitGrupoBox" hidden><label class="f" for="eKitGrupo">Kit junto com (opcional)</label><input class="in" id="eKitGrupo" list="kitGrupos" placeholder="Ex.: Enfeites com nome" autocomplete="off"><datalist id="kitGrupos"></datalist>
-          <p class="hint" id="eKitGrupoInfo">Produtos com o mesmo nome aqui somam as peças para o kit: o cliente pode misturar modelos.</p></div>
+          <p class="hint" id="eKitGrupoInfo">Produtos com o mesmo nome aqui somam as peças para o kit: o cliente pode misturar modelos.</p></div></div></details>
       </fieldset>
       <fieldset id="edS4">
         <legend>Fotos</legend>
@@ -1875,7 +1925,6 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
       <button class="btn" type="button" id="pdWa" title="Mensagem no WhatsApp para o cliente">WhatsApp</button>
       <span style="flex:1"></span>
       <button class="btn" type="button" id="pdVoltar">Voltar</button>
-      <button class="btn" type="button" id="pdRevisar" hidden>Ir para revisão</button>
       <button class="btn" type="button" id="pdProx">Próximo</button>
       <button class="btn primary" type="button" id="pdSalvar" title="Atalho: Ctrl + Enter">Salvar pedido</button>
     </footer>
@@ -1953,15 +2002,48 @@ function aviso(msg, ruim){
   const t = $("#toast"); t.textContent = msg; t.className = "toast" + (ruim ? " bad" : ""); t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ruim ? 7000 : 4000);
 }
-function confirmar(titulo, texto, sim = "Confirmar"){
+function confirmar(titulo, texto, sim = "Confirmar", nao = "Cancelar"){
   return new Promise(res => {
-    const d = $("#dConf"); $("#confTit").textContent = titulo; $("#confTxt").textContent = texto; $("#confSim").textContent = sim;
+    const d = $("#dConf"); $("#confTit").textContent = titulo; $("#confTxt").textContent = texto; $("#confSim").textContent = sim; $("#confNao").textContent = nao;
     const fim = v => { d.close(); $("#confSim").onclick = $("#confNao").onclick = null; res(v); };
     $("#confSim").onclick = () => fim(true); $("#confNao").onclick = () => fim(false);
     d.oncancel = e => { e.preventDefault(); fim(false); };
     d.showModal();
   });
 }
+
+/* Rascunhos: fechar nunca descarta alterações sem confirmação. */
+const basesFormulario = new Map(), fechamentosPendentes = new Set();
+function valoresFormulario(id){
+  return [...document.querySelectorAll(`#${id} input, #${id} select, #${id} textarea`)]
+    .filter(e => e.type !== "file" && e.type !== "search")
+    .map(e => [e.id || e.name, e.type === "checkbox" || e.type === "radio" ? e.checked : e.value]);
+}
+function estadoFormulario(id){
+  const dados = {campos: valoresFormulario(id)};
+  if(id === "dEd"){ dados.fotos = edFotos; dados.cores = edCores; }
+  if(id === "dPed"){ dados.itens = edPed?.itens || []; dados.entrega = [edPed?.entrega?.tipo, edPed?.entrega?.local || ""]; }
+  return JSON.stringify(dados);
+}
+function lembrarFormulario(id){ basesFormulario.set(id, estadoFormulario(id)); }
+function formularioAlterado(id){
+  return !!document.getElementById(id)?.open && basesFormulario.has(id) && basesFormulario.get(id) !== estadoFormulario(id);
+}
+async function fecharFormulario(id){
+  if(id === "dPed" && salvandoPedido){ aviso("Aguarde o pedido terminar de salvar antes de fechar."); return false; }
+  if(fechamentosPendentes.has(id)) return false;
+  fechamentosPendentes.add(id);
+  try{
+    if(formularioAlterado(id) && !await confirmar("Descartar alterações?", "As alterações deste formulário ainda não foram salvas. Descartar e fechar?", "Descartar e fechar", "Continuar editando")) return false;
+    document.getElementById(id).close();
+    basesFormulario.delete(id);
+    return true;
+  }finally{ fechamentosPendentes.delete(id); }
+}
+function abrirRecolhidos(campo){
+  for(let e = campo?.parentElement; e; e = e.parentElement) if(e.tagName === "DETAILS") e.open = true;
+}
+
 async function api(path, opts = {}){
   if(opts.method && opts.method !== "GET" && revisaoSessao !== undefined) await verificarSessao();
   const r = await fetch(CFG.api + path, {...opts, cache:"no-store", headers:{
@@ -2202,8 +2284,8 @@ function render(){
   if(prodModo === null) prodModo = lembrar("sp_prod_modo") === "cards" ? "cards" : "lista";
   const cats = categorias();
   const filtros = FILTROS_PROD.map(([k,l]) => [k,l,produtos.filter(p => passaProd(p, k)).length]);
-  $("#prodFiltros").innerHTML = filtros.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${n}</span></button>`).join("");
-  $("#prodSituacao").innerHTML = opcoesFiltro(filtros, prodFiltro);
+  $("#prodFiltros").innerHTML = filtros.filter(([k]) => ["", "mudou", "fora"].includes(k)).map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${n}</span></button>`).join("");
+  $("#prodSituacao").innerHTML = `<option value="">Mais filtros</option>` + opcoesFiltro(filtros.filter(([k]) => ["pronta", "margem", "destaque"].includes(k)), prodFiltro);
   $("#prodModoLista").setAttribute("aria-pressed", String(prodModo === "lista"));
   $("#prodModoCards").setAttribute("aria-pressed", String(prodModo === "cards"));
   const linhas = produtos.map((p, i) => ({p, i})).filter(({p}) => passaProd(p, prodFiltro))
@@ -2213,7 +2295,7 @@ function render(){
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
   $("#lista").innerHTML = tabela("prod", {
     busca: "Buscar produto, código ou categoria",
-    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${brl(p.preco)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span><span class="hint">${esc(noSite(p))}</span>${badgeMargem(p)}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar produto</button><button class="btn sm" type="button" data-dup="${i}">Duplicar</button>${menuAcoes([mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Mais ações", "btn")}</div></div></article>` : null,
+    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${brl(p.preco)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}${badgeMargem(p)}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar produto</button>${menuAcoes([mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Mais ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
     acoes: ({p, i}) => [mi("Editar", `data-edit="${i}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)],
@@ -2333,13 +2415,15 @@ function abrirEditor(i, modelo, posInsert){
   edFotos = [...(p.fotos || [])]; edCores = (p.cores || []).map(c => ({...c}));
   $("#cats").innerHTML = categorias().map(c => `<option value="${esc(c)}">`).join("");
   $("#edErr").textContent = "";
+  $("#eVendaOpcoes").open = !!(p.destaque || p.lancamento);
+  $("#eKitOpcoes").open = !!(p.kit && p.kit.length);
   desenharFotos(); desenharCores();
   mostrarParte($("#dEd .secoes [data-sec=edS1]"));
-  $("#fEd .body").scrollTop = 0; $("#dEd").showModal();
+  $("#fEd .body").scrollTop = 0; $("#dEd").showModal(); lembrarFormulario("dEd");
   if(novo) setTimeout(() => $("#eNome").focus(), 50);
 }
 $("#eCat").addEventListener("change", () => { if(edIdx < 0 && !edInsert) $("#eId").value = proximoCodigo($("#eCat").value.trim()); });
-document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $("#dEd").close()));
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => fecharFormulario("dEd")));
 
 function desenharFotos(){
   $("#eFotos").innerHTML = edFotos.map((n,k) => `<div class="ph">
@@ -2404,7 +2488,6 @@ $("#ePal").addEventListener("click", e => {
 $("#cAdd").addEventListener("click", () => {
   const n = $("#cNome").value.trim(); if(!n){ $("#cNome").focus(); return; }
   if(!edCores.some(c => c.nome.toLowerCase() === n.toLowerCase())) edCores.push({nome:n, hex:$("#cHex").value.toUpperCase()});
-  if(site.filamentos && !site.filamentos.some(f => f.nome.toLowerCase() === n.toLowerCase())){ site.filamentos.push({nome:n, hex:$("#cHex").value.toUpperCase(), disponivel:true}); renderSite(); }
   $("#cNome").value = ""; desenharCores();
 });
 
@@ -2440,7 +2523,7 @@ $("#fEd").addEventListener("submit", async e => {
     p.montagem = ex > 0 ? {extra: ex} : {};
   }
   const kr = kitDeTexto($("#eKit").value, preco);
-  if(kr.erro){ $("#edErr").textContent = "Preço de kit: " + kr.erro; mostrarParte($("#dEd .secoes [data-sec=edS3]")); $("#eKit").focus(); return; }
+  if(kr.erro){ $("#edErr").textContent = "Preço de kit: " + kr.erro; mostrarParte($("#dEd .secoes [data-sec=edS3]")); abrirRecolhidos($("#eKit")); $("#eKit").focus(); return; }
   if(kr.kit.length){ p.kit = kr.kit; const g = $("#eKitGrupo").value.trim().replace(/\s+/g, " "); if(g) p.kitGrupo = (gruposKit().find(x => x.toLowerCase() === g.toLowerCase()) || g).slice(0, 40); }
   const est = parseInt($("#eEst").value, 10) || 0;
   if(est > 0){ p.estoque = Math.min(est, 999); p.status = "disponivel"; }
@@ -2460,6 +2543,7 @@ $("#fEd").addEventListener("submit", async e => {
     ? await confirmar(`Salvar as alterações em "${p.nome}"?`, difs.join("\n"), "Salvar alterações")
     : await confirmar(`Adicionar "${p.nome}"?`, `${p.id} | ${p.categoria} | ${brl(p.preco)} | produção de ${p.prazo[0]} a ${p.prazo[1]} dias úteis`, "Adicionar produto");
   if(!okConf) return;
+  if(site.filamentos){ for(const cor of p.cores){ if(!site.filamentos.some(f => f.nome.toLowerCase() === cor.nome.toLowerCase())) site.filamentos.push({...cor, disponivel:true}); } renderSite(); }
   if(edIdx >= 0) produtos[edIdx] = p;
   else if(edInsert !== null) produtos.splice(edInsert, 0, p);
   else produtos.push(p);
@@ -2589,7 +2673,7 @@ function tabela(id, cfg, redesenhar){
   const q = semAcento(st.q.trim()), digitos = /^[+()\d .-]+$/.test(q) ? q.replace(/\D/g, "") : "";
   let ls = cfg.linhas.filter(r => {
     return !q || cols.some(c => semAcento(txt(c, r)).includes(q)
-      || (c.k === "fone" && digitos.length >= 4 && txt(c, r).replace(/\D/g, "").includes(digitos)));
+      || (c.k === "fone" && digitos.length >= 4 && txt(c, r).replace(/\D/g, "").includes(digitos))) || !!(q && cfg.buscaExtra && semAcento(String(cfg.buscaExtra(r))).includes(q));
   });
   const filtrando = !!q;
   if(st.ord){ const c = cols.find(x => x.k === st.ord);
@@ -2729,6 +2813,9 @@ $("#sRemetente").addEventListener("click", () => { if(!pedPronto){ aviso("Os dad
 $("#sEquipe").addEventListener("input", e => { site.equipe = e.target.value.split(",").map(x => x.trim()).filter(Boolean); barra(); });
 $("#sFaixaAtiva").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.ativa = e.target.checked; barra(); });
 $("#sFaixaCat").addEventListener("change", e => { site.faixa = site.faixa || {}; site.faixa.categoria = e.target.value; barra(); });
+const avisosEmEdicao = new WeakSet();
+const tituloAviso = (a, k) => String(a.texto || "").trim().replace(/\s+/g, " ").slice(0, 110) || `Aviso ${k + 1} (sem texto)`;
+const destinoAviso = a => (a.para || []).includes("todos") ? "Todos os produtos" : (a.para || []).map(v => v === "personalizados" ? "Só os personalizados" : v).join(", ") || "Nenhum destino selecionado";
 const ALVOS = () => [["todos","Todos os produtos"], ...categorias().map(c => [c,c]), ["personalizados","Só os personalizados"]];
 
 function renderSite(){
@@ -2746,13 +2833,13 @@ function renderSite(){
       <input class="in" value="${esc(f.nome)}" data-fnome="${k}" aria-label="Nome da cor">
       <label class="toggle"><input type="checkbox" data-fdisp="${k}" ${f.disponivel!==false?"checked":""}> Disponível</label>
       <button class="btn icon rm" type="button" data-frm="${k}" aria-label="Remover ${esc(f.nome)}"><svg><use href="#i-x"/></svg></button></div>`).join("");
-  $("#sAv").innerHTML = (site.avisos||[]).map((a,k) => `<div class="aviso-editor">
+  $("#sAv").innerHTML = (site.avisos||[]).map((a,k) => `<details class="aviso-editor" data-aviso="${k}" ${avisosEmEdicao.has(a) ? "open" : ""}><summary><span><b class="av-titulo">${esc(tituloAviso(a, k))}</b><small class="av-destino">${esc(destinoAviso(a))}</small></span><span class="av-editar" aria-hidden="true">Editar</span></summary><div class="av-corpo">
       <textarea class="in" data-avtxt="${k}" aria-label="Texto do aviso ${k+1}">${esc(a.texto)}</textarea>
       <div class="alvo"><span class="hint" style="margin:0">Mostrar em:</span>${ALVOS().map(([v,l]) => `<label><input type="checkbox" data-avk="${k}" value="${esc(v)}" ${(a.para||[]).includes(v)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
       <div style="display:flex;gap:6px">
         <button class="btn icon" type="button" data-avup="${k}" aria-label="Subir aviso" ${k===0?"disabled":""}><svg><use href="#i-up"/></svg></button>
         <button class="btn icon" type="button" data-avdown="${k}" aria-label="Descer aviso" ${k===(site.avisos.length-1)?"disabled":""}><svg><use href="#i-down"/></svg></button>
-        <button class="btn danger" type="button" data-avrm="${k}">Remover aviso</button></div></div>`).join("");
+        <button class="btn danger" type="button" data-avrm="${k}">Remover aviso</button></div></div></details>`).join("");
   $("#sFr").innerHTML = (site.fretes||[]).map((f,k) => `<div class="fr">
       <input class="in" value="${esc(f.nome)}" data-frn="${k}" placeholder="Destino" aria-label="Destino">
       <input class="in" value="${f.valor == null ? "" : valorBR(f.valor) || "0"}" data-frv="${k}" inputmode="decimal" placeholder="R$" aria-label="Valor da entrega">
@@ -2769,7 +2856,7 @@ function trocarCorNosProdutos(antigo, novo){
 for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("input", e => {
   const t = e.target, d = t.dataset;
   if(d.fhex !== undefined){ const f = site.filamentos[+d.fhex]; const ant = f.nome; f.hex = t.value.toUpperCase(); trocarCorNosProdutos(ant, f); }
-  else if(d.avtxt !== undefined) site.avisos[+d.avtxt].texto = t.value;
+  else if(d.avtxt !== undefined){ site.avisos[+d.avtxt].texto = t.value; resumoAviso(+d.avtxt); }
   else if(d.frn !== undefined) site.fretes[+d.frn].nome = t.value;
   else if(d.frv !== undefined){
     const valor = precoDe(t.value);
@@ -2792,7 +2879,7 @@ for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("
   else if(d.fdisp !== undefined){ site.filamentos[+d.fdisp].disponivel = t.checked; t.closest(".fil").classList.toggle("off", !t.checked); }
   else if(d.avk !== undefined){
     const a = site.avisos[+d.avk]; const set = new Set(a.para || []);
-    t.checked ? set.add(t.value) : set.delete(t.value); a.para = [...set];
+    t.checked ? set.add(t.value) : set.delete(t.value); a.para = [...set]; resumoAviso(+d.avk);
   }
   else if(d.cart !== undefined) site.contatos[+d.cart].artigo = t.value;
   else return;
@@ -2814,7 +2901,7 @@ for(const seletor of ["#tSite","#sCoresCatalogo"]) $(seletor).addEventListener("
   else if(d.frrm !== undefined){ site.fretes.splice(+d.frrm,1); renderSite(); barra(); }
   else if(d.crm !== undefined){ site.contatos.splice(+d.crm,1); renderSite(); barra(); }
 });
-$("#sAvAdd").addEventListener("click", () => { site.avisos = site.avisos || []; site.avisos.push({texto:"", para:["todos"]}); renderSite(); barra(); const t = document.querySelectorAll("[data-avtxt]"); t[t.length-1].focus(); });
+$("#sAvAdd").addEventListener("click", () => { site.avisos = site.avisos || []; const a = {texto:"", para:["todos"]}; site.avisos.push(a); avisosEmEdicao.add(a); renderSite(); barra(); const t = document.querySelectorAll("[data-avtxt]"); t[t.length-1].focus(); });
 $("#sFrAdd").addEventListener("click", () => { site.fretes = site.fretes || []; site.fretes.push({nome:"", valor:0}); renderSite(); barra(); const t = document.querySelectorAll("[data-frn]"); t[t.length-1].focus(); });
 function opcoesFiltro(filtros, selecionado){
   return filtros.map(([k,l,n]) => `<option value="${k}"${selecionado === k ? " selected" : ""}>${l} (${n})</option>`).join("");
@@ -2824,7 +2911,7 @@ function mostrarSecao(pagina, valor){
   pagina.querySelectorAll("[data-painel]").forEach(p => p.hidden = p.dataset.painel !== valor);
   pagina.querySelector(".seletor-movel select").value = valor;
 }
-for(const id of ["#tSite", "#tAjustes"]){
+for(const id of ["#tSite", "#tAjustes", "#tFilamento"]){
   const pagina = $(id), seletor = pagina.querySelector(".seletor-movel select");
   const botoes = [...pagina.querySelectorAll("[data-sub]")];
   seletor.replaceChildren(...botoes.map(b => new Option(b.textContent.trim(), b.dataset.sub)));
@@ -3407,7 +3494,7 @@ function imprimirEtiqueta(id){
 }
 let caixaFiltro = "todos";
 function seletorVisao(chave, modo){
-  return `<div class="crm-modos" role="group" aria-label="Visualização"><span>Visualizar:</span><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div>`;
+  return `<div class="crm-modos" role="group" aria-label="Visualização"><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="lista" aria-pressed="${modo === "lista"}">Lista</button><button class="btn sm" type="button" data-crm-modo="${esc(chave)}" data-modo="cards" aria-pressed="${modo === "cards"}">Cartões</button></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-crm-modo]"); if(!b) return;
@@ -3433,6 +3520,7 @@ function renderCaixa(){
   if(!entradaLida && !erroEntrada){ box.innerHTML = `<p class="count" role="status">Carregando pedidos do site.</p>`; return; }
   if(!entradaLida && erroEntrada){ box.innerHTML = estado; return; }
   const linhas = entradas.map(x => { const d = x.dado, r = pedidoDeEntrada(d); return {x, d, ...r, ja: pedidoPeloCodigo(d.codigo)}; });
+  if(!linhas.length){ box.innerHTML = estado + `<div class="estado-vazio"><h2>Nenhum pedido do site</h2><p>Os pedidos enviados pelo catálogo aparecem aqui para conferência.</p></div>`; return; }
   const rec = ped => { const t = ped.entrega.tipo; return t === "retirada" ? "Retirada" : t === "abc" ? `Entrega própria${ped.entrega.local ? " em " + ped.entrega.local : ""}` : "Correios"; };
   const avisos = linhas.filter(l => !l.ja && l.avisos.length);
   const filtrosCx = {todos:() => true, novos:l => !l.ja && !l.avisos.length, conferir:l => !l.ja && !!l.avisos.length, confirmados:l => !!l.ja};
@@ -3733,8 +3821,8 @@ function desenharClientes(){
   box.innerHTML = `<div class="utabs" id="cliFiltros" role="tablist" aria-label="Filtrar clientes">${opcoes.map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${cliFiltro === k}" data-cf="${k}">${l}<span>${n}</span></button>`).join("")}</div>
     <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div><div class="crm-controles">${seletorVisao("cli", modo)}</div>`
     + tabela("cli", {
-      busca: "Buscar cliente, cidade ou WhatsApp",
-      cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button><button class="btn" type="button" data-cnovo="${esc(c.ultimoPedido)}">Novo pedido</button>${c.whatsapp ? `<a class="btn" href="https://wa.me/${esc(foneWa(c.whatsapp))}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></article>` : null,
+      busca: "Buscar cliente, cidade, WhatsApp ou produto", buscaExtra: prods,
+      cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><details class="aj-extra"><summary>Itens pedidos</summary><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p></details><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button><button class="btn" type="button" data-cnovo="${esc(c.ultimoPedido)}">Novo pedido</button>${c.whatsapp ? `<a class="btn" href="https://wa.me/${esc(foneWa(c.whatsapp))}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></article>` : null,
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
       linha: () => "data-linha",
       acoes: c => { const ult = c.ultimoPedido;
@@ -3747,7 +3835,6 @@ function desenharClientes(){
         {k:"n", t:"Pedidos", num:true, txt:c => String(c.pedidos.length), ord:c => c.pedidos.length, html:c => `${c.pedidos.length}${c.pedidos.length >= 2 ? ` <span class="pill ok">voltou</span>` : ""}`},
         {k:"tot", t:"Total dos pedidos", num:true, txt:c => brl(c.total) + (c.fretePendente ? " + frete a cotar" : ""), ord:c => c.total, html:c => `<span>${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</span>`},
         {k:"ult", t:"Último pedido", txt:c => dataBR(c.ult), ord:c => c.ult || "", html:c => `<span class="nw">${dataBR(c.ult) || "—"}</span><span class="sec">${quando(dias(c.ult))}</span>`},
-        {k:"prods", t:"Itens pedidos", cls:"m-esc", txt:prods, html:c => `<span class="el it" title="${esc(prods(c))}">${esc(prods(c))}</span>`}
       ]}, desenharClientes);
 }
 $("#pedClientes").addEventListener("click", e => {
@@ -3825,8 +3912,8 @@ function renderFil(){
   const sc = Object.entries(semCor).filter(([n]) => n !== "sem cor");
   $("#filResumo").innerHTML = (!temGramas ? alerta("warn", `<p>Importe a planilha de precificação em Ajustes > Custos dos produtos: é dela que vem o peso de cada peça.</p>`) : "")
     + (sc.length ? alerta("bad", `<p>Cores dos pedidos sem rolo cadastrado: ${sc.map(([n, g]) => `${esc(n)} (${fmtG(g)})`).join(", ")}. Adicione a cor com o mesmo nome usado no pedido.</p>`) : "")
-    + alerta("info", `<p><b>Em ${nomeMes}:</b> ${comprasMes.length ? `comprou ${fmtG(gMes)}${gastoMes ? ` por ${brl(gastoMes)}` : ""}` : "nenhuma compra registrada"}. As peças que entraram em produção usaram cerca de ${fmtG(usadoMes)}${custoMes ? ` (${brl(custoMes)} pela planilha de precificação)` : ""}.</p>
-      <p style="margin-top:4px;opacity:.85">O saldo desconta o peso das peças quando o pedido entra em produção. De vez em quando, pese os rolos e use "Pesei o rolo" para acertar.${semCor["sem cor"] ? ` Pedidos na fila ou em produção sem cor informada: ${fmtG(semCor["sem cor"])} fora do cálculo por cor.` : ""}</p>`);
+    + `<div class="fil-resumo"><p><b>Em ${nomeMes}:</b> ${comprasMes.length ? `comprou ${fmtG(gMes)}${gastoMes ? ` por ${brl(gastoMes)}` : ""}` : "nenhuma compra registrada"}. As peças que entraram em produção usaram cerca de ${fmtG(usadoMes)}${custoMes ? ` (${brl(custoMes)} pela planilha de precificação)` : ""}.</p>
+      <details class="aj-extra"><summary>Como o saldo é calculado</summary><p>O saldo desconta o peso das peças quando o pedido entra em produção. De vez em quando, pese os rolos e use "Pesei o rolo" para acertar.${semCor["sem cor"] ? ` Pedidos na fila ou em produção sem cor informada: ${fmtG(semCor["sem cor"])} fora do cálculo por cor.` : ""}</p></details>${semCor["sem cor"] ? `<p class="aviso-cor">${fmtG(semCor["sem cor"])} em pedidos sem cor informada, fora do cálculo por cor.</p>` : ""}</div>`;
   const urg = e => e.fila - Math.max(0, e.saldo) > 0 ? 0 : e.saldo > 0 && e.saldo < alerta_ ? 1 : e.saldo > 0 ? 2 : 3;
   lista.sort((a, b) => urg(a) - urg(b));
   const sit = e => { const falta = e.fila - Math.max(0, e.saldo); return falta > 0 ? ["bad", "Falta para a fila", "falta"] : e.saldo <= 0 ? ["neutro", "Sem saldo", "zero"] : e.saldo < alerta_ ? ["warn", "Acabando", "baixo"] : ["ok", "Em dia", ""]; };
@@ -3991,15 +4078,16 @@ function renderHoje(){
         <div class="corpo">${erroEntrada ? `<div class="vazio-bx">${ic("i-alerta")}<span>Não foi possível atualizar os pedidos do site.</span></div>` : !entradaLida ? `<div class="vazio-bx">${ic("i-relogio")}<span>Consultando pedidos do site…</span></div>` : site3.length ? `<ul class="lista-dia">${site3.join("")}</ul>` : `<div class="vazio-bx">${ic("i-doc")}<span>Nenhum pedido novo do site</span></div>`}</div>
         <footer><button type="button" data-tab="tEntrada">Ver pedidos do site${ic("i-seta")}</button></footer></article>
       <article class="bx"><header>${ic("i-carrinho")}<h3>Pedidos</h3><span class="n">${emAberto.length} em aberto</span></header>
-        <div class="corpo"><ul class="stl">${Object.keys(CORES_ST).map(k => `<li><i style="background:${CORES_ST[k]}"></i><button type="button" data-verst="${k}"><span>${esc(ST_LABEL[k])}</span><b>${pedidos.filter(p => p.status === k).length}</b></button></li>`).join("")}</ul></div>
+        <div class="corpo"><ul class="stl">${Object.keys(CORES_ST).filter(k => pedidos.some(p => p.status === k)).map(k => `<li><i style="background:${CORES_ST[k]}"></i><button type="button" data-verst="${k}"><span>${esc(ST_LABEL[k])}</span><b>${pedidos.filter(p => p.status === k).length}</b></button></li>`).join("")}</ul>${emAberto.length ? "" : `<p class="hint">Nenhum pedido em aberto.</p>`}</div>
         <footer><button type="button" data-verst="abertos">Ver todos os pedidos${ic("i-seta")}</button></footer></article>
     </div></section>
     <div class="rd-g2">
-      <article class="bx"><header>${ic("i-relogio")}<h3>Prazos</h3><span class="n">${prazos.length}</span></header><div class="corpo">${lista(prazos, "Nada atrasado nem para hoje ou amanhã.", "i-ok")}</div></article>
-      <article class="bx"><header>${ic("i-imp")}<h3>Fila de impressão</h3>${f.fila.length ? `<span class="n">${f.fila.length} pedido${f.fila.length > 1 ? "s" : ""}</span>` : ""}</header><div class="corpo">${fila}</div></article>
-      <article class="bx"><header>${ic("i-alerta")}<h3>Esperando o sinal</h3><span class="n">${sinal.length}</span></header><div class="corpo">${lista(sinal, "Nenhum pedido esperando o sinal.", "i-ok")}</div></article>
-      <article class="bx"><header>${ic("i-tend")}<h3>A receber de pedidos prontos</h3><span class="n">${receber.length}</span></header><div class="corpo">${lista(receber, "Nenhum saldo confirmado a receber.", "i-ok")}${fretesPendentes ? `<p class="hint">${fretesPendentes} pedido${fretesPendentes === 1 ? "" : "s"} com frete a cotar fora dos valores a receber.</p>` : ""}</div></article>
-    </div>`;
+      ${prazos.length ? `<article class="bx"><header>${ic("i-relogio")}<h3>Prazos</h3><span class="n">${prazos.length}</span></header><div class="corpo">${lista(prazos, "", "i-ok")}</div></article>` : ""}
+      ${f.fila.length || fa.length || !temHoras ? `<article class="bx"><header>${ic("i-imp")}<h3>Fila de impressão</h3>${f.fila.length ? `<span class="n">${f.fila.length} pedido${f.fila.length > 1 ? "s" : ""}</span>` : ""}</header><div class="corpo">${fila}</div></article>` : ""}
+      ${sinal.length ? `<article class="bx"><header>${ic("i-alerta")}<h3>Esperando o sinal</h3><span class="n">${sinal.length}</span></header><div class="corpo">${lista(sinal, "", "i-ok")}</div></article>` : ""}
+      ${receber.length || fretesPendentes ? `<article class="bx"><header>${ic("i-tend")}<h3>A receber de pedidos prontos</h3><span class="n">${receber.length}</span></header><div class="corpo">${lista(receber, "Nenhum saldo confirmado a receber.", "i-ok")}${fretesPendentes ? `<p class="hint">${fretesPendentes} pedido${fretesPendentes === 1 ? "" : "s"} com frete a cotar fora dos valores a receber.</p>` : ""}</div></article>` : ""}
+    </div>
+    ${!prazos.length && !f.fila.length && !fa.length && temHoras && !sinal.length && !receber.length && !fretesPendentes ? `<div class="estado-vazio compacto"><h2>Sem pendências hoje</h2><p>Nenhum prazo próximo, pedido na fila ou pagamento pendente de pedidos prontos.</p></div>` : ""}`;
 }
 $("#pedHoje").addEventListener("click", e => {
   const sync = e.target.closest("[data-sync-estoque]");
@@ -4943,7 +5031,7 @@ function abrirPedido(id, repetirDe, deMensagem, deEntrada, passoEdicao = 5){
   desenharCatalogo(); desenharItens(); desenharEntrega(); atualizarTotais();
   ehNovo = !base; maxVisto = ehNovo && !deMensagem ? 1 : 5;
   $("#dPed").showModal();
-  mostrarPasso(ehNovo ? (deMensagem ? 5 : 1) : passoEdicao);
+  mostrarPasso(ehNovo ? (deMensagem ? 5 : 1) : passoEdicao); lembrarFormulario("dPed");
 }
 /* passo a passo */
 let passo = 1, maxVisto = 1, ehNovo = true;
@@ -4981,7 +5069,6 @@ function mostrarPasso(n){
   $("#pdWa").textContent = edPed.status === "novo" ? "Salvar e abrir orçamento" : "WhatsApp";
   document.querySelector("#dPed .pdbar").hidden = n === 1;
   $("#pdVoltar").hidden = n === 1;
-  $("#pdRevisar").hidden = !(ehNovo && n >= 2 && n < 5);
   $("#pdProx").hidden = n === 5;
   $("#pdProx").textContent = n < 5 ? `Próximo: ${PASSOS[n]}` : "";
   $("#pdProx").classList.toggle("primary", ehNovo);
@@ -4993,7 +5080,6 @@ function mostrarPasso(n){
 }
 $("#pdPassos").addEventListener("click", e => { const b = e.target.closest("[data-ir]"); if(b && !b.disabled) irPasso(+b.dataset.ir); });
 $("#pdProx").addEventListener("click", () => irPasso(passo + 1));
-$("#pdRevisar").addEventListener("click", () => irPasso(5, true));
 $("#pdVoltar").addEventListener("click", () => mostrarPasso(passo - 1));
 $("#pdSalvar").addEventListener("click", () => salvarPedido());
 const PARTES = [["filamento","Filamento"],["luz","Conta de luz"],["desgaste","Desgaste da impressora"],["embalagem","Embalagem"],["maoObra","Sua mão de obra"],["outros","Outros custos"]];
@@ -5429,7 +5515,7 @@ $("#pdExcluir").addEventListener("click", async () => {
   const id = edPed.id;
   if(await gravarPedidos(lista => lista.filter(p => p.id !== id), `Exclui pedido ${id}`)){ $("#dPed").close(); aviso(`Pedido ${id} excluído.`); }
 });
-$("#pdRepetir").addEventListener("click", () => { const id = edPed.id; $("#dPed").close(); abrirPedido(null, id); });
+$("#pdRepetir").addEventListener("click", async () => { const id = edPed.id; if(await fecharFormulario("dPed")) abrirPedido(null, id); });
 $("#pdWa").addEventListener("click", async () => {
   lerFormPedido();
   if(!edPed.cliente.whatsapp){ $("#pdErr").textContent = "Preencha o WhatsApp do cliente."; return; }
@@ -5443,7 +5529,7 @@ $("#pdWa").addEventListener("click", async () => {
   if(janela && !janela.closed) janela.location.replace(url);
   else window.location.assign(url);
 });
-document.querySelectorAll("[data-pdclose]").forEach(b => b.addEventListener("click", () => $("#dPed").close()));
+document.querySelectorAll("[data-pdclose]").forEach(b => b.addEventListener("click", () => fecharFormulario("dPed")));
 $("#pedNovo").addEventListener("click", () => abrirPedido(null));
 
 $("#pedCsv").addEventListener("click", () => {
@@ -5467,7 +5553,7 @@ async function publicar(){
   if(entradaInvalida){
     irPara("tAjustes");
     mostrarSecao($("#tAjustes"), "integracoes");
-    entradaInvalida.focus();
+    abrirRecolhidos(entradaInvalida); entradaInvalida.focus();
     aviso("Confira o campo destacado antes de publicar.", true);
     return;
   }
@@ -5523,7 +5609,23 @@ async function publicar(){
   }catch(e){ aviso(erroAmigavel(e), true); }
   finally{ b.disabled = false; $("#bDescartar").disabled = false; b.textContent = "Publicar no site"; }
 }
-window.addEventListener("beforeunload", e => { if(token && mudou()){ e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if((token && mudou()) || formularioAlterado("dEd") || formularioAlterado("dPed")){ e.preventDefault(); e.returnValue = ""; } });
+
+
+function resumoAviso(k){
+  const aviso = site.avisos?.[k], d = document.querySelector(`[data-aviso="${k}"]`);
+  if(!aviso || !d) return;
+  d.querySelector(".av-titulo").textContent = tituloAviso(aviso, k);
+  d.querySelector(".av-destino").textContent = destinoAviso(aviso);
+}
+$("#sAv").addEventListener("toggle", e => {
+  if(!e.target.matches("details[data-aviso]")) return;
+  const aviso = site.avisos?.[Number(e.target.dataset.aviso)];
+  if(aviso) e.target.open ? avisosEmEdicao.add(aviso) : avisosEmEdicao.delete(aviso);
+}, true);
+for(const id of ["dEd", "dPed"]){
+  document.getElementById(id).addEventListener("cancel", e => { e.preventDefault(); fecharFormulario(id); });
+}
 
 /* ---------- início ---------- */
 (async () => {
