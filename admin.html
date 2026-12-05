@@ -98,9 +98,8 @@ details.help li{margin-bottom:6px}
 .row .t .ts .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#9AA3AF;margin-right:5px;vertical-align:1px}
 .row .t .ts .st-disponivel::before{background:#1F9D55}.row .t .ts .st-esgotado::before{background:var(--danger)}
 .row .t .tg{display:inline-flex;flex-wrap:wrap;gap:4px}
-.row .t .tg-i,.row .t .tg .badge-m{display:inline-block;font-size:12px;font-weight:600;line-height:18px;padding:1px 8px;border-radius:999px;background:var(--paper);color:#3A414C;white-space:nowrap}
+.row .t .tg-i{display:inline-block;font-size:12px;font-weight:600;line-height:18px;padding:1px 8px;border-radius:999px;background:var(--paper);color:#3A414C;white-space:nowrap}
 .row .t .tg-i.fora{background:#FDE7E5;color:#B42318}.row .t .tg-i.mud{background:var(--ink);color:#fff}.row .t .tg-i.dest{background:#E7EEFF;color:#2338B8}
-.row .t .tg .badge-m.ruim{background:#FDE7E5;color:#B42318}.row .t .tg .badge-m.baixo{background:#FFF1D6;color:#8A5300}
 .row .t .changed{color:var(--ink);font-weight:600}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 
@@ -187,8 +186,6 @@ legend{font-weight:650;font-size:14px;padding:0 6px}
 .hoje-aviso .btn{padding:6px 12px;font-size:13px}
 .hoje .fil-av{margin:8px 0 0;font-size:14px;color:var(--danger);font-weight:600}
 .hint.bad{color:var(--danger)}
-.badge-m{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px}
-.badge-m.ruim{background:#FDE7E5;color:#B42318}.badge-m.baixo{background:#FFF1D6;color:#8A5300}
 .fil-res{display:grid;gap:6px;margin-bottom:14px}.fil-res p{margin:0;color:#2B3038}.fil-res .warn{color:var(--danger);font-weight:600}
 .fil-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .fcor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
@@ -1336,6 +1333,94 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .av-corpo{padding:12px}
 }
 
+/* Padrão do painel: controles, tabelas e ações no fim da leitura. */
+:root{--control-h:38px;--control-radius:6px;--table-px:14px}
+body .btn.btn.btn{min-height:var(--control-h);height:auto;padding:8px 12px;border-radius:var(--control-radius);font-size:13px;font-weight:600;line-height:20px;gap:6px;box-sizing:border-box}
+body .btn.btn.btn.icon,body .ib.ib.ib{width:var(--control-h);height:var(--control-h);min-height:var(--control-h);padding:0;border-radius:var(--control-radius);flex:none}
+body .ib.ib.ib svg{width:16px;height:16px}
+body .tb-pe button,body .dd-m :is(button,a,label){min-height:var(--control-h);font-size:13px;line-height:20px}
+body .tb-pe button{min-width:var(--control-h);padding:8px;border-radius:var(--control-radius)}
+body .th-b{min-height:var(--control-h);line-height:20px}
+body :is(.btn,.ib,.th-b,.tb-pe button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pg-head .acts{margin-left:auto;justify-content:flex-end}
+.pg-head .acts > .dd{margin-left:auto;order:100}
+.prod-card-acoes,.crm-card-acoes{align-items:center;gap:8px;flex-wrap:wrap}
+.prod-card-acoes > .btn,.prod-card-acoes > .dd{flex:0 1 auto;min-width:0}
+.prod-card-acoes > .dd,.crm-card-acoes > .dd{margin-left:auto;flex:none;order:100}
+.prod-card-acoes .btn{min-width:0;white-space:normal;text-align:center}
+.prod-card-acoes > .dd > .btn{width:auto;white-space:nowrap}
+
+/* Listas: o mesmo cabeçalho, espaçamento, borda e coluna final de ações. */
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao{border:1px solid var(--borda);border-radius:8px}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .tb-rol{overflow-x:auto}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao table,.it-tb{font-size:13px;line-height:1.5;border-collapse:collapse}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao :is(th,td),.it-tb :is(th,td){padding:10px var(--table-px);height:56px;box-sizing:border-box;vertical-align:middle}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao th,.it-tb th{height:48px;padding-top:5px;padding-bottom:5px;font-size:12px;font-weight:600;background:var(--thead);border-bottom:1px solid var(--borda)}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao td,.it-tb td{border-bottom:1px solid var(--line)}
+.it-tb tbody tr:last-child td{border-bottom:0}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .c-acoes{width:108px;min-width:108px;text-align:right;padding-left:14px;padding-right:14px;white-space:nowrap}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .c-acoes > .dd{display:inline-block;margin-left:auto;text-align:left}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao :is(.tb-busca,.tb-pe){padding:12px 14px;gap:8px}
+:is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .tb-busca .tf input{height:var(--control-h)}
+.it-rol{border:1px solid var(--borda);border-radius:8px;overflow-x:auto}
+.it-tb tfoot td{height:auto;padding:8px var(--table-px)}
+.it-tb tfoot tr:first-child td{padding-top:12px;border-top:1px solid var(--borda)}
+.preco-alerta{display:inline-flex;align-items:center;gap:8px}
+body .margem-alerta{display:inline-grid;place-items:center;vertical-align:middle;margin:0;background:var(--card);border:1px solid var(--in-b);color:var(--accent)}
+body .margem-alerta.ruim{color:var(--danger)}
+body .margem-alerta:hover{background:var(--paper);border-color:currentColor}
+#dMargem{width:min(580px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);margin:auto;inset:0;padding:0;border:1px solid var(--borda);border-radius:10px;overflow:auto}
+#dMargem .ed{height:auto;min-height:0;max-height:none}
+#dMargem .ed > header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+#dMargem h2{margin:0;font-size:18px}
+#dMargem .margem-corpo{padding:20px;line-height:1.6;font-size:13.5px;overflow-wrap:anywhere}
+#dMargem .margem-corpo > :first-child{margin-top:0}
+#dMargem .margem-corpo > :last-child{margin-bottom:0}
+#dMargem .margem-valores{margin:16px 0;border:1px solid var(--borda);border-radius:8px;padding:4px 14px}
+#dMargem .margem-valores > div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+#dMargem .margem-valores > div:last-child{border:0}
+#dMargem dt{color:var(--muted)}
+#dMargem dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#dMargem h3{margin:18px 0 8px;font-size:14px}
+#dMargem ul{margin:8px 0;padding-left:20px}
+#dMargem li + li{margin-top:8px}
+#dMargem .ed > footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+@media(min-width:1201px){
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .c-acoes{position:sticky;right:0;background:var(--card);box-shadow:-1px 0 var(--line)}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao th.c-acoes{background:var(--thead)}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tr:hover td.c-acoes{background:#F8FAFD}
+}
+@media(max-width:1200px){
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao table{min-width:0;width:100%;display:block}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao thead{display:none}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody{display:block}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody tr:not(.tr-vazio){display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px;position:relative;border-bottom:1px solid var(--line)}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody tr:last-child{border-bottom:0}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td{display:block;position:static;transform:none;width:auto;min-width:0;min-height:0;height:auto;padding:0;border:0;background:none!important;font-size:13px;flex:0 1 auto;text-align:left;order:0}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td:first-child{flex:1 1 100%;font-size:14px}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td[data-l]:not(:first-child)::before{content:attr(data-l) ": ";font-size:12px;color:var(--muted)}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td:first-child::before{content:none}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td.c-acoes{order:100;flex:1 0 100%;width:100%;min-width:0;margin:0;text-align:right;box-shadow:none}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao td .el{max-width:none;white-space:normal;overflow-wrap:anywhere}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .tr-vazio{display:block;padding:24px}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao .tr-vazio td{height:auto;padding:0;text-align:center}
+}
+@media(max-width:640px){
+  :root{--control-h:44px;--table-px:12px}
+  body .btn.btn.btn{padding-top:11px;padding-bottom:11px}
+  body .btn.btn.btn.icon,body .ib.ib.ib{padding:0}
+  :is(#lista,#pedLista,#pedCaixa,#pedClientes,#filLista) .tb.tb-padrao tbody td:is(.m-esc,.t-esc,.l-esc){display:none}
+  .pg-head .acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
+  .pg-head .acts > .dd{flex:none;width:auto}
+  .pg-head .acts > .dd > .btn{width:auto}
+  .prod-card-acoes > .btn,.prod-card-acoes > .dd{flex:0 1 auto}
+  .prod-card-acoes > .dd{flex:none}
+  .it-tb :is(th,td){white-space:normal;min-width:64px}
+  .it-tb th:first-child,.it-tb td:first-child{min-width:150px}
+  #dMargem .margem-corpo{padding:16px}
+  #dMargem .margem-valores > div{gap:10px}
+}
+
 </style>
 </head>
 <body>
@@ -1457,8 +1542,8 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   <section id="tPedidos" data-pg hidden>
     <div class="pg-head" id="pedHead"><h1>Pedidos</h1><div class="acts">
       <span class="count" id="pedSalvando" hidden><span class="busy"><span class="spin"></span>Salvando…</span></span>
-      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="pedColar">Importar do WhatsApp</button></div></div>
       <button class="btn primary" type="button" id="pedNovo">Novo pedido<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="pedColar">Importar do WhatsApp</button></div></div>
       <button type="button" id="pedCsv" hidden>Baixar pedidos em planilha</button>
     </div></div>
     <div class="card" id="pedSetup" hidden>
@@ -1498,8 +1583,8 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 
   <section id="tProdutos" data-pg hidden>
     <div class="pg-head"><h1>Produtos</h1><div class="acts">
-      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
     </div></div>
     <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><label class="prod-filtro-extra"><span class="sr">Outros filtros de produtos</span><select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label></div>
     <div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div>
@@ -1508,8 +1593,8 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 
   <section id="tFilamento" data-pg hidden>
     <div class="pg-head"><div><h1>Filamento</h1><p class="sub">Saldo aproximado de cada cor, descontado conforme os pedidos entram em produção.</p></div><div class="acts">
-      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Mais ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="filNova">Adicionar cor</button><button type="button" role="menuitem" data-fildocat>Usar as cores do catálogo</button></div></div>
       <button class="btn primary" type="button" id="filComprei">Comprei filamento<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+      <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="filNova">Adicionar cor</button><button type="button" role="menuitem" data-fildocat>Usar as cores do catálogo</button></div></div>
     </div></div>
     <div class="secoes-aba"><div class="subtabs" role="group" aria-label="Áreas de filamento"><button type="button" data-sub="estoque" aria-pressed="true">Estoque</button><button type="button" data-sub="cores" aria-pressed="false">Cores do catálogo</button></div><div class="seletor-movel"><label for="filSecao">Seção</label><select class="in" id="filSecao"></select></div></div>
     <div data-painel="estoque"><div id="filResumo"></div><div id="filLista"></div></div>
@@ -1957,6 +2042,15 @@ dialog.pagina .ed > footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   </form>
 </dialog>
 
+<!-- Análise de preço e margem, sem alterar os dados do produto. -->
+<dialog id="dMargem" aria-labelledby="margemTit" aria-describedby="margemResumo">
+  <div class="ed">
+    <header><h2 id="margemTit">Análise do preço</h2><button class="btn icon" type="button" data-margem-fechar aria-label="Fechar análise" autofocus><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+    <div class="margem-corpo" id="margemConteudo"></div>
+    <footer><button class="btn" type="button" data-margem-fechar>Fechar</button><button class="btn primary" type="button" id="margemRevisar">Revisar preço</button></footer>
+  </div>
+</dialog>
+
 <!-- Confirmação -->
 <dialog id="dConf" class="conf" aria-labelledby="confTit">
   <div class="ed">
@@ -2278,7 +2372,7 @@ let prodFiltro = "", prodModo = null;
 const FILTROS_PROD = [["", "Todos"], ["mudou", "Não publicados"], ["fora", "Fora do site"], ["pronta", "Pronta entrega"], ["margem", "Lucro baixo"], ["destaque", "Em destaque"]];
 function passaProd(p, fil){
   return !fil || (fil === "mudou" ? origMap[p.id] !== JSON.stringify(p) : fil === "fora" ? !!p.oculto : fil === "pronta" ? p.estoque > 0
-    : fil === "margem" ? !!badgeMargem(p) : fil === "destaque" ? !!p.destaque : true);
+    : fil === "margem" ? !!alertaMargem(p) : fil === "destaque" ? !!p.destaque : true);
 }
 function render(){
   if(prodModo === null) prodModo = lembrar("sp_prod_modo") === "cards" ? "cards" : "lista";
@@ -2295,7 +2389,7 @@ function render(){
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
   $("#lista").innerHTML = tabela("prod", {
     busca: "Buscar produto, código ou categoria",
-    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${brl(p.preco)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}${badgeMargem(p)}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar produto</button>${menuAcoes([mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Mais ações", "btn")}</div></div></article>` : null,
+    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><span class="preco-alerta"><strong>${brl(p.preco)}</strong>${badgeMargem(p)}</span><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes([mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)], "Ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
     acoes: ({p, i}) => [mi("Editar", `data-edit="${i}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)],
@@ -2304,12 +2398,12 @@ function render(){
         html:({p, i}) => `<span class="prod">${p.fotos?.[0] ? `<img class="mini" src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="mini pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}<span style="min-width:0"><button type="button" class="lk el" data-edit="${i}" data-abre>${esc(p.nome)}</button><span class="sec">${esc(p.id)}${p.personalizado ? " · com nome" : ""}${p.montagem ? " · para montar" : ""}</span></span></span>`},
       {k:"cat", t:"Categoria", cls:"m-esc", txt:({p}) => p.categoria},
       {k:"preco", t:"Preço", num:true, txt:({p}) => brl(p.preco), ord:({p}) => Number(p.preco) || 0,
-        html:({p}) => `<span class="nw">${brl(p.preco)}${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`},
+        html:({p}) => `<span class="preco-alerta"><span class="nw">${brl(p.preco)}${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>${badgeMargem(p)}</span>`},
       {k:"kit", t:"Kit", cls:"m-esc", txt:({p}) => kitTxt(p), html:({p}) => kitTxt(p) ? `<span class="nw">${esc(kitTxt(p))}</span>${grupoKit(p) ? `<span class="sec">junto com ${esc(grupoKit(p))}</span>` : ""}` : `<span class="hint">-</span>`},
       {k:"sit", t:"Situação", txt:({p}) => STATUS[p.status] || p.status,
         html:({p}) => `<span class="pill ${p.status === "disponivel" ? "ok" : p.status === "esgotado" ? "bad" : "neutro"}">${esc(STATUS[p.status] || p.status)}${p.estoque > 0 ? ` (${p.estoque} un.)` : ""}</span>${p.destaque ? `<span class="pill info">${DESTAQUE[p.destaque]}</span>` : ""}`},
-      {k:"site", t:"No site", txt:({p}) => noSite(p) + " " + (badgeMargem(p) ? "lucro baixo" : ""),
-        html:({p}) => { const t = noSite(p); return `<span class="pill ${t === "No site" ? "ok" : t === "Fora do site" ? "neutro" : "warn"}">${t}</span>${badgeMargem(p).trim()}`; }},
+      {k:"site", t:"Publicação", txt:({p}) => noSite(p) + " " + (alertaMargem(p) ? "lucro baixo" : ""),
+        html:({p}) => { const t = noSite(p); return `<span class="pill ${t === "No site" ? "ok" : t === "Fora do site" ? "neutro" : "warn"}">${t}</span>`; }},
       {k:"ordem", t:"Ordem", cls:"m-esc", filtro:false, ordenar:false, html:({p, i}) => {
         const pos = produtos.filter(x => x.categoria === p.categoria), k = pos.indexOf(p);
         return `<span class="ord"><button class="ib" type="button" data-up="${i}" title="Subir no catálogo" aria-label="Subir ${esc(p.nome)} no catálogo" ${k === 0 || travar ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" data-down="${i}" title="Descer no catálogo" aria-label="Descer ${esc(p.nome)} no catálogo" ${k === pos.length - 1 || travar ? "disabled" : ""}><svg aria-hidden="true"><use href="#i-down"/></svg></button></span>`; }}
@@ -2339,7 +2433,8 @@ function moverNaCategoria(i, dir){
 }
 $("#lista").addEventListener("click", async e => {
   const b = e.target.closest("button, [data-edit]"); if(!b) return;
-  if(b.dataset.up) moverNaCategoria(+b.dataset.up, -1);
+  if(b.dataset.margem) abrirMargem(b.dataset.margem);
+  else if(b.dataset.up) moverNaCategoria(+b.dataset.up, -1);
   else if(b.dataset.down) moverNaCategoria(+b.dataset.down, 1);
   else if(b.dataset.edit) abrirEditor(+b.dataset.edit);
   else if(b.dataset.vis){
@@ -2682,13 +2777,13 @@ function tabela(id, cfg, redesenhar){
   const total = ls.length, pags = Math.max(1, Math.ceil(total / st.tam)); st.pag = Math.min(Math.max(1, st.pag), pags);
   const vis = ls.slice((st.pag - 1) * st.tam, st.pag * st.tam), temA = !!cfg.acoes, ncol = cols.length + (temA ? 1 : 0);
   const cl = c => [c.cls, c.num ? "num" : ""].filter(Boolean).join(" ");
-  const th = (temA ? `<th scope="col" class="c-acoes"><span class="sr">Ações</span></th>` : "") + cols.map(c => {
+  const th = cols.map(c => {
     const on = st.ord === c.k, srt = on ? (st.dir === 1 ? "ascending" : "descending") : "none";
-    return `<th scope="col" class="${cl(c)}" aria-sort="${srt}">${c.ordenar === false ? esc(c.t) : `<button type="button" class="th-b" data-tbord="${id}" data-k="${c.k}"${on ? " data-on" : ""} title="Ordenar por ${esc(c.t)}">${c.num ? ic("i-ord") : ""}${esc(c.t)}${c.num ? "" : ic("i-ord")}</button>`}</th>`; }).join("");
+    return `<th scope="col" class="${cl(c)}" aria-sort="${srt}">${c.ordenar === false ? esc(c.t) : `<button type="button" class="th-b" data-tbord="${id}" data-k="${c.k}"${on ? " data-on" : ""} title="Ordenar por ${esc(c.t)}">${c.num ? ic("i-ord") : ""}${esc(c.t)}${c.num ? "" : ic("i-ord")}</button>`}</th>`; }).join("") + (temA ? `<th scope="col" class="c-acoes">Ações</th>` : "");
   const rotulo = cfg.busca || "Buscar na lista";
   const placeholderBusca = cfg.buscaCurta || rotulo;
   const busca = cfg.semFiltro ? "" : `<div class="tb-busca"><label class="tf">${ic("i-lupa")}<input type="search" data-tbf="${id}" data-k="geral" value="${esc(st.q)}" placeholder="${esc(placeholderBusca)}" aria-label="${esc(rotulo)}"></label>${filtrando ? `<button class="btn sm" type="button" data-tblimpa="${id}">Limpar filtros</button>` : ""}</div>`;
-  const corpo = vis.length ? vis.map(r => `<tr${cfg.linha ? " " + cfg.linha(r) : ""}>${temA ? `<td class="c-acoes">${menuAcoes(cfg.acoes(r))}</td>` : ""}${cols.map(c => `<td class="${cl(c)}${c.ml || (c.num && c.ml !== false) ? " ml" : ""}" data-l="${esc(c.t)}">${c.html ? c.html(r) : esc(txt(c, r))}</td>`).join("")}</tr>`).join("")
+  const corpo = vis.length ? vis.map(r => `<tr${cfg.linha ? " " + cfg.linha(r) : ""}>${cols.map(c => `<td class="${cl(c)}${c.ml || (c.num && c.ml !== false) ? " ml" : ""}" data-l="${esc(c.t)}">${c.html ? c.html(r) : esc(txt(c, r))}</td>`).join("")}${temA ? `<td class="c-acoes">${menuAcoes(cfg.acoes(r))}</td>` : ""}</tr>`).join("")
     : `<tr class="tr-vazio"><td colspan="${ncol}">${filtrando ? "Nada encontrado com esse filtro." : cfg.vazio || "Nada por aqui ainda."}</td></tr>`;
   const ini = Math.max(1, Math.min(st.pag - 2, pags - 4)), nums = [];
   for(let n = ini; n <= Math.min(pags, ini + 4); n++) nums.push(`<button type="button" data-tbpag="${id}" data-p="${n}"${n === st.pag ? ' aria-current="page"' : ""} aria-label="Página ${n}">${n}</button>`);
@@ -2696,8 +2791,8 @@ function tabela(id, cfg, redesenhar){
     ? (total > 0 ? `<div class="tb-pe"><span>${total} ${total === 1 ? "resultado" : "resultados"}</span></div>` : "")
     : `<div class="tb-pe"><div class="tam" role="group" aria-label="Itens por página">${[20, 40, 60].map(n => `<button type="button" data-tbtam="${id}" data-n="${n}" aria-pressed="${st.tam === n}">${n}</button>`).join("")}</div>
     <div class="pgs"><span>Página ${st.pag} de ${pags} (${total} ${total === 1 ? "item" : "itens"})</span>${pags > 1 ? `<button type="button" data-tbpag="${id}" data-p="${st.pag - 1}" ${st.pag <= 1 ? "disabled" : ""} aria-label="Página anterior">${ic("i-l")}</button>${nums.join("")}<button type="button" data-tbpag="${id}" data-p="${st.pag + 1}" ${st.pag >= pags ? "disabled" : ""} aria-label="Próxima página">${ic("i-r")}</button>` : ""}</div></div>`;
-  const conteudo = cfg.cartao ? `<div class="prod-grade">${vis.length ? vis.map(cfg.cartao).join("") : `<p class="hint">${esc(filtrando ? "Nada encontrado com esse filtro." : cfg.vazio || "Nada por aqui ainda.")}</p>`}</div>` : `<div class="tb-rol"><table><thead><tr>${th}</tr></thead><tbody>${corpo}</tbody></table></div>`;
-  return `<div class="tb" data-tb="${id}">${busca}${conteudo}${rodape}</div>`;
+  const conteudo = cfg.cartao ? `<div class="prod-grade">${vis.length ? vis.map(cfg.cartao).join("") : `<p class="hint">${esc(filtrando ? "Nada encontrado com esse filtro." : cfg.vazio || "Nada por aqui ainda.")}</p>`}</div>` : `<div class="tb-rol"><table aria-label="${esc(cfg.rotulo || ({prod:"Produtos",ped:"Pedidos",cx:"Pedidos do site",cli:"Clientes",fil:"Estoque de filamento"}[id] || "Lista de registros"))}"><thead><tr>${th}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+  return `<div class="tb tb-padrao" data-tb="${id}">${busca}${conteudo}${rodape}</div>`;
 }
 document.addEventListener("input", e => {
   const f = e.target.closest("[data-tbf]"); if(!f) return;
@@ -3530,7 +3625,7 @@ function renderCaixa(){
     + `<div class="crm-controles"><label class="crm-filtro" for="cxSituacao">Filtrar por situação<select class="in" id="cxSituacao">${opcoesFiltro(opcoesCx, caixaFiltro)}</select></label>${seletorVisao("cx", modo)}</div>`
     + tabela("cx", {
       busca: "Buscar pedido, cliente ou WhatsApp",
-      cartao: modo === "cards" ? l => `<article class="crm-card"><h3>${esc(l.ped.cliente.nome || "Sem nome")}</h3><p class="hint">Pedido ${esc(l.d.codigo)} · ${esc(tempoAtras(l.d.recebido))}</p><p>${l.ja ? `<span class="pill neutro">Já confirmado</span>` : l.avisos.length ? `<span class="pill warn">Conferir</span>` : `<span class="pill info">Novo</span>`}</p><div>${itensVisuais(l.ped.itens)}</div><p><strong>${l.ped.entrega.pendente ? `${brl(l.somaHoje)} + frete a cotar` : brl(l.somaHoje + (l.ped.entrega.valor || 0))}</strong></p><p class="hint">${esc(rec(l.ped))}</p><div class="crm-card-acoes">${l.ja ? `<button class="btn primary" type="button" data-cxver="${esc(l.ja.id)}">Abrir pedido</button>` : `<button class="btn primary" type="button" data-cxok="${esc(l.x.path)}">Conferir pedido</button>`}<button class="btn" type="button" data-cxdesc="${esc(l.x.path)}">Descartar</button></div></article>` : null,
+      cartao: modo === "cards" ? l => `<article class="crm-card"><h3>${esc(l.ped.cliente.nome || "Sem nome")}</h3><p class="hint">Pedido ${esc(l.d.codigo)} · ${esc(tempoAtras(l.d.recebido))}</p><p>${l.ja ? `<span class="pill neutro">Já confirmado</span>` : l.avisos.length ? `<span class="pill warn">Conferir</span>` : `<span class="pill info">Novo</span>`}</p><div>${itensVisuais(l.ped.itens)}</div><p><strong>${l.ped.entrega.pendente ? `${brl(l.somaHoje)} + frete a cotar` : brl(l.somaHoje + (l.ped.entrega.valor || 0))}</strong></p><p class="hint">${esc(rec(l.ped))}</p><div class="crm-card-acoes">${l.ja ? `<button class="btn primary" type="button" data-cxver="${esc(l.ja.id)}">Abrir pedido</button>` : `<button class="btn primary" type="button" data-cxok="${esc(l.x.path)}">Conferir pedido</button>`}${menuAcoes([l.ped.cliente.whatsapp ? miLink("WhatsApp do cliente", `https://wa.me/55${l.ped.cliente.whatsapp.replace(/^55(?=\d{10,11}$)/, "")}`) : "", mi("Descartar", `data-cxdesc="${esc(l.x.path)}"`, true)])}</div></article>` : null,
       linhas: linhas.filter(filtrosCx[caixaFiltro] || filtrosCx.todos), vazio: caixaFiltro === "todos" ? "Nenhum pedido novo do site. Quando um cliente enviar o pedido pelo catálogo, ele aparece aqui." : "Nenhum pedido nesta situação.",
       linha: () => "data-linha",
       acoes: l => [l.ja ? mi(`Abrir pedido ${l.ja.id}`, `data-cxver="${esc(l.ja.id)}"`) : mi("Conferir e confirmar", `data-cxok="${esc(l.x.path)}"`),
@@ -3674,12 +3769,12 @@ function detalheCrm(p){
     : p.status === "fila" || p.status === "imprimindo" ? alerta("info", `<p><b>${esc(ST_LABEL[p.status])}</b>${p.prazo ? ` · pronto até ${dataBR(p.prazo)}` : ""}${t.saldo > 0 ? ` · falta receber ${brl(t.saldo)}` : ""}</p>`)
     : alerta("ok", `<p><b>${esc(ST_LABEL[p.status])}</b>${t.saldo > 0 ? ` · falta receber ${brl(t.saldo)}` : t.total > 0 ? " · pagamento completo" : ""}</p>`);
   const det = i => [i.cor, i.nome_gravado ? `nome "${i.nome_gravado}"` : "", i.montado === true ? "montado" : i.montado === false ? "para montar" : ""].filter(Boolean).join(" · ");
-  const maisAcoes = menuAcoes(acoesPedido(p, true), "Mais ações", "btn");
+  const maisAcoes = menuAcoes(acoesPedido(p, true), "Ações", "btn");
   const secoes = [["ds-info","Informações"], ["ds-itens","Itens"], ["ds-pag","Pagamento"], ["ds-ent","Entrega"], ["ds-hist","Histórico"]];
   return `<div class="det-pg">
     <button class="voltar" type="button" data-crmvoltar>${ic("i-l")}Voltar</button>
     <div class="pg-head"><div><h1>Pedido ${esc(p.id)}</h1><p class="sub">${esc(c.nome || "Sem nome")} · feito em ${dataBR(p.criado) || "-"}${ultMud ? ` · última mudança em ${esc(ultMud)}` : ""}</p></div>
-      <div class="acts">${maisAcoes}<button class="btn" type="button" data-ped="${esc(p.id)}">Editar pedido${ic("i-lapis")}</button>${prox ? `<button class="btn primary" type="button" data-pstep="${esc(p.id)}" data-st="${prox}">Mover para ${esc(ST_LABEL[prox])}</button>` : cancel ? `<button class="btn primary" type="button" data-pstep="${esc(p.id)}" data-st="novo">Reabrir pedido</button>` : ""}</div></div>
+      <div class="acts"><button class="btn" type="button" data-ped="${esc(p.id)}">Editar pedido${ic("i-lapis")}</button>${prox ? `<button class="btn primary" type="button" data-pstep="${esc(p.id)}" data-st="${prox}">Mover para ${esc(ST_LABEL[prox])}</button>` : cancel ? `<button class="btn primary" type="button" data-pstep="${esc(p.id)}" data-st="novo">Reabrir pedido</button>` : ""}${maisAcoes}</div></div>
     ${faixa}
     <nav class="secoes" aria-label="Seções do pedido"><button type="button" class="seta" data-secpasso="-1" aria-label="Seção anterior">${ic("i-l")}</button><div class="trilho">${secoes.map(([id, l], i) => `<button type="button" data-sec="${id}" aria-current="${i === 0}">${l}</button>`).join("")}</div><button type="button" class="seta" data-secpasso="1" aria-label="Próxima seção">${ic("i-r")}</button></nav>
     <section class="painel" id="ds-info"><div class="painel-h"><h2>Informações</h2></div>
@@ -3735,12 +3830,50 @@ function margemDe(id, preco){
   const taxa = Number(custos.taxaCartao) || 0, lucro = preco - cu.total - preco * taxa;
   return {cu, lucro, margem: lucro / preco, meta: custos.margemDesejada ?? 0.4};
 }
-function badgeMargem(p){
-  const m = margemDe(p.id, Number(p.preco)); if(!m) return "";
-  if(m.lucro < 0) return ` <b class="badge-m ruim" title="Com taxa de cartão, o preço não cobre o custo com a sua mão de obra (${brl(m.cu.total)})">Não paga a sua hora</b>`;
-  if(m.margem < m.meta - 0.005) return ` <b class="badge-m baixo" title="Lucro de ${Math.round(m.margem * 100)}% no cartão. A meta da planilha é ${Math.round(m.meta * 100)}%.">Lucro ${Math.round(m.margem * 100)}%</b>`;
-  return "";
+function alertaMargem(p){
+  const m = margemDe(p.id, Number(p.preco));
+  return m && (m.lucro < 0 || m.margem < m.meta - 0.005) ? m : null;
 }
+function badgeMargem(p){
+  const m = alertaMargem(p); if(!m) return "";
+  const titulo = m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta";
+  return `<button class="ib margem-alerta${m.lucro < 0 ? " ruim" : ""}" type="button" data-margem="${esc(p.id)}" aria-label="${titulo}: revisar ${esc(p.nome)}" title="${titulo}. Ver análise e orientações" aria-haspopup="dialog" aria-controls="dMargem">${ic("i-alerta")}</button>`;
+}
+function conteudoMargem(p, m){
+  const preco = Number(p.preco), taxa = Number(custos.taxaCartao) || 0;
+  const arredondarAcima = v => Math.ceil(Math.round(v * 1e8) / 1e6) / 100;
+  const minimo = taxa >= 0 && taxa < 1 ? arredondarAcima(m.cu.total / (1 - taxa)) : null;
+  const alvo = taxa >= 0 && m.meta >= 0 && taxa + m.meta < 1 ? arredondarAcima(m.cu.total / (1 - taxa - m.meta)) : null;
+  const pct = n => (n * 100).toLocaleString("pt-BR", {maximumFractionDigits:1}) + "%";
+  const linha = (rotulo, valor) => `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>`;
+  return `<p><strong>${esc(p.nome)}</strong> <span class="hint">${esc(p.id)}</span></p>
+    <p id="margemResumo">${m.lucro < 0 ? `No cartão, este preço deixa um resultado negativo de ${brl(-m.lucro)} por unidade após descontar a taxa e o custo cadastrado, que inclui sua mão de obra.` : `No cartão, a margem estimada é ${pct(m.margem)}, abaixo da meta de ${pct(m.meta)} definida nos custos.`}</p>
+    <dl class="margem-valores">${linha("Preço de venda", brl(preco))}${linha("Custo por unidade, com mão de obra", brl(m.cu.total))}${linha(`Taxa de cartão (${pct(taxa)})`, brl(preco * taxa))}${linha("Resultado por unidade no cartão", brl(m.lucro))}${linha("Margem estimada / meta", `${pct(m.margem)} / ${pct(m.meta)}`)}</dl>
+    <h3>O que revisar</h3><ul>
+      <li><strong>Preço de venda:</strong> ${minimo !== null ? `com estes custos e esta taxa, ${brl(minimo)} por unidade é o mínimo calculado para cobrir o custo, sem lucro.` : "a taxa cadastrada não permite calcular um preço mínimo válido. Confira a taxa nos custos."} ${alvo !== null ? `Para alcançar a meta de ${pct(m.meta)}, o preço calculado é ${brl(alvo)}.` : "Confira a taxa e a meta de margem nos custos; essa combinação não permite calcular um preço para a meta."}</li>
+      <li><strong>Custos:</strong> confira o peso e o valor do filamento, o tempo de produção, a mão de obra e a embalagem na planilha de precificação. Corrija e importe novamente em Ajustes &gt; Custos dos produtos.</li>
+      <li><strong>Taxa e descontos:</strong> confira a taxa de cartão cadastrada e revise preços de kits e adicionais de montagem separadamente. Esta análise considera uma unidade no preço padrão.</li>
+    </ul><p class="hint">Estimativa baseada nos custos importados${custos.atualizado ? ` em ${esc(dataBR(custos.atualizado))}` : ""}. Nenhum preço é alterado automaticamente. Depois de revisar e salvar o produto, publique para atualizar o catálogo.</p>`;
+}
+function abrirMargem(id){
+  const p = produtos.find(p => p.id === id), m = p && alertaMargem(p);
+  if(!m) return;
+  $("#margemTit").textContent = m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta";
+  $("#margemConteudo").innerHTML = conteudoMargem(p, m);
+  $("#margemRevisar").dataset.produto = id;
+  $("#dMargem").showModal();
+}
+function revisarPrecoMargem(){
+  const i = produtos.findIndex(p => p.id === $("#margemRevisar").dataset.produto);
+  $("#dMargem").close(); if(i < 0) return;
+  abrirEditor(i);
+  mostrarParte($("#dEd .secoes [data-sec=edS2]"));
+  $("#ePreco").focus();
+}
+$("#dMargem").addEventListener("click", e => {
+  if(e.target.closest("[data-margem-fechar]")) $("#dMargem").close();
+});
+$("#margemRevisar").addEventListener("click", revisarPrecoMargem);
 function infoCustoEditor(){
   const el = $("#eCustoInfo"), id = el.dataset.id, cu = id ? custoDe(id) : null; if(!cu){ el.hidden = true; return; }
   const preco = num($("#ePreco").value), m = margemDe(id, preco);
@@ -3822,7 +3955,7 @@ function desenharClientes(){
     <div class="seletor-movel seletor-filtros"><label for="cliSituacao">Mostrar</label><select class="in" id="cliSituacao">${opcoesFiltro(opcoes, cliFiltro)}</select></div><div class="crm-controles">${seletorVisao("cli", modo)}</div>`
     + tabela("cli", {
       busca: "Buscar cliente, cidade, WhatsApp ou produto", buscaExtra: prods,
-      cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><details class="aj-extra"><summary>Itens pedidos</summary><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p></details><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button><button class="btn" type="button" data-cnovo="${esc(c.ultimoPedido)}">Novo pedido</button>${c.whatsapp ? `<a class="btn" href="https://wa.me/${esc(foneWa(c.whatsapp))}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></article>` : null,
+      cartao: modo === "cards" ? c => `<article class="crm-card"><h3>${esc(c.nome || "Sem nome")}</h3><p class="hint">${esc(c.whatsapp ? fmtFone(c.whatsapp) : "WhatsApp não informado")}${c.cidade ? ` · ${esc(c.cidade)}` : ""}</p><p><strong>${c.pedidos.length} ${c.pedidos.length === 1 ? "pedido" : "pedidos"}</strong> · ${brl(c.total)}${c.fretePendente ? " + frete a cotar" : ""}</p><p class="hint">Último pedido: ${esc(dataBR(c.ult) || "data não informada")} · ${esc(quando(dias(c.ult)))}</p><details class="aj-extra"><summary>Itens pedidos</summary><p class="hint">${esc(prods(c) || "Sem itens registrados")}</p></details><div class="crm-card-acoes"><button class="btn primary" type="button" data-cped="${esc(c.ultimoPedido)}">Último pedido</button>${menuAcoes([mi("Novo pedido para este cliente", `data-cnovo="${esc(c.ultimoPedido)}"`), c.whatsapp ? miLink("WhatsApp", `https://wa.me/${foneWa(c.whatsapp)}?text=${encodeURIComponent(`Olá, ${(c.nome || "").split(" ")[0]}! Aqui é da StudioPrint.`)}`) : ""])}</div></article>` : null,
       linhas: todos.filter(filtros[cliFiltro]), vazio: todos.length ? "Nenhum cliente neste filtro." : "Os clientes aparecem aqui conforme você cadastra pedidos.",
       linha: () => "data-linha",
       acoes: c => { const ult = c.ultimoPedido;
@@ -5637,3 +5770,4 @@ for(const id of ["dEd", "dPed"]){
 </script>
 </body>
 </html>
+
