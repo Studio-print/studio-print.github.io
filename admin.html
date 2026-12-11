@@ -1462,6 +1462,20 @@ body :is(.btn,.ib,.th-b,.tb-pe button):focus-visible{outline:2px solid var(--acc
   .ordem-alca{width:44px}
 }
 
+
+/* Cabeçalhos de cadastro: título à esquerda, fechar sempre à direita. */
+dialog.pagina .ed > header{justify-content:space-between}
+dialog.pagina .ed > header h2{flex:1}
+dialog.pagina .ed > header [data-close],dialog.pagina .ed > header [data-pdclose]{order:0;margin-left:auto}
+.qr{padding:16px;margin:0 0 14px;border:1px solid var(--accent);border-radius:8px;background:var(--card);font-size:13px}
+.qr-campos{display:grid;grid-template-columns:minmax(110px,1fr) minmax(150px,1fr) minmax(90px,.6fr);gap:14px;margin-top:14px}
+.qr-campos label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.qr-acoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.qr-valor{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer;border-radius:4px;min-height:38px}
+.qr-valor:hover{background:var(--paper)}
+.qr-valor:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){.qr-campos{grid-template-columns:minmax(0,1fr)}.qr-valor{min-height:44px}}
+
 </style>
 </head>
 <body>
@@ -2388,7 +2402,7 @@ async function entrar(t, lembrar, silencioso, origem){
 }
 $("#fLogin").addEventListener("submit", e => { e.preventDefault(); entrar($("#token").value, $("#lembrar").checked); });
 $("#sair").addEventListener("click", async () => {
-  if(mudou() && !(await confirmar("Sair sem publicar?", "Você tem alterações que ainda não foram para o site. Se sair agora, elas se perdem.", "Sair mesmo assim"))) return;
+  if((mudou() || rapidaAlterada()) && !(await confirmar("Sair sem publicar?", "Você tem alterações que ainda não foram para o site. Se sair agora, elas se perdem.", "Sair mesmo assim"))) return;
   esquecer(); pendentes.clear(); location.reload();
 });
 
@@ -2448,7 +2462,7 @@ function render(){
     .sort((a, b) => { const ca = cats.indexOf(a.p.categoria), cb = cats.indexOf(b.p.categoria); return ca - cb || a.i - b.i; });
   const kitTxt = p => kitLimpo(p.kit).length ? (f => `${f[0]} por ${brl(cent(f[0] * f[1]))}`)(kitLimpo(p.kit).slice(-1)[0]) : "";
   const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
-  $("#lista").innerHTML = tabela("prod", {
+  $("#lista").innerHTML = formularioRapido() + tabela("prod", {
     busca: "Buscar produto, código ou categoria", buscaExtra:({p}) => kitTxt(p) + " " + (grupoKit(p) || ""),
     cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${precoProduto(p)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes(acoesProduto(p, i, true), "Ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
@@ -2459,7 +2473,7 @@ function render(){
         html:({p, i}) => `<span class="prod">${p.fotos?.[0] ? `<img class="mini" src="${esc(thumb(p.fotos[0]))}" alt="" loading="lazy">` : `<span class="mini pedido-sem-foto" aria-label="Sem foto">Sem foto</span>`}<span style="min-width:0"><button type="button" class="lk el" data-edit="${i}" data-abre>${esc(p.nome)}</button><span class="sec">${esc(p.id)}${p.personalizado ? " · com nome" : ""}${p.montagem ? " · para montar" : ""}</span></span></span>`},
       {k:"cat", t:"Categoria", cls:"m-esc", txt:({p}) => p.categoria},
       {k:"preco", t:"Preço", num:true, txt:({p}) => brl(p.preco), ord:({p}) => Number(p.preco) || 0,
-        html:({p}) => `${precoProduto(p)}${kitTxt(p) ? `<span class="sec">Kit: ${esc(kitTxt(p))}${grupoKit(p) ? ` · ${esc(grupoKit(p))}` : ""}</span>` : ""}`},
+        html:({p}) => `<button type="button" class="qr-valor" data-rapida="${esc(p.id)}" aria-label="Editar preço e estoque de ${esc(p.nome)}" title="Edição rápida">${precoProduto(p)}</button>${kitTxt(p) ? `<span class="sec">Kit: ${esc(kitTxt(p))}${grupoKit(p) ? ` · ${esc(grupoKit(p))}` : ""}</span>` : ""}`},
 
       {k:"sit", t:"Situação", txt:({p}) => STATUS[p.status] || p.status,
         html:({p}) => `<span class="pill ${p.status === "disponivel" ? "ok" : p.status === "esgotado" ? "bad" : "neutro"}">${esc(STATUS[p.status] || p.status)}${p.estoque > 0 ? ` (${p.estoque} un.)` : ""}</span>${p.destaque ? `<span class="pill info">${DESTAQUE[p.destaque]}</span>` : ""}`},
@@ -2602,7 +2616,8 @@ $("#ordemLista").addEventListener("pointerup", terminarArrastoOrdem);
 $("#ordemLista").addEventListener("pointercancel", terminarArrastoOrdem);
 $("#lista").addEventListener("click", async e => {
   const b = e.target.closest("button, [data-edit]"); if(!b) return;
-  if(b.dataset.margem) abrirMargem(b.dataset.margem);
+  if(b.dataset.rapida) abrirRapida(b.dataset.rapida);
+  else if(b.dataset.margem) abrirMargem(b.dataset.margem);
   else if(b.dataset.organizar) abrirOrdem(b.dataset.organizar);
   else if(b.dataset.preco) abrirPrecoProduto(b.dataset.preco);
   else if(b.dataset.edit) abrirEditor(+b.dataset.edit);
@@ -4003,12 +4018,68 @@ function alertaMargem(p){
   const m = margemDe(p.id, Number(p.preco));
   return m && (m.lucro < 0 || m.margem < m.meta - 0.005) ? m : null;
 }
+let rapida = null;
+function baseRapida(p){ return JSON.stringify([p.preco,p.status,p.estoque ?? 0]); }
+function rapidaAlterada(){ return !!rapida && JSON.stringify([rapida.preco,rapida.status,rapida.estoque]) !== rapida.inicial; }
+function validarRapida(p, d){
+  const preco = precoDe(d.preco), estoque = Number(d.estoque || 0);
+  if(!Number.isFinite(preco) || preco <= 0 || preco > 5000) return {erro:"Informe um preço maior que zero e até R$ 5.000.",campo:"qrPreco"};
+  if(!/^\d*$/.test(d.estoque) || !Number.isInteger(estoque) || estoque < 0 || estoque > 999) return {erro:"Informe estoque inteiro entre 0 e 999.",campo:"qrEstoque"};
+  if(!Object.hasOwn(STATUS,d.status)) return {erro:"Escolha uma situação válida.",campo:"qrStatus"};
+  if(d.status === "disponivel" && estoque === 0) return {erro:"Informe ao menos uma unidade para Pronta entrega.",campo:"qrEstoque"};
+  const kit = kitDeTexto(kitTexto(p),preco);
+  if(kit.erro) return {erro:"Revise o preço e os kits no cadastro completo: " + kit.erro,campo:"qrPreco"};
+  const novo = {...p,preco,status:d.status};
+  if(estoque > 0){ novo.estoque = estoque; novo.status = "disponivel"; }
+  else { delete novo.estoque; if(novo.status === "disponivel") novo.status = "encomenda"; }
+  return {produto:novo};
+}
+async function abrirRapida(id){
+  if(rapida?.id !== id){
+    if(rapidaAlterada() && !await confirmar("Trocar de produto?","A edição rápida atual ainda não foi salva. Descartar e editar outro produto?","Descartar","Continuar editando")) return;
+    const p = produtos.find(p => p.id === id); if(!p) return;
+    rapida = {id,base:baseRapida(p),preco:String(p.preco).replace(".",","),status:p.status || "encomenda",estoque:p.estoque > 0 ? String(p.estoque) : "",erro:""};
+    rapida.inicial = JSON.stringify([rapida.preco,rapida.status,rapida.estoque]);
+  }
+  render(); $("#qrPreco")?.focus(); $("#qrForm")?.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function formularioRapido(){
+  if(!rapida) return "";
+  const p = produtos.find(p => p.id === rapida.id);
+  if(!p) return `<div class="qr"><p>Este produto não está mais no catálogo.</p><button class="btn" type="button" data-qr-cancelar>Fechar edição</button></div>`;
+  return `<form class="qr" id="qrForm" novalidate aria-labelledby="qrTitulo"><strong id="qrTitulo">Edição rápida · ${esc(p.nome)}</strong><div class="qr-campos"><label for="qrPreco">Preço (R$)<input class="in" id="qrPreco" data-qr="preco" inputmode="decimal" value="${esc(rapida.preco)}" aria-describedby="qrErro" required></label><label for="qrStatus">Situação<select class="in" id="qrStatus" data-qr="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===rapida.status?" selected":""}>${v}</option>`).join("")}</select></label><label for="qrEstoque">Estoque (un.)<input class="in" id="qrEstoque" data-qr="estoque" inputmode="numeric" maxlength="3" value="${esc(rapida.estoque)}" aria-describedby="qrAjuda qrErro"></label></div><p class="hint" id="qrAjuda">Estoque acima de zero define Pronta entrega. Salve e depois publique para atualizar o catálogo.</p><p class="err" id="qrErro" role="alert">${esc(rapida.erro)}</p><div class="qr-acoes"><button class="btn" type="button" data-qr-cancelar>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div></form>`;
+}
+function salvarRapida(){
+  if(!rapida) return;
+  const i = produtos.findIndex(p => p.id === rapida.id), p = produtos[i];
+  if(!p || baseRapida(p) !== rapida.base){ rapida.erro = "O produto mudou desde a abertura. Cancele e abra a edição rápida novamente para conferir os valores atuais."; render(); return; }
+  const r = validarRapida(p,rapida);
+  if(r.erro){ rapida.erro=r.erro; render(); $("#"+r.campo)?.focus(); return; }
+  produtos[i]=r.produto; rapida=null; render(); aviso("Produto atualizado no painel. Publique para atualizar o catálogo.");
+}
+$("#lista").addEventListener("input", e => {
+  if(!rapida || !e.target.dataset.qr) return;
+  rapida[e.target.dataset.qr] = e.target.value; rapida.erro="";
+  const erro = $("#qrErro"); if(erro) erro.textContent="";
+});
+$("#lista").addEventListener("change", e => {
+  if(!rapida || !e.target.dataset.qr) return;
+  rapida[e.target.dataset.qr]=e.target.value;
+  if(e.target.dataset.qr === "estoque"){
+    if(Number(rapida.estoque)>0) rapida.status="disponivel";
+    else if(rapida.status === "disponivel") rapida.status="encomenda";
+    $("#qrStatus").value=rapida.status;
+  } else if(e.target.dataset.qr === "status" && rapida.status !== "disponivel") { rapida.estoque=""; $("#qrEstoque").value=""; }
+});
+$("#lista").addEventListener("submit", e => { if(e.target.id === "qrForm"){ e.preventDefault(); salvarRapida(); } });
+$("#lista").addEventListener("click", e => { if(e.target.closest("[data-qr-cancelar]")){ rapida=null; render(); } });
+
 function precoProduto(p){
   const m = alertaMargem(p), rotulo = m ? (m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta") : "";
   return `<span class="nw"><span class="preco-valor${m ? " preco-revisar" : ""}"${m ? ` title="${rotulo}. Acesse Ações > Revisar preço" aria-label="${esc(brl(p.preco))}: ${rotulo}. Acesse Ações, Revisar preço."` : ""}>${brl(p.preco)}</span>${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`;
 }
 function acoesProduto(p, i, cartao = false){
-  return [!cartao ? mi("Editar", `data-edit="${i}"`) : "", alertaMargem(p) ? mi("Revisar preço", `data-margem="${esc(p.id)}"`) : mi("Alterar preço", `data-preco="${esc(p.id)}"`), mi("Alterar posição", `data-organizar="${esc(p.id)}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)];
+  return [mi("Edição rápida", `data-rapida="${esc(p.id)}"`), !cartao ? mi("Editar", `data-edit="${i}"`) : "", alertaMargem(p) ? mi("Revisar preço", `data-margem="${esc(p.id)}"`) : mi("Alterar preço", `data-preco="${esc(p.id)}"`), mi("Alterar posição", `data-organizar="${esc(p.id)}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)];
 }
 function abrirPrecoProduto(id){
   const i = produtos.findIndex(p => p.id === id); if(i < 0) return;
@@ -5866,11 +5937,12 @@ $("#pedCsv").addEventListener("click", () => {
 /* ---------- publicar ---------- */
 $("#bDescartar").addEventListener("click", async () => {
   if(!(await confirmar("Descartar as alterações?", "Tudo o que você mudou desde a última publicação volta a ser como está no site.", "Descartar"))) return;
-  pendentes.clear();
+  rapida=null; pendentes.clear();
   try{ await carregar(); aviso("Alterações descartadas."); }catch(e){ aviso(erroAmigavel(e), true); }
 });
 $("#bPublicar").addEventListener("click", publicar);
 async function publicar(){
+  if(rapidaAlterada()){ irPara("tProdutos"); render(); $("#qrPreco")?.focus(); aviso("Salve ou cancele a edição rápida antes de publicar.",true); return; }
   const entradaInvalida = $('#sVisitas[aria-invalid="true"], #sPedApi[aria-invalid="true"]');
   if(entradaInvalida){
     irPara("tAjustes");
@@ -5931,7 +6003,7 @@ async function publicar(){
   }catch(e){ aviso(erroAmigavel(e), true); }
   finally{ b.disabled = false; $("#bDescartar").disabled = false; b.textContent = "Publicar no site"; }
 }
-window.addEventListener("beforeunload", e => { if((token && mudou()) || formularioAlterado("dEd") || formularioAlterado("dPed") || ($("#dOrdem").open && ordemAlterada())){ e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if(rapidaAlterada() || (token && mudou()) || formularioAlterado("dEd") || formularioAlterado("dPed") || ($("#dOrdem").open && ordemAlterada())){ e.preventDefault(); e.returnValue = ""; } });
 
 
 function resumoAviso(k){
