@@ -1523,6 +1523,41 @@ dialog.pagina .ed > header [data-close],dialog.pagina .ed > header [data-pdclose
  #lista [data-tb="prod"].tb.tb-padrao .qr-valor{min-height:0;text-align:left}
 }
 
+/* Produtos no celular: leitura compacta, com alvos de toque preservados. */
+#tProdutos .prod-visualizacao{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+#tProdutos .prod-visualizacao .prod-modos{margin:0;justify-content:flex-start}
+#tProdutos .prod-filtros-campos{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lista [data-tb="prod"] .tam{align-items:center;flex-wrap:wrap}
+#lista [data-tb="prod"] .tam-label{font-size:12px;color:var(--muted);margin-right:8px}
+@media(max-width:640px){
+ #tProdutos > .pg-head{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+ #tProdutos > .pg-head h1{flex:1 1 auto;align-self:center;text-align:left;width:auto;font-size:20px;margin:0}
+ #tProdutos > .pg-head .acts{width:auto;flex:none;margin:0;gap:6px;justify-content:flex-end}
+ #tProdutos > .pg-head .acts > .btn,#tProdutos > .pg-head .acts > .dd{flex:none}
+ #tProdutos > .pg-head .acts > .btn{padding-left:10px;padding-right:10px}
+ #tProdutos .prod-filtros{gap:8px;margin-bottom:12px}
+ #tProdutos .prod-filtros-campos{grid-template-columns:minmax(0,1fr)}
+ #tProdutos .prod-filtros .utab{padding:8px 6px}
+ #lista [data-tb="prod"].tb.tb-padrao .tb-busca{padding:8px 12px}
+ #lista [data-tb="prod"].tb.tb-padrao tbody tr:not(.tr-vazio){gap:8px 12px;padding:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td:first-child{grid-row:1}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Preço"]{grid-column:1;grid-row:2}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Disponibilidade"]{grid-column:2;grid-row:2;align-self:center}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Publicação"]{grid-column:1;grid-row:3;align-self:center;order:0}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Publicação"]::before{display:none}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td.c-acoes{grid-column:2;grid-row:3;order:0;align-self:center;justify-self:end;width:auto}
+ #lista [data-tb="prod"] .prod{gap:10px}
+ #lista [data-tb="prod"] .preco-valor{padding:3px 6px}
+ #lista [data-tb="prod"] .tb-pe{gap:10px;padding:12px}
+ #lista [data-tb="prod"] .tam{width:100%;justify-content:center;gap:4px}
+ #lista [data-tb="prod"] .tam-label{flex:1 1 100%;text-align:center;margin:0 0 2px}
+ #lista [data-tb="prod"] .pgs{gap:4px}
+}
+@media(max-width:360px){
+ #tProdutos > .pg-head h1{flex:1 1 100%}
+ #tProdutos > .pg-head .acts{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -1688,7 +1723,7 @@ dialog.pagina .ed > header [data-close],dialog.pagina .ed > header [data-pdclose
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
       <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bOrganizar">Organizar produtos</button><hr><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
     </div></div>
-    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><button class="btn sm" id="prodLimpar" type="button" hidden>Limpar filtros</button><div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div><details class="prod-filtros-extra" id="prodFiltrosExtra"><summary id="prodFiltrosResumo">Filtros e ordenação</summary><div class="prod-filtros-campos"><label for="prodCategoria">Categoria<select class="in" id="prodCategoria"></select></label><label for="prodSituacao">Filtrar por<select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label><label for="prodOrdenacao">Ordenar visualização<select class="in" id="prodOrdenacao"><option value="catalogo">Ordem do catálogo</option><option value="nome:asc">Nome: A–Z</option><option value="nome:desc">Nome: Z–A</option><option value="preco:asc">Menor preço</option><option value="preco:desc">Maior preço</option></select></label></div></details></div>
+    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><button class="btn sm" id="prodLimpar" type="button" hidden>Limpar filtros</button><details class="prod-filtros-extra" id="prodFiltrosExtra"><summary id="prodFiltrosResumo">Filtros e ordenação</summary><div class="prod-filtros-campos"><div class="prod-visualizacao"><span>Visualização</span><div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div></div><label for="prodCategoria">Categoria<select class="in" id="prodCategoria"></select></label><label for="prodSituacao">Filtrar por<select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label><label for="prodOrdenacao">Ordenar visualização<select class="in" id="prodOrdenacao"><option value="catalogo">Ordem do catálogo</option><option value="nome:asc">Nome: A–Z</option><option value="nome:desc">Nome: Z–A</option><option value="preco:asc">Menor preço</option><option value="preco:desc">Maior preço</option></select></label></div></details></div>
     <div id="lista"></div>
   </section>
 
@@ -3019,7 +3054,7 @@ function tabela(id, cfg, redesenhar){
   for(let n = ini; n <= Math.min(pags, ini + 4); n++) nums.push(`<button type="button" data-tbpag="${id}" data-p="${n}"${n === st.pag ? ' aria-current="page"' : ""} aria-label="Página ${n}">${n}</button>`);
   const rodape = cfg.linhas.length <= 20
     ? (total > 0 ? `<div class="tb-pe"><span>${total} ${total === 1 ? "resultado" : "resultados"}</span></div>` : "")
-    : `<div class="tb-pe"><div class="tam" role="group" aria-label="Itens por página">${[20, 40, 60].map(n => `<button type="button" data-tbtam="${id}" data-n="${n}" aria-pressed="${st.tam === n}">${n}</button>`).join("")}</div>
+    : `<div class="tb-pe"><div class="tam" role="group" aria-label="Itens por página">${id === "prod" ? `<span class="tam-label">Produtos por página</span>` : ""}${[20, 40, 60].map(n => `<button type="button" data-tbtam="${id}" data-n="${n}" aria-pressed="${st.tam === n}">${n}</button>`).join("")}</div>
     <div class="pgs"><span>Página ${st.pag} de ${pags} (${total} ${total === 1 ? "item" : "itens"})</span>${pags > 1 ? `<button type="button" data-tbpag="${id}" data-p="${st.pag - 1}" ${st.pag <= 1 ? "disabled" : ""} aria-label="Página anterior">${ic("i-l")}</button>${nums.join("")}<button type="button" data-tbpag="${id}" data-p="${st.pag + 1}" ${st.pag >= pags ? "disabled" : ""} aria-label="Próxima página">${ic("i-r")}</button>` : ""}</div></div>`;
   const conteudo = cfg.cartao ? `<div class="prod-grade">${vis.length ? vis.map(cfg.cartao).join("") : `<p class="hint">${esc(filtrando ? "Nada encontrado com esse filtro." : cfg.vazio || "Nada por aqui ainda.")}</p>`}</div>` : `<div class="tb-rol"><table aria-label="${esc(cfg.rotulo || ({prod:"Produtos",ped:"Pedidos",cx:"Pedidos do site",cli:"Clientes",fil:"Estoque de filamento"}[id] || "Lista de registros"))}"><thead><tr>${th}</tr></thead><tbody>${corpo}</tbody></table></div>`;
   return `<div class="tb tb-padrao" data-tb="${id}">${busca}${conteudo}${rodape}</div>`;
@@ -4121,8 +4156,9 @@ $("#lista").addEventListener("submit", e => { if(e.target.id === "qrForm"){ e.pr
 $("#lista").addEventListener("click", e => { if(e.target.closest("[data-qr-cancelar]")){ rapida=null; render(); } });
 
 function precoProduto(p){
+  const valor = "R$ " + Number(p.preco).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
   const m = alertaMargem(p), rotulo = m ? (m.lucro < 0 ? "Preço abaixo do custo" : "Margem abaixo da meta") : "";
-  return `<span class="nw"><span class="preco-valor${m ? " preco-revisar" : ""}"${m ? ` title="${rotulo}. Acesse Ações > Revisar preço" aria-label="${esc(brl(p.preco))}: ${rotulo}. Acesse Ações, Revisar preço."` : ""}>${brl(p.preco)}</span>${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`;
+  return `<span class="nw"><span class="preco-valor${m ? " preco-revisar" : ""}"${m ? ` title="${rotulo}. Acesse Ações > Revisar preço" aria-label="${esc(valor)}: ${rotulo}. Acesse Ações, Revisar preço."` : ""}>${valor}</span>${p.unidade ? ` <span class="hint">${esc(p.unidade)}</span>` : ""}</span>`;
 }
 function acoesProduto(p, i, cartao = false){
   return [mi("Edição rápida", `data-rapida="${esc(p.id)}"`), !cartao ? mi("Editar", `data-edit="${i}"`) : "", alertaMargem(p) ? mi("Revisar preço", `data-margem="${esc(p.id)}"`) : mi("Alterar preço", `data-preco="${esc(p.id)}"`), mi("Alterar posição", `data-organizar="${esc(p.id)}"`), mi("Duplicar", `data-dup="${i}"`), mi(p.oculto ? "Mostrar no site" : "Ocultar do site", `data-vis="${i}"`), "<hr>", mi("Excluir", `data-del="${i}"`, true)];
