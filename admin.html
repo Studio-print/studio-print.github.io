@@ -1476,6 +1476,53 @@ dialog.pagina .ed > header [data-close],dialog.pagina .ed > header [data-pdclose
 .qr-valor:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:640px){.qr-campos{grid-template-columns:minmax(0,1fr)}.qr-valor{min-height:44px}}
 
+/* Produtos: alinhamento consistente de controles, campos e leitura da lista. */
+#tProdutos > .pg-head{align-items:center;margin-bottom:20px;gap:12px 16px}
+#tProdutos > .pg-head .acts{align-items:center;gap:8px}
+#tProdutos .prod-filtros{display:flex;align-items:center;gap:12px 16px;margin-bottom:16px}
+#tProdutos .prod-filtros #prodFiltros{flex:1 1 460px;gap:4px;margin:0;min-width:0;overflow-x:auto}
+#tProdutos .prod-filtros .utab{min-height:var(--control-h);padding:8px 12px;white-space:nowrap;font-size:13px}
+#tProdutos .prod-modos{display:flex;align-items:center;gap:4px;flex:none;margin:0}
+#tProdutos #prodLimpar{margin:0;flex:none}
+#tProdutos .prod-filtros-extra{flex:1 0 100%;margin:0}
+#tProdutos .prod-filtros-extra > summary{min-height:var(--control-h);box-sizing:border-box;line-height:20px;padding:10px 14px}
+#tProdutos .prod-filtros-campos{gap:16px;align-items:end;padding:16px}
+#tProdutos :is(.prod-filtros-campos,.qr-campos) label{font-size:12px;line-height:18px;font-weight:500;gap:6px;min-width:0}
+#tProdutos :is(.prod-filtros-campos,.qr-campos) .in{width:100%;min-width:0;min-height:var(--control-h);height:var(--control-h);box-sizing:border-box;font-size:13px;line-height:20px}
+#tProdutos .qr{padding:16px;margin-bottom:16px}
+#tProdutos .qr > strong{display:block;font-size:14px;line-height:22px;overflow-wrap:anywhere}
+#tProdutos .qr-campos{margin-top:16px;align-items:end;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+#tProdutos .qr :is(.hint,.err){line-height:1.6;margin:12px 0}
+#tProdutos .qr .err:empty{display:none}
+#tProdutos .qr-acoes{gap:8px;margin-top:16px}
+#lista [data-tb="prod"] .tb-busca{align-items:center}
+#lista [data-tb="prod"] :is(.prod-card-corpo,.tb-rol){line-height:1.5}
+#lista [data-tb="prod"] .prod-card-corpo{gap:8px}
+#lista [data-tb="prod"] td.num{font-variant-numeric:tabular-nums}
+#lista [data-tb="prod"] .prod-card-acoes{padding-top:12px}
+@media(min-width:641px) and (max-width:1200px){
+ #lista [data-tb="prod"].tb.tb-padrao tbody tr:not(.tr-vazio){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px 16px}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td:first-child{grid-column:1/-1}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td.c-acoes{grid-column:1/-1;justify-self:end;width:auto}
+}
+@media(max-width:640px){
+ #tProdutos > .pg-head{margin-bottom:16px}
+ #tProdutos > .pg-head .acts{width:100%;margin:0;justify-content:flex-end}
+ #tProdutos .prod-filtros{gap:12px}
+ #tProdutos .prod-filtros #prodFiltros{flex:1 1 100%;width:100%;margin:0}
+ #tProdutos .prod-filtros .utab{padding:10px 8px;font-size:12px}
+ #tProdutos .prod-modos{margin-left:auto}
+ #tProdutos .prod-filtros-campos{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}
+ #tProdutos .qr-campos{grid-template-columns:minmax(0,1fr);gap:14px}
+ #lista [data-tb="prod"].tb.tb-padrao tbody tr:not(.tr-vazio){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td:first-child{grid-column:1/-1}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Publicação"]{grid-column:1/-1}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td.c-acoes{grid-column:1/-1;justify-self:end;width:auto;min-width:0}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l]:not(:first-child)::before{display:block;margin-bottom:4px;line-height:18px}
+ #lista [data-tb="prod"].tb.tb-padrao tbody td[data-l="Preço"]{min-width:0}
+ #lista [data-tb="prod"].tb.tb-padrao .qr-valor{min-height:0;text-align:left}
+}
+
 </style>
 </head>
 <body>
@@ -1641,8 +1688,7 @@ dialog.pagina .ed > header [data-close],dialog.pagina .ed > header [data-pdclose
       <button class="btn primary" type="button" id="bNovo">Novo produto<svg aria-hidden="true"><use href="#i-mais"/></svg></button>
       <div class="dd"><button class="btn dd-b" type="button" data-dd aria-haspopup="menu" aria-expanded="false">Ações<svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="dd-m" role="menu" hidden><button type="button" role="menuitem" id="bOrganizar">Organizar produtos</button><hr><button type="button" role="menuitem" id="bPlanBaixar">Baixar planilha do catálogo</button><label role="menuitem" id="bPlanImport" tabindex="0">Importar planilha<input type="file" id="planArq" accept=".xlsx,.csv" hidden></label><hr><a role="menuitem" href="./" target="_blank" rel="noopener">Ver catálogo</a></div></div>
     </div></div>
-    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><button class="btn sm" id="prodLimpar" type="button" hidden>Limpar filtros</button><details class="prod-filtros-extra" id="prodFiltrosExtra"><summary id="prodFiltrosResumo">Filtros e ordenação</summary><div class="prod-filtros-campos"><label for="prodCategoria">Categoria<select class="in" id="prodCategoria"></select></label><label for="prodSituacao">Condição<select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label><label for="prodOrdenacao">Ordenar visualização<select class="in" id="prodOrdenacao"><option value="catalogo">Ordem do catálogo</option><option value="nome:asc">Nome: A–Z</option><option value="nome:desc">Nome: Z–A</option><option value="preco:asc">Menor preço</option><option value="preco:desc">Maior preço</option></select></label></div></details></div>
-    <div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div>
+    <div class="prod-filtros"><div class="utabs" id="prodFiltros" role="tablist" aria-label="Mostrar produtos"></div><button class="btn sm" id="prodLimpar" type="button" hidden>Limpar filtros</button><div class="prod-modos" role="group" aria-label="Visualização dos produtos"><button class="btn sm" type="button" id="prodModoLista" aria-pressed="true">Lista</button><button class="btn sm" type="button" id="prodModoCards" aria-pressed="false">Cartões</button></div><details class="prod-filtros-extra" id="prodFiltrosExtra"><summary id="prodFiltrosResumo">Filtros e ordenação</summary><div class="prod-filtros-campos"><label for="prodCategoria">Categoria<select class="in" id="prodCategoria"></select></label><label for="prodSituacao">Filtrar por<select class="in" id="prodSituacao" aria-label="Outros filtros de produtos"></select></label><label for="prodOrdenacao">Ordenar visualização<select class="in" id="prodOrdenacao"><option value="catalogo">Ordem do catálogo</option><option value="nome:asc">Nome: A–Z</option><option value="nome:desc">Nome: Z–A</option><option value="preco:asc">Menor preço</option><option value="preco:desc">Maior preço</option></select></label></div></details></div>
     <div id="lista"></div>
   </section>
 
@@ -2440,7 +2486,7 @@ function categorias(){
 /* ---------- lista ---------- */
 function thumb(n){ return n ? (pendentes.get(n)?.url || foto(n, true)) : ""; }
 let prodFiltro = "", prodModo = null, prodCategoria = "", prodCondicao = "";
-const FILTROS_PROD = [["", "Todos"], ["mudou", "Não publicados"], ["fora", "Fora do site"], ["pronta", "Pronta entrega"], ["margem", "Lucro baixo"], ["destaque", "Em destaque"]];
+const FILTROS_PROD = [["", "Todos"], ["mudou", "Alterações pendentes"], ["fora", "Ocultos"], ["pronta", "Pronta entrega"], ["margem", "Margem abaixo da meta"], ["destaque", "Em destaque"]];
 function passaProd(p, fil){
   return !fil || (fil === "mudou" ? origMap[p.id] !== JSON.stringify(p) : fil === "fora" ? !!p.oculto : fil === "pronta" ? p.estoque > 0
     : fil === "margem" ? !!alertaMargem(p) : fil === "destaque" ? !!p.destaque : true);
@@ -2450,7 +2496,7 @@ function render(){
   const cats = categorias();
   const filtros = FILTROS_PROD.map(([k,l]) => [k,l,produtos.filter(p => passaFiltrosProduto(p) && passaProd(p, k)).length]);
   $("#prodFiltros").innerHTML = filtros.filter(([k]) => ["", "mudou", "fora"].includes(k)).map(([k,l,n]) => `<button type="button" role="tab" class="utab" aria-selected="${prodFiltro === k}" data-prodf="${k}">${l}<span>${n}</span></button>`).join("");
-  $("#prodSituacao").innerHTML = `<option value="">Todas as condições</option>` + opcoesFiltro(FILTROS_PROD.filter(([k]) => ["pronta", "margem", "destaque"].includes(k)).map(([k,l]) => [k,l,produtos.filter(p => (!prodCategoria || String(p.categoria || "") === prodCategoria) && passaProd(p, prodFiltro) && passaProd(p,k)).length]), prodCondicao);
+  $("#prodSituacao").innerHTML = `<option value="">Todos os produtos</option>` + opcoesFiltro(FILTROS_PROD.filter(([k]) => ["pronta", "margem", "destaque"].includes(k)).map(([k,l]) => [k,l,produtos.filter(p => (!prodCategoria || String(p.categoria || "") === prodCategoria) && passaProd(p, prodFiltro) && passaProd(p,k)).length]), prodCondicao);
   $("#prodCategoria").innerHTML = `<option value="">Todas as categorias</option>` + cats.filter(Boolean).map(c => `<option value="${esc(c)}"${c === prodCategoria ? " selected" : ""}>${esc(c)}</option>`).join("");
   const st = estadoTb("prod"), extras = Number(!!prodCategoria) + Number(!!prodCondicao);
   $("#prodOrdenacao").value = ["nome", "preco"].includes(st.ord) ? st.ord + ":" + (st.dir === -1 ? "desc" : "asc") : "catalogo";
@@ -2461,10 +2507,10 @@ function render(){
   const linhas = produtos.map((p, i) => ({p, i})).filter(({p}) => passaFiltrosProduto(p) && passaProd(p, prodFiltro))
     .sort((a, b) => { const ca = cats.indexOf(a.p.categoria), cb = cats.indexOf(b.p.categoria); return ca - cb || a.i - b.i; });
   const kitTxt = p => kitLimpo(p.kit).length ? (f => `${f[0]} por ${brl(cent(f[0] * f[1]))}`)(kitLimpo(p.kit).slice(-1)[0]) : "";
-  const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? (origMap[p.id] ? "Editado, falta publicar" : "Novo, falta publicar") : p.oculto ? "Fora do site" : "No site"; };
+  const noSite = p => { const alt = origMap[p.id] !== JSON.stringify(p); return alt ? "Alterações pendentes" : p.oculto ? "Oculto" : "Publicado"; };
   $("#lista").innerHTML = formularioRapido() + tabela("prod", {
     busca: "Buscar produto, código ou categoria", buscaExtra:({p}) => kitTxt(p) + " " + (grupoKit(p) || ""),
-    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${precoProduto(p)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "No site" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes(acoesProduto(p, i, true), "Ações", "btn")}</div></div></article>` : null,
+    cartao: prodModo === "cards" ? ({p, i}) => `<article class="prod-card"><button class="prod-card-foto" type="button" data-edit="${i}" aria-label="Editar ${esc(p.nome)}">${p.fotos?.[0] ? `<img src="${esc(thumb(p.fotos?.[0]))}" alt="" loading="lazy">` : `<span class="pedido-sem-foto">Sem foto</span>`}</button><div class="prod-card-corpo"><h3>${esc(p.nome)}</h3><span class="hint">${esc(p.id)} · ${esc(p.categoria || "Sem categoria")}</span><strong>${precoProduto(p)}</strong><span>${esc(STATUS[p.status] || p.status || "")} ${p.estoque > 0 ? `· ${esc(p.estoque)} un.` : ""}</span>${noSite(p) !== "Publicado" ? `<span class="hint">${esc(noSite(p))}</span>` : ""}<div class="prod-card-acoes"><button class="btn primary sm" type="button" data-edit="${i}">Editar</button>${menuAcoes(acoesProduto(p, i, true), "Ações", "btn")}</div></div></article>` : null,
     linhas, vazio: produtos.length ? "Nenhum produto neste filtro." : "Nenhum produto cadastrado. Use Novo produto para começar.",
     linha: ({p}) => `data-linha${p.oculto ? ' class="fechado"' : ""}`,
     acoes: ({p, i}) => acoesProduto(p, i),
@@ -2475,10 +2521,10 @@ function render(){
       {k:"preco", t:"Preço", num:true, txt:({p}) => brl(p.preco), ord:({p}) => Number(p.preco) || 0,
         html:({p}) => `<button type="button" class="qr-valor" data-rapida="${esc(p.id)}" aria-label="Editar preço e estoque de ${esc(p.nome)}" title="Edição rápida">${precoProduto(p)}</button>${kitTxt(p) ? `<span class="sec">Kit: ${esc(kitTxt(p))}${grupoKit(p) ? ` · ${esc(grupoKit(p))}` : ""}</span>` : ""}`},
 
-      {k:"sit", t:"Situação", txt:({p}) => STATUS[p.status] || p.status,
+      {k:"sit", t:"Disponibilidade", txt:({p}) => STATUS[p.status] || p.status,
         html:({p}) => `<span class="pill ${p.status === "disponivel" ? "ok" : p.status === "esgotado" ? "bad" : "neutro"}">${esc(STATUS[p.status] || p.status)}${p.estoque > 0 ? ` (${p.estoque} un.)` : ""}</span>${p.destaque ? `<span class="pill info">${DESTAQUE[p.destaque]}</span>` : ""}`},
       {k:"site", t:"Publicação", txt:({p}) => noSite(p) + " " + (alertaMargem(p) ? "lucro baixo" : ""),
-        html:({p}) => { const t = noSite(p); return `<span class="pill ${t === "No site" ? "ok" : t === "Fora do site" ? "neutro" : "warn"}">${t}</span>`; }},
+        html:({p}) => { const t = noSite(p); return `<span class="pill ${t === "Publicado" ? "ok" : t === "Oculto" ? "neutro" : "warn"}">${t}</span>${p.oculto && t !== "Oculto" ? `<span class="sec">Oculto no catálogo</span>` : ""}`; }},
 
     ]}, render);
   barra();
@@ -4047,7 +4093,7 @@ function formularioRapido(){
   if(!rapida) return "";
   const p = produtos.find(p => p.id === rapida.id);
   if(!p) return `<div class="qr"><p>Este produto não está mais no catálogo.</p><button class="btn" type="button" data-qr-cancelar>Fechar edição</button></div>`;
-  return `<form class="qr" id="qrForm" novalidate aria-labelledby="qrTitulo"><strong id="qrTitulo">Edição rápida · ${esc(p.nome)}</strong><div class="qr-campos"><label for="qrPreco">Preço (R$)<input class="in" id="qrPreco" data-qr="preco" inputmode="decimal" value="${esc(rapida.preco)}" aria-describedby="qrErro" required></label><label for="qrStatus">Situação<select class="in" id="qrStatus" data-qr="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===rapida.status?" selected":""}>${v}</option>`).join("")}</select></label><label for="qrEstoque">Estoque (un.)<input class="in" id="qrEstoque" data-qr="estoque" inputmode="numeric" maxlength="3" value="${esc(rapida.estoque)}" aria-describedby="qrAjuda qrErro"></label></div><p class="hint" id="qrAjuda">Estoque acima de zero define Pronta entrega. Salve e depois publique para atualizar o catálogo.</p><p class="err" id="qrErro" role="alert">${esc(rapida.erro)}</p><div class="qr-acoes"><button class="btn" type="button" data-qr-cancelar>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div></form>`;
+  return `<form class="qr" id="qrForm" novalidate aria-labelledby="qrTitulo"><strong id="qrTitulo">Edição rápida · ${esc(p.nome)}</strong><div class="qr-campos"><label for="qrPreco">Preço de venda (R$)<input class="in" id="qrPreco" data-qr="preco" inputmode="decimal" value="${esc(rapida.preco)}" aria-describedby="qrErro" required></label><label for="qrStatus">Disponibilidade<select class="in" id="qrStatus" data-qr="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===rapida.status?" selected":""}>${v}</option>`).join("")}</select></label><label for="qrEstoque">Estoque (unidades)<input class="in" id="qrEstoque" data-qr="estoque" inputmode="numeric" maxlength="3" value="${esc(rapida.estoque)}" aria-describedby="qrAjuda qrErro"></label></div><p class="hint" id="qrAjuda">Estoque acima de zero define Pronta entrega. Salvar registra a alteração no painel; Publicar no site atualiza o catálogo.</p><p class="err" id="qrErro" role="alert">${esc(rapida.erro)}</p><div class="qr-acoes"><button class="btn" type="button" data-qr-cancelar>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div></form>`;
 }
 function salvarRapida(){
   if(!rapida) return;
